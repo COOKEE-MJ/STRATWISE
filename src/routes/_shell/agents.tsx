@@ -3,7 +3,9 @@ import {
   ArrowRight,
   ChartColumn,
   Check,
+  Clock,
   Compass,
+  ListChecks,
   Network,
   Search,
   ShieldCheck,
@@ -11,10 +13,13 @@ import {
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { useAppState } from "@/lib/app-state";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_shell/agents")({
   head: () => ({
@@ -183,16 +188,70 @@ function BranchConnector() {
 }
 
 function AgentsPage() {
+  const { hasUploadedData, sampleLoaded, uploads, extraFiles, uploadedFileCount, loadSample } =
+    useAppState();
+
+  const uploadedNames = [
+    ...Object.values(uploads)
+      .filter((u): u is NonNullable<typeof u> => Boolean(u))
+      .map((u) => u.fileName),
+    ...extraFiles.map((f) => f.fileName),
+  ];
+
+  const userInputSummary = sampleLoaded
+    ? "sales_2026.csv, expenses_2026.xlsx, inventory_2026.csv"
+    : uploadedNames.length > 0
+      ? uploadedNames.join(", ")
+      : "Submitted business intake data";
+
   return (
     <>
       <PageHeader
         title="Agent Mesh & Handoff Map"
         subtitle="Central AI Orchestrator, 6 specialist agents (A-F), and quality review before advice"
       >
-        <SampleDataPill />
-        <Pill tone="positive" className="py-1">
-          <span className="size-1.5 rounded-full bg-positive" /> Central Orchestrator: ACTIVE
-        </Pill>
+        {hasUploadedData ? (
+          <>
+            {sampleLoaded ? (
+              <SampleDataPill />
+            ) : (
+              <Pill>
+                {uploadedFileCount} {uploadedFileCount === 1 ? "file" : "files"} attached
+              </Pill>
+            )}
+            <Pill tone="positive" className="py-1">
+              <span className="size-1.5 rounded-full bg-positive" /> Central Orchestrator: ACTIVE
+            </Pill>
+          </>
+        ) : (
+          <>
+            <Pill>No Data Submitted</Pill>
+            <Pill tone="warning" className="py-1">
+              Idle - Awaiting Data
+            </Pill>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                loadSample();
+                toast.success("Sample / Illustrative Data loaded for preview");
+              }}
+              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+            >
+              <ListChecks className="size-4" aria-hidden="true" /> Load Sample Data
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
+            >
+              <Link to="/upload">
+                Go to Data Upload <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </>
+        )}
       </PageHeader>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -211,20 +270,39 @@ function AgentsPage() {
                   CENTRAL AI ORCHESTRATOR
                 </h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <span className="font-medium text-positive">● ACTIVE</span> · Coordinates request,
-                  assigns tasks, combines findings, asks for missing info
+                  {hasUploadedData ? (
+                    <>
+                      <span className="font-medium text-positive">● ACTIVE</span> · Coordinates
+                      request, assigns tasks, combines findings, asks for missing info
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-medium text-[#B45309]">● IDLE / WAITING</span> · Ready
+                      to coordinate all 6 specialist agents once business data is submitted
+                    </>
+                  )}
                 </p>
               </div>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums">
-              <Timer className="size-3.5" aria-hidden="true" /> 124ms
+              <Timer className="size-3.5" aria-hidden="true" /> {hasUploadedData ? "124ms" : "--"}
             </span>
           </div>
 
           <div className="space-y-3.5 p-5 sm:px-6">
             <div className="rounded-lg bg-background px-4 py-3 text-sm text-foreground">
-              <span className="font-semibold">User Query:</span> Sales down 6.2%, optimize margin
-              &amp; slow winter stock
+              <span className="font-semibold">User Query:</span>{" "}
+              {hasUploadedData ? (
+                sampleLoaded ? (
+                  "Sales down 6.2%, optimize margin & slow winter stock"
+                ) : (
+                  `Analyze ${userInputSummary}`
+                )
+              ) : (
+                <span className="text-muted-foreground">
+                  No query yet - add business numbers or upload data first
+                </span>
+              )}
             </div>
 
             <div className="rounded-lg bg-background px-4 py-3">
@@ -234,7 +312,14 @@ function AgentsPage() {
               <ol className="mt-2.5 flex flex-wrap items-center gap-2">
                 {PIPELINE_STEPS.map((step, i) => (
                   <li key={step} className="inline-flex items-center gap-2">
-                    <span className="rounded-md border bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-xs">
+                    <span
+                      className={cn(
+                        "rounded-md border px-2.5 py-1 text-xs font-medium shadow-xs",
+                        hasUploadedData
+                          ? "bg-card text-foreground"
+                          : "border-dashed border-[#D6D3CD] bg-[#FAF9F6] text-muted-foreground",
+                      )}
+                    >
                       {step}
                     </span>
                     {i < PIPELINE_STEPS.length - 1 && (
@@ -267,94 +352,135 @@ function AgentsPage() {
 
         {/* Bottom section: 6 spacious specialist agent cards (3x2 on xl) */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {AGENTS.map((a, idx) => (
-            <article
-              key={a.name}
-              className="relative flex flex-col rounded-xl border bg-card p-5 shadow-card"
-              data-testid="agent-card"
-            >
-              {idx < 3 && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 left-1/2 hidden size-4 -translate-x-1/2 items-center justify-center rounded-full bg-[#F59E0B]/25 ring-2 ring-[#FEF3C7]/80 xl:flex"
-                >
-                  <span className="size-2 rounded-full bg-[#B45309]" />
-                </span>
-              )}
+          {AGENTS.map((a, idx) => {
+            const keyInput =
+              idx === 0 && hasUploadedData
+                ? userInputSummary
+                : hasUploadedData
+                  ? a.input
+                  : "Awaiting intake data or uploaded files";
+            const output = hasUploadedData ? a.output : "Not started - submit business data to run";
 
-              <div className="flex items-start gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-copper-soft text-copper">
-                  <a.Icon className="size-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm leading-snug font-semibold text-foreground">
-                      <span className="text-copper">{a.code}</span> {a.name}
-                    </h3>
-                    <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
-                      <Timer className="size-3" aria-hidden="true" /> {a.latency}
-                    </span>
+            return (
+              <article
+                key={a.name}
+                className="relative flex flex-col rounded-xl border bg-card p-5 shadow-card"
+                data-testid="agent-card"
+              >
+                {idx < 3 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-2 left-1/2 hidden size-4 -translate-x-1/2 items-center justify-center rounded-full bg-[#F59E0B]/25 ring-2 ring-[#FEF3C7]/80 xl:flex"
+                  >
+                    <span className="size-2 rounded-full bg-[#B45309]" />
+                  </span>
+                )}
+
+                <div className="flex items-start gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-copper-soft text-copper">
+                    <a.Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-sm leading-snug font-semibold text-foreground">
+                        <span className="text-copper">{a.code}</span> {a.name}
+                      </h3>
+                      <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
+                        <Timer className="size-3" aria-hidden="true" />{" "}
+                        {hasUploadedData ? a.latency : "--"}
+                      </span>
+                    </div>
+                    {hasUploadedData ? (
+                      <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">
+                        <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
+                        COMPLETED
+                      </p>
+                    ) : (
+                      <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#F5F5F4] px-2 py-0.5 text-xs font-medium text-[#57534E]">
+                        <span className="size-1.5 rounded-full bg-[#A8A29E]" aria-hidden="true" />
+                        PENDING / WAITING
+                      </p>
+                    )}
                   </div>
-                  <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">
-                    <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
-                    COMPLETED
-                  </p>
                 </div>
-              </div>
 
-              <dl className="mt-4 flex flex-1 flex-col gap-2.5 text-sm">
-                <div className="rounded-lg bg-background px-3.5 py-2.5">
-                  <dt className="inline font-semibold text-foreground">Task: </dt>
-                  <dd className="inline text-muted-foreground">{a.task}</dd>
-                </div>
-                <div className="rounded-lg bg-background px-3.5 py-2.5">
-                  <dt className="inline font-semibold text-foreground">Key Input: </dt>
-                  <dd className="inline text-muted-foreground">{a.input}</dd>
-                </div>
-                <div className="rounded-lg bg-background px-3.5 py-2.5">
-                  <dt className="inline font-semibold text-foreground">Output: </dt>
-                  <dd className="inline text-muted-foreground">{a.output}</dd>
-                </div>
-              </dl>
+                <dl className="mt-4 flex flex-1 flex-col gap-2.5 text-sm">
+                  <div className="rounded-lg bg-background px-3.5 py-2.5">
+                    <dt className="inline font-semibold text-foreground">Task: </dt>
+                    <dd className="inline text-muted-foreground">{a.task}</dd>
+                  </div>
+                  <div className="rounded-lg bg-background px-3.5 py-2.5">
+                    <dt className="inline font-semibold text-foreground">Key Input: </dt>
+                    <dd className="inline text-muted-foreground">{keyInput}</dd>
+                  </div>
+                  <div className="rounded-lg bg-background px-3.5 py-2.5">
+                    <dt className="inline font-semibold text-foreground">Output: </dt>
+                    <dd className="inline text-muted-foreground">{output}</dd>
+                  </div>
+                </dl>
 
-              <div className="mt-4 flex items-center gap-1.5 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
-                <ArrowRight className="size-3 shrink-0 text-copper" aria-hidden="true" />
-                <span>
-                  {a.handoff} · Confidence:{" "}
-                  <span className="font-medium text-foreground tabular-nums">{a.confidence}</span>
-                </span>
-              </div>
-            </article>
-          ))}
+                <div className="mt-4 flex items-center gap-1.5 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
+                  <ArrowRight className="size-3 shrink-0 text-copper" aria-hidden="true" />
+                  <span>
+                    {a.handoff} · Confidence:{" "}
+                    <span className="font-medium text-foreground tabular-nums">
+                      {hasUploadedData ? a.confidence : "--"}
+                    </span>
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         {/* Footer / Critic Layer: Quality Check Before Advice */}
         <section className="mt-8 rounded-xl border bg-card p-6 shadow-card">
           <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-foreground">
-            <ShieldCheck className="size-5 text-positive" aria-hidden="true" />
+            <ShieldCheck
+              className={cn("size-5", hasUploadedData ? "text-positive" : "text-muted-foreground")}
+              aria-hidden="true"
+            />
             QUALITY CHECK BEFORE ADVICE (CRITIC LAYER)
           </h2>
           <ul className="mt-4 grid gap-3 border-b pb-5 text-sm sm:grid-cols-2 xl:grid-cols-5">
             {GATE.map((g) => (
               <li key={g.label} className="flex items-start gap-2 rounded-lg bg-background p-3">
-                <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
+                {hasUploadedData ? (
+                  <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
+                ) : (
+                  <Clock
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                )}
                 <span>
                   <span className="font-semibold text-foreground">{g.label}:</span>{" "}
-                  <span className="text-muted-foreground">{g.text}</span>
+                  <span className="text-muted-foreground">
+                    {hasUploadedData ? g.text : "Pending - awaiting agent run"}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              All 6 specialized agents (A-F) validated. Output aggregated into 30/60/90-day
-              execution strategy.
+              {hasUploadedData
+                ? "All 6 specialized agents (A-F) validated. Output aggregated into 30/60/90-day execution strategy."
+                : "Submit business data or load sample data to execute all 6 specialist agents (A-F)."}
             </p>
-            <Button asChild variant="cta">
-              <Link to="/dashboard">
-                Generate Strategy Dashboard <ArrowRight />
-              </Link>
-            </Button>
+            {hasUploadedData ? (
+              <Button asChild variant="cta">
+                <Link to="/dashboard">
+                  Generate Strategy Dashboard <ArrowRight />
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild variant="cta">
+                <Link to="/upload">
+                  Go to Data Upload <ArrowRight />
+                </Link>
+              </Button>
+            )}
           </div>
         </section>
       </div>
