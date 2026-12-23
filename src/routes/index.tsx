@@ -1,0 +1,311 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ChartPie,
+  Check,
+  Network,
+  Search,
+  TrendingUp,
+  TriangleAlert,
+} from "lucide-react";
+
+import { AgentMeshSection } from "@/components/agent-mesh-section";
+import { BrandLogo } from "@/components/brand";
+import { ConsultationJourney } from "@/components/consultation-journey";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Stratwise - Expert business advice for every business" },
+      {
+        name: "description",
+        content:
+          "We turn your sales, expenses, and inventory into cited market benchmarks, a clear SWOT check, cash-flow forecasts, and a step-by-step 30/60/90-day plan.",
+      },
+      { property: "og:title", content: "Stratwise - Expert business advice for every business" },
+      {
+        property: "og:description",
+        content:
+          "We turn your sales, expenses, and inventory into cited market benchmarks, a clear SWOT check, cash-flow forecasts, and a step-by-step 30/60/90-day plan.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Landing,
+});
+
+const NAV = [
+  { label: "How it Works", hash: "journey" },
+  { label: "Features", hash: "solutions" },
+  { label: "AI Agents", hash: "agents" },
+];
+
+const AGENTS = [
+  {
+    name: "Market Research Agent",
+    desc: "Industry trends, competitor dynamics & customer opportunity analysis",
+    Icon: Search,
+  },
+  {
+    name: "Business Analysis Agent",
+    desc: "SWOT, performance diagnosis, inventory & cost health analysis",
+    Icon: ChartPie,
+  },
+  {
+    name: "Prediction Agent",
+    desc: "90-day cash flow modeling, revenue forecasting & risk scenario analysis",
+    Icon: TrendingUp,
+  },
+  {
+    name: "Risk Review Agent",
+    desc: "Feasibility check, resource constraints & mitigation safeguard",
+    Icon: TriangleAlert,
+  },
+];
+const READINESS = ["Sales", "Revenue", "Expenses", "Inventory", "Customer"];
+
+const FEATURES = [
+  {
+    title: "Contextual SME Strategy",
+    text: "Processes localized operational data across online and offline environments for deep nuance.",
+  },
+  {
+    title: "Live Market Synthesis",
+    text: "Feeds real-time competitor indicators and industry trends directly into playbooks.",
+  },
+  {
+    title: "No-Code Actionable Dashboards",
+    text: "Translates complex operations into clear 30/60/90-day roadmaps & checklists.",
+  },
+  {
+    title: "Continuous KPI Impact Tracking",
+    text: "Monitors performance vectors before and after implementing recommendations.",
+  },
+];
+
+const FAQ = [
+  {
+    q: "What is Stratwise and who is it built for?",
+    a: "Stratwise is a strategy and scenario-planning workspace built for small and medium businesses that want practical guidance without hiring a traditional consultant.",
+  },
+  {
+    q: "What does Stratwise actually do for my business?",
+    a: "It turns your sales, expense, and inventory numbers into data quality checks, cited market benchmarks, a SWOT diagnosis, outcome forecasts, and a 30/60/90-day execution plan.",
+  },
+  {
+    q: "What kind of business data can I upload?",
+    a: "Sales reports, expenses and financials, and stock or inventory files in CSV or Excel format, plus supporting extra files like PDF or ZIP in the upload grid.",
+  },
+  {
+    q: "How do the 4 AI agents collaborate?",
+    a: "A central orchestrator splits your question between the Market Research, Business Analysis, Prediction and Risk Review agents, then a quality gate checks the combined answer before you see it.",
+  },
+  {
+    q: "Is my business data secure?",
+    a: "Your data stays private to your workspace, and any financial or operational change needs your approval before it goes ahead.",
+  },
+  {
+    q: "Can I customize the 30/60/90-day strategy plan?",
+    a: "Yes. You can approve or defer each recommendation, adjust assumptions in the simulator, and tick off roadmap items as you go.",
+  },
+  {
+    q: "Do I need to upload all 3 files before seeing insights?",
+    a: "You can start with your core files and add more anytime using the + Add File / Upload slot as your records grow.",
+  },
+  {
+    q: "How do scenario forecasts and owner sign-offs work?",
+    a: "You can compare baseline, actual, and target projections across scenarios, then review or undo high-impact actions before execution.",
+  },
+  {
+    q: "Can I re-run analysis after adding new files or logging results?",
+    a: "Yes. Uploading updated files or logging post-action results lets you refresh your diagnosis, KPIs, and next-step priorities.",
+  },
+];
+
+function Landing() {
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-[#292524] bg-[#1C1917]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link to="/" aria-label="Stratwise home">
+            <BrandLogo tone="dark" iconStyle="amber" size="md" />
+          </Link>
+          <nav className="hidden items-center gap-6 text-sm font-medium md:flex" aria-label="Main">
+            {NAV.map((n) => (
+              <Link
+                key={n.hash}
+                to="/"
+                hash={n.hash}
+                className="text-[#D6D3CD] transition-colors hover:text-white"
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <Button
+            asChild
+            className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
+          >
+            <Link to="/register">Launch Workspace</Link>
+          </Button>
+        </div>
+      </header>
+
+      <main>
+        <section className="mx-auto max-w-7xl px-6 py-16 lg:px-12 lg:py-24">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-24">
+            {/* Left column: compact, high-contrast stack */}
+            <div className="max-w-lg lg:col-span-5 xl:col-span-5">
+              <p className="mb-3 text-sm font-semibold tracking-wide text-[#B45309]">
+                AI-Powered Strategy for SMEs
+              </p>
+              <h1 className="font-heading mb-5 text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
+                Expert
+                <br />
+                business advice
+                <br />
+                for every business.
+              </h1>
+              <p className="mb-8 max-w-[480px] text-base leading-relaxed text-[#57534E] sm:text-lg">
+                We turn your sales, expenses, and inventory into cited market benchmarks, a clear
+                SWOT check, cash-flow forecasts, and a step-by-step 30/60/90-day plan.
+              </p>
+              <div className="mb-4 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
+                >
+                  Register Your Business
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/"
+                  hash="solutions"
+                  className="inline-flex items-center rounded-lg border border-[#E5E2DC] bg-white px-6 py-3 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FAF9F6]"
+                >
+                  Explore Features
+                </Link>
+              </div>
+              <p className="text-sm text-[#57534E]">
+                Data encrypted · 100% private · Human-in-the-loop strategy
+              </p>
+            </div>
+
+            {/* Right column: expansive Strategy Capability Preview card */}
+            <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm lg:col-span-7 lg:p-7 xl:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] pb-4">
+                <h2 className="font-heading text-xs leading-[1.25] font-semibold tracking-[0.04em] text-[#1C1917]">
+                  STRATEGY CAPABILITY PREVIEW
+                </h2>
+                <span className="flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-3 py-1 text-xs font-semibold tracking-wide text-[#44403C]">
+                  <Network className="size-3.5" aria-hidden="true" />4 Connected AI Agents
+                </span>
+              </div>
+              <ul className="divide-y divide-[#E5E2DC]">
+                {AGENTS.map((a) => (
+                  <li
+                    key={a.name}
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
+                  >
+                    <span className="flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#1C1917]">
+                      <a.Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-semibold text-[#1C1917]">{a.name}</div>
+                      <div className="mt-0.5 text-sm leading-relaxed text-[#44403C]">{a.desc}</div>
+                    </div>
+                    <span className="rounded-full border border-[#DCFCE7] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#166534]">
+                      ● Ready
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="border-t border-[#E5E2DC] pt-4">
+                <h3 className="font-heading text-sm leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
+                  KPI Readiness Indicators
+                </h3>
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {READINESS.map((r) => (
+                    <li
+                      key={r}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-1.5 text-[13px] font-medium text-[#44403C]"
+                    >
+                      {r}
+                      <Check className="size-3.5 text-[#166534]" aria-hidden="true" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <ConsultationJourney />
+
+        <section id="solutions" className="scroll-mt-16 bg-card">
+          <div className="mx-auto max-w-6xl px-4 py-14">
+            <h2 className="font-heading text-center text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
+              Platform Features &amp; Core Qualities
+            </h2>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {FEATURES.map((f) => (
+                <div key={f.title} className="rounded-xl border bg-card p-4 shadow-card">
+                  <h3 className="font-heading text-[15px] leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
+                    {f.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#44403C]">{f.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <AgentMeshSection />
+
+        <section className="border-t bg-card">
+          <div className="mx-auto max-w-2xl px-4 py-14">
+            <h2 className="font-heading text-center text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-center text-base text-[#57534E]">
+              Plain answers about what Stratwise is and how it works.
+            </p>
+            <Accordion type="multiple" defaultValue={["faq-0"]} className="mt-6">
+              {FAQ.map((f, i) => (
+                <AccordionItem key={f.q} value={`faq-${i}`}>
+                  <AccordionTrigger className="text-left text-base font-medium text-[#1C1917]">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-[15px] leading-relaxed text-[#44403C]">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#292524] bg-[#1C1917] px-4 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center text-sm leading-relaxed text-[#D6D3CD] sm:flex-row sm:text-left">
+          <Link to="/" aria-label="Stratwise home">
+            <BrandLogo tone="dark" iconStyle="amber" size="sm" />
+          </Link>
+          <span className="max-w-2xl">
+            Built for Small and Growing Businesses · Encrypted Data · Human Approval Required for
+            Financial and Operational Changes
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
