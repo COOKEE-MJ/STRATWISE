@@ -4,58 +4,87 @@ import { describe, expect, it } from "vitest";
 import { ExportDossierButton } from "@/components/ExportDossierModal";
 import { AppStateProvider } from "@/lib/app-state";
 import { BASELINE_INPUTS, simulate } from "@/lib/simulator";
-import { buildDossierHtml } from "@/utils/exportAdvisoryDossier";
+import {
+  buildDossierHtml,
+  DEFAULT_DOSSIER_OPTIONS,
+  DOSSIER_OPTION_ITEMS,
+} from "@/utils/exportAdvisoryDossier";
 
 describe("exportAdvisoryDossier", () => {
-  it("builds executive HTML dossier honoring toggles and escaping business name", () => {
+  it("renders all 10 sections as structured print-safe tables with rupee glyphs and no em-dashes", () => {
     const sim = simulate(BASELINE_INPUTS);
     const fullHtml = buildDossierHtml({
       businessName: "The <Clothing> Store",
       businessPriority: "Profit",
       industry: "Retail & Apparel",
       location: "Mumbai",
-      generatedAt: new Date("2026-12-23T14:45:00+05:30"),
+      generatedAt: new Date("2026-12-23T15:30:00+05:30"),
       sim,
       decisions: { markdown: "approved", reorder: "pending", adspend: "deferred" },
-      options: {
-        includeAgentLogs: true,
-        includeFinancialCharts: true,
-        includeActionQueue: true,
-      },
+      roadmapDone: { "d30-0": true, "d30-1": true },
+      options: { ...DEFAULT_DOSSIER_OPTIONS },
     });
 
     expect(fullHtml).toContain("The &lt;Clothing&gt; Store");
-    expect(fullHtml).toContain("Stratwise Executive Advisory Dossier");
-    expect(fullHtml).toContain("Cash-Flow &amp; KPI Projections");
-    expect(fullHtml).toContain("Agent Consultations Log");
-    expect(fullHtml).toContain("Approved 30/60/90-Day Operational Action Queue");
-    expect(fullHtml).toContain("Approved");
+    expect(fullHtml).toContain("table-layout: fixed;");
+    expect(fullHtml).toContain("display: table-header-group;");
+    expect(fullHtml).toContain("break-inside: avoid;");
+    expect(fullHtml).toContain("₹");
     expect(fullHtml).not.toContain("—");
 
-    const summaryOnly = buildDossierHtml({
+    expect(fullHtml).toContain("Executive Strategy Summary");
+    expect(fullHtml).toContain("Top KPI Snapshot &amp; Sparklines");
+    expect(fullHtml).toContain("SWOT Analysis (Root Cause Diagnosis)");
+    expect(fullHtml).toContain("90-Day Forecast &amp; KPI Impact Comparison");
+    expect(fullHtml).toContain("Ranked Strategy Recommendations");
+    expect(fullHtml).toContain("30-Day Stabilization Plan");
+    expect(fullHtml).toContain("2 of 3 done (66%)");
+    expect(fullHtml).toContain("60-Day Optimization Plan");
+    expect(fullHtml).toContain("90-Day Scale Plan");
+    expect(fullHtml).toContain("Agent Consultations Log");
+    expect(fullHtml).toContain("Operational Action Queue");
+  });
+
+  it("completely omits unchecked sections from the exported HTML", () => {
+    const sim = simulate(BASELINE_INPUTS);
+    const html = buildDossierHtml({
       businessName: "Acme Corp",
       businessPriority: "Growth",
       industry: "Services",
       location: "Pune",
-      generatedAt: new Date("2026-12-23T14:45:00+05:30"),
+      generatedAt: new Date("2026-12-23T15:30:00+05:30"),
       sim,
       decisions: { markdown: "pending", reorder: "pending", adspend: "pending" },
+      roadmapDone: {},
       options: {
-        includeAgentLogs: false,
+        includeExecutiveSummary: true,
+        includeKpiCards: false,
+        includeSwot: false,
         includeFinancialCharts: false,
+        includeRecommendations: false,
+        includePlan30: false,
+        includePlan60: false,
+        includePlan90: false,
+        includeAgentLogs: false,
         includeActionQueue: false,
       },
     });
 
-    expect(summaryOnly).toContain("Executive Strategy Summary");
-    expect(summaryOnly).not.toContain("Cash-Flow &amp; KPI Projections");
-    expect(summaryOnly).not.toContain("Agent Consultations Log");
-    expect(summaryOnly).not.toContain("Approved 30/60/90-Day Operational Action Queue");
+    expect(html).toContain("Executive Strategy Summary");
+    expect(html).not.toContain("Top KPI Snapshot");
+    expect(html).not.toContain("SWOT Analysis");
+    expect(html).not.toContain("90-Day Forecast &amp; KPI Impact Comparison");
+    expect(html).not.toContain("Ranked Strategy Recommendations");
+    expect(html).not.toContain("30-Day Stabilization Plan");
+    expect(html).not.toContain("60-Day Optimization Plan");
+    expect(html).not.toContain("90-Day Scale Plan");
+    expect(html).not.toContain("Agent Consultations Log");
+    expect(html).not.toContain("Operational Action Queue");
   });
 });
 
 describe("ExportDossierButton & ExportDossierModal", () => {
-  it("opens preview modal and toggles dossier sections live", () => {
+  it("supports all 10 checkboxes, disables export when 0 selected, and Select All restores", () => {
     render(
       <AppStateProvider>
         <ExportDossierButton />
@@ -64,20 +93,28 @@ describe("ExportDossierButton & ExportDossierModal", () => {
 
     fireEvent.click(screen.getByTestId("export-dossier-button"));
     expect(screen.getByText("EXPORT ADVISORY DOSSIER")).toBeInTheDocument();
-    expect(screen.getByTestId("dossier-section-logs")).toBeInTheDocument();
-    expect(screen.getByTestId("dossier-section-charts")).toBeInTheDocument();
-    expect(screen.getByTestId("dossier-section-actions")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `Sections to Include (${DOSSIER_OPTION_ITEMS.length} of ${DOSSIER_OPTION_ITEMS.length})`,
+      ),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText("Include Agent Consultation Logs"));
-    expect(screen.queryByTestId("dossier-section-logs")).not.toBeInTheDocument();
+    // Uncheck every checkbox
+    for (const item of DOSSIER_OPTION_ITEMS) {
+      fireEvent.click(screen.getByLabelText(item.label));
+    }
 
-    fireEvent.click(screen.getByLabelText("Include 90-Day Financial Projections & Charts"));
-    expect(screen.queryByTestId("dossier-section-charts")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dossier-empty-warning")).toHaveTextContent(
+      "Select at least one section to export.",
+    );
+    expect(screen.getByRole("button", { name: "Download PDF Dossier" })).toBeDisabled();
 
-    fireEvent.click(screen.getByLabelText("Include Approved Action Queue"));
-    expect(screen.queryByTestId("dossier-section-actions")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByTestId("dossier-preview")).not.toBeInTheDocument();
+    // Click Select All to restore
+    fireEvent.click(screen.getByRole("button", { name: "Select All" }));
+    expect(screen.queryByTestId("dossier-empty-warning")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download PDF Dossier" })).toBeEnabled();
+    expect(screen.getByTestId("dossier-section-plan30")).toBeInTheDocument();
+    expect(screen.getByTestId("dossier-section-plan60")).toBeInTheDocument();
+    expect(screen.getByTestId("dossier-section-plan90")).toBeInTheDocument();
   });
 });
