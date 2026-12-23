@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Check,
-  Download,
   FileArchive,
   FilePenLine,
   FileSpreadsheet,
@@ -429,7 +428,7 @@ function UploadPage() {
           className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
         >
           <Link to="/chat">
-            <Download className="size-4" aria-hidden="true" /> Run 6-Agent Consultation
+            Workspace <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </Button>
       </PageHeader>
