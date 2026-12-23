@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Clock, FileText, X } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, ClipboardCheck, Clock, FileText, X } from "lucide-react";
 
 import { Pill, TrustTag } from "@/components/pill";
 import {
@@ -9,7 +9,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useAppState } from "@/lib/app-state";
-import { buildEvidenceItems } from "@/lib/evidence";
+import { buildEvidenceItems, type IntakeCardData } from "@/lib/evidence";
 import { FOLLOW_UP_ENTRY } from "@/lib/workspace-data";
 
 export function useEvidenceCount() {
@@ -26,6 +26,60 @@ export function useEvidenceCount() {
     conversationalAnswered: state.conversationalAnswered,
     followUpApplied: state.followUpApplied,
   }).totalCount;
+}
+
+function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
+  return (
+    <div
+      className="rounded-xl border border-[#E5E2DC] bg-white p-4 shadow-xs"
+      data-testid="intake-evidence-card"
+    >
+      {/* Top row: icon + badge aligned cleanly without squeezing title */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#57534E]">
+          <ClipboardCheck className="size-4" aria-hidden="true" />
+        </span>
+        <Pill tone={card.tone}>{card.badge}</Pill>
+      </div>
+
+      {/* Full-width title & subtitle so words never stack vertically */}
+      <div className="mt-3">
+        <h4 className="text-sm font-semibold break-words text-[#1C1917]">{card.title}</h4>
+        <p className="mt-0.5 text-xs text-[#78716C]">{card.subtitle}</p>
+      </div>
+
+      {card.categories.length > 0 && (
+        <div className="mt-3.5 border-t border-[#E5E2DC] pt-3">
+          <p className="text-xs font-semibold tracking-wider text-[#78716C] uppercase">
+            SUBMITTED METRICS
+          </p>
+          <ul className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
+            {card.categories.map((cat) => (
+              <li key={cat.label} className="flex items-start gap-2">
+                <span
+                  className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#1C1917]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1 break-words normal-case">
+                  <span className="block font-semibold text-[#1C1917]">{cat.label}</span>
+                  <span className="block text-[#57534E]">{cat.value}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="mt-3.5 flex items-start gap-1.5 border-t border-[#E5E2DC] pt-3 text-xs font-medium text-[#15803D]">
+        <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <span className="break-words">
+          {card.complete
+            ? `All ${card.total} core metrics verified & complete`
+            : `${card.count} of ${card.total} data points provided`}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function EvidenceBody() {
@@ -51,6 +105,9 @@ function EvidenceBody() {
         ? "Medium (76%)"
         : "Medium (72%)";
 
+  const intakeCards = sources.filter((s) => Boolean(s.intakeCard));
+  const fileSources = sources.filter((s) => !s.intakeCard);
+
   return (
     <div className="space-y-6">
       {state.followUpApplied && (
@@ -71,21 +128,28 @@ function EvidenceBody() {
             No verified sources or data provided yet
           </div>
         ) : (
-          <ul className="divide-y rounded-lg border">
-            {sources.map((s) => (
-              <li key={s.id} className="flex items-start gap-2.5 p-3 text-sm">
-                <FileText
-                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium break-words">{s.name}</div>
-                  <div className="text-xs text-muted-foreground">{s.note}</div>
-                </div>
-                <Pill tone={s.tone}>{s.badge}</Pill>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-3">
+            {intakeCards.map((s) =>
+              s.intakeCard ? <IntakeEvidenceCard key={s.id} card={s.intakeCard} /> : null,
+            )}
+            {fileSources.length > 0 && (
+              <ul className="divide-y rounded-lg border">
+                {fileSources.map((s) => (
+                  <li key={s.id} className="flex items-start gap-2.5 p-3 text-sm">
+                    <FileText
+                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium break-words">{s.name}</div>
+                      <div className="text-xs text-muted-foreground">{s.note}</div>
+                    </div>
+                    <Pill tone={s.tone}>{s.badge}</Pill>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
       </section>
 
@@ -107,7 +171,7 @@ function EvidenceBody() {
                 ) : (
                   <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
                 )}
-                <div>
+                <div className="min-w-0 flex-1 break-words">
                   <p>{a.text}</p>
                   <Pill tone={a.tone} className="mt-1.5">
                     {a.badge}
@@ -135,7 +199,7 @@ export function EvidenceDrawer({ inline }: { inline: boolean }) {
       {inline && evidenceOpen && (
         <aside
           aria-label="Citations and evidence"
-          className="sticky top-0 hidden h-dvh w-80 shrink-0 overflow-y-auto border-l bg-card xl:block"
+          className="sticky top-0 hidden h-dvh w-[352px] shrink-0 overflow-y-auto border-l bg-card xl:block"
         >
           <div className="flex items-center justify-between border-b px-5 py-4">
             <h2 className="font-semibold">Citations &amp; Evidence ({count})</h2>
