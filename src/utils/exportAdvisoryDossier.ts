@@ -82,26 +82,41 @@ export type DossierAgentLog = {
 
 export const DOSSIER_AGENT_LOGS: DossierAgentLog[] = [
   {
-    agent: "Market Research Agent",
+    agent: "A. Data & Validation Agent",
+    role: "Data Integrity & Checks",
+    finding:
+      "Validated 1,405 rows across sales, expenses, and stock; flagged 12 missing categories and 3 duplicate IDs.",
+    confidence: "96%",
+  },
+  {
+    agent: "B. Market Research Agent",
     role: "External Benchmarks",
     finding: "Local apparel markdown campaigns up 12%; mid-week footfall trailing weekends by 14%.",
     confidence: "89%",
   },
   {
-    agent: "Business Analysis Agent",
-    role: "Internal Diagnosis",
+    agent: "C. Business Analysis Agent",
+    role: "Revenue, Costs & SWOT",
     finding: "28.4% slow-moving winter stock tying up ₹1.45L; gross margin compressed to 31.2%.",
     confidence: "92%",
   },
   {
-    agent: "Prediction Agent",
-    role: "90-Day Forecast",
-    finding: "Expected cash recovery +14% with targeted clearance; downside risk if stock held.",
+    agent: "D. Prediction Agent",
+    role: "Scenario Forecasting",
+    finding:
+      "Expected 90-day cash recovery +14% with targeted clearance; downside risk if stock is held.",
     confidence: "78%",
   },
   {
-    agent: "Risk Review Agent",
-    role: "Safeguard Gate",
+    agent: "E. Strategy Agent",
+    role: "Options & Prioritization",
+    finding:
+      "Ranked options by impact, cost, effort, timing, and resources into a 30/60/90-day roadmap.",
+    confidence: "86%",
+  },
+  {
+    agent: "F. Risk Review Agent",
+    role: "Feasibility & Safeguards",
     finding: "Validated 4% clearance margin hit; flagged stockout buffer for top-selling basics.",
     confidence: "90%",
   },
@@ -474,7 +489,10 @@ export function buildDossierHtml(payload: DossierPayload): string {
 
     sections.push(`
       <section class="card">
-        <h2>Agent Consultations Log</h2>
+        <h2>Agent Consultations Log (6-Agent Roster)</h2>
+        <div class="horizon-foot" style="margin-top:0;margin-bottom:10px;">
+          <strong>Central AI Orchestrator:</strong> Coordinates the request, assigns tasks across specialist agents A-F, combines findings, and asks for missing info.
+        </div>
         <table class="data-table">
           <thead>
             <tr>
@@ -486,6 +504,9 @@ export function buildDossierHtml(payload: DossierPayload): string {
           </thead>
           <tbody>${logRows}</tbody>
         </table>
+        <div class="horizon-foot">
+          <strong>Quality Check Before Advice:</strong> Verified evidence, calculations, source dates, stated assumptions, and overconfidence calibration before delivery.
+        </div>
       </section>`);
   }
 

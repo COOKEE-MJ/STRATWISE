@@ -3,8 +3,10 @@ import {
   ArrowRight,
   ChartPie,
   Check,
+  Compass,
   Network,
   Search,
+  ShieldCheck,
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
@@ -51,23 +53,33 @@ const NAV = [
 
 const AGENTS = [
   {
-    name: "Market Research Agent",
-    desc: "Industry trends, competitor dynamics & customer opportunity analysis",
+    name: "A. Data & Validation Agent",
+    desc: "Collects information, checks figures, spots missing data, flags inconsistencies",
+    Icon: ShieldCheck,
+  },
+  {
+    name: "B. Market Research Agent",
+    desc: "Finds industry trends, competitor moves, customer needs, market opportunities",
     Icon: Search,
   },
   {
-    name: "Business Analysis Agent",
-    desc: "SWOT, performance diagnosis, inventory & cost health analysis",
+    name: "C. Business Analysis Agent",
+    desc: "Studies revenue, costs, operations; prepares SWOT and finds root causes",
     Icon: ChartPie,
   },
   {
-    name: "Prediction Agent",
-    desc: "90-day cash flow modeling, revenue forecasting & risk scenario analysis",
+    name: "D. Prediction Agent",
+    desc: "Builds forecasts and best / expected / downside scenarios using stated assumptions",
     Icon: TrendingUp,
   },
   {
-    name: "Risk Review Agent",
-    desc: "Feasibility check, resource constraints & mitigation safeguard",
+    name: "E. Strategy Agent",
+    desc: "Creates options and ranks them by impact, cost, effort, timing, available resources",
+    Icon: Compass,
+  },
+  {
+    name: "F. Risk Review Agent",
+    desc: "Checks feasibility, possible losses, dependencies, warning signs before advice is delivered",
     Icon: TriangleAlert,
   },
 ];
@@ -106,8 +118,8 @@ const FAQ = [
     a: "Sales reports, expenses and financials, and stock or inventory files in CSV or Excel format, plus supporting extra files like PDF or ZIP in the upload grid.",
   },
   {
-    q: "How do the 4 AI agents collaborate?",
-    a: "A central orchestrator splits your question between the Market Research, Business Analysis, Prediction and Risk Review agents, then a quality gate checks the combined answer before you see it.",
+    q: "How do the 6 AI agents collaborate?",
+    a: "The Central AI Orchestrator coordinates your request across all 6 specialist agents (Data & Validation, Market Research, Business Analysis, Prediction, Strategy, and Risk Review), then a Quality Check Before Advice layer verifies evidence, calculations, source dates, assumptions, and overconfidence before you see the answer.",
   },
   {
     q: "Is my business data secure?",
@@ -207,7 +219,7 @@ function Landing() {
                   STRATEGY CAPABILITY PREVIEW
                 </h2>
                 <span className="flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-3 py-1 text-xs font-semibold tracking-wide text-[#44403C]">
-                  <Network className="size-3.5" aria-hidden="true" />4 Connected AI Agents
+                  <Network className="size-3.5" aria-hidden="true" />6 Connected AI Agents
                 </span>
               </div>
               <ul className="divide-y divide-[#E5E2DC]">

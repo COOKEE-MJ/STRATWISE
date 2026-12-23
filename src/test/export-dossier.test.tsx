@@ -41,7 +41,15 @@ describe("exportAdvisoryDossier", () => {
     expect(fullHtml).toContain("2 of 3 done (66%)");
     expect(fullHtml).toContain("60-Day Optimization Plan");
     expect(fullHtml).toContain("90-Day Scale Plan");
-    expect(fullHtml).toContain("Agent Consultations Log");
+    expect(fullHtml).toContain("Agent Consultations Log (6-Agent Roster)");
+    expect(fullHtml).toContain("Central AI Orchestrator:");
+    expect(fullHtml).toContain("Quality Check Before Advice:");
+    expect(fullHtml).toContain("A. Data &amp; Validation Agent");
+    expect(fullHtml).toContain("B. Market Research Agent");
+    expect(fullHtml).toContain("C. Business Analysis Agent");
+    expect(fullHtml).toContain("D. Prediction Agent");
+    expect(fullHtml).toContain("E. Strategy Agent");
+    expect(fullHtml).toContain("F. Risk Review Agent");
     expect(fullHtml).toContain("Operational Action Queue");
   });
 

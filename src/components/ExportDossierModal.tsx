@@ -554,8 +554,13 @@ export function ExportDossierModal({
                     className="rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-4"
                   >
                     <h4 className="font-heading text-sm font-semibold text-[#1C1917]">
-                      Agent Consultations Log
+                      Agent Consultations Log (6-Agent Roster)
                     </h4>
+                    <p className="mt-1.5 text-xs text-[#57534E]">
+                      <strong className="text-[#1C1917]">Central AI Orchestrator:</strong>{" "}
+                      Coordinates the request, assigns tasks across agents A-F, combines findings,
+                      and asks for missing info.
+                    </p>
                     <div className="mt-2.5 overflow-x-auto rounded-md border border-[#E5E2DC] bg-white">
                       <table className="w-full border-collapse text-left text-xs">
                         <thead className="bg-[#F6F5F2] text-[#1C1917]">
@@ -588,6 +593,10 @@ export function ExportDossierModal({
                         </tbody>
                       </table>
                     </div>
+                    <p className="mt-2 text-xs text-[#57534E]">
+                      <strong className="text-[#1C1917]">Quality Check Before Advice:</strong>{" "}
+                      Checks evidence, calculations, source dates, assumptions, and overconfidence.
+                    </p>
                   </section>
                 )}
 

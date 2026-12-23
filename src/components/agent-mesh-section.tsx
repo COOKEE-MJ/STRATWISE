@@ -1,8 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ChartPie, Check, Search, ShieldAlert, TrendingUp } from "lucide-react";
+import {
+  ArrowRight,
+  ChartPie,
+  Check,
+  Compass,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  TrendingUp,
+} from "lucide-react";
 
 type SpecialistAgent = {
-  number: string;
+  code: string;
   name: string;
   pill: string;
   summary: string;
@@ -13,51 +22,70 @@ type SpecialistAgent = {
 
 const SPECIALIST_AGENTS: SpecialistAgent[] = [
   {
-    number: "01.",
+    code: "A.",
+    name: "Data & Validation Agent",
+    pill: "Data Integrity & Verification",
+    summary:
+      "Collects information, checks figures, spots missing data, and flags inconsistencies before analysis begins.",
+    capabilities: ["Schema & Figure Checks", "Missing Data Detection", "Duplicate Resolution"],
+    output: "Validated dataset quality report & anomaly confirmations",
+    Icon: ShieldCheck,
+  },
+  {
+    code: "B.",
     name: "Market Research Agent",
     pill: "Industry & Competitor Intelligence",
     summary:
-      "Fetches live external market data, competitor pricing benchmarks, consumer demand shifts, and industry sector trends.",
-    capabilities: ["Sector Benchmarking", "Competitor Scraping", "Opportunity Mapping"],
+      "Finds industry trends, competitor moves, customer needs, and market opportunities tied to your sector.",
+    capabilities: ["Sector Benchmarking", "Competitor Moves", "Opportunity Mapping"],
     output: "Cited industry baseline comparisons & macro context",
     Icon: Search,
   },
   {
-    number: "02.",
+    code: "C.",
     name: "Business Analysis Agent",
     pill: "Internal Diagnostic Engine",
     summary:
-      "Scans raw sales, operational ledgers, and inventory data to identify cash leaks, low-margin products, and cost bottlenecks.",
-    capabilities: ["Cost Health Audit", "Margin Leak Detection", "SWOT Synthesis"],
-    output: "Primary internal operational strengths & vulnerabilities",
+      "Studies revenue, costs, and operations; prepares SWOT and finds root causes behind performance shifts.",
+    capabilities: ["Revenue & Cost Audit", "Root-Cause Analysis", "SWOT Synthesis"],
+    output: "Primary internal strengths, weaknesses & margin drivers",
     Icon: ChartPie,
   },
   {
-    number: "03.",
+    code: "D.",
     name: "Prediction Agent",
     pill: "Scenario & Financial Modeling",
-    summary:
-      "Models 90-day cash flow projections, demand forecasting, and predictive growth scenarios under varying business decisions.",
-    capabilities: ["90-Day Cash Flow", "What-If Scenarios", "Demand Forecasting"],
+    summary: "Builds forecasts and best / expected / downside scenarios using stated assumptions.",
+    capabilities: ["90-Day Cash Flow", "Best / Expected / Downside", "Assumption Sensitivity"],
     output: "Baseline, target, and risk-adjusted outcome forecasts",
     Icon: TrendingUp,
   },
   {
-    number: "04.",
+    code: "E.",
+    name: "Strategy Agent",
+    pill: "Options & Ranking Engine",
+    summary:
+      "Creates options and ranks them by impact, cost, effort, timing, and available resources.",
+    capabilities: ["Option Ranking", "Resource Fit Check", "30/60/90-Day Sequencing"],
+    output: "Prioritized strategy recommendations & execution plan",
+    Icon: Compass,
+  },
+  {
+    code: "F.",
     name: "Risk Review Agent",
     pill: "Feasibility & Safeguard Gate",
     summary:
-      "Stress-tests recommendations against resource caps, working capital constraints, and regulatory requirements.",
-    capabilities: ["Feasibility Stress-Test", "Capital Threshold Check", "Risk Mitigation"],
+      "Checks feasibility, possible losses, dependencies, and warning signs before advice is delivered.",
+    capabilities: ["Feasibility Stress-Test", "Loss & Dependency Check", "Warning Indicators"],
     output: "Probability scores and risk-reduction guardrails",
     Icon: ShieldAlert,
   },
 ];
 
 const SAFEGUARD_PILLS = [
-  "Human Sign-off Required",
-  "Verification Gate",
-  "Zero Auto-Execution",
+  "Evidence & Calculations",
+  "Source Dates & Assumptions",
+  "Overconfidence Check",
 ] as const;
 
 export function AgentMeshSection() {
@@ -71,11 +99,11 @@ export function AgentMeshSection() {
               THE STRATWISE MULTI-AGENT MESH
             </p>
             <h2 className="font-heading mt-2 text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
-              Four specialist agents, one orchestrator
+              Six specialist agents, one orchestrator
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
-              See how work is routed between autonomous specialized agents and checked by a quality
-              gate before reaching you.
+              The Central AI Orchestrator coordinates your request, assigns tasks across all 6
+              specialist agents (A-F), combines findings, and asks for missing info before delivery.
             </p>
           </div>
 
@@ -88,14 +116,14 @@ export function AgentMeshSection() {
           </Link>
         </div>
 
-        {/* 4-card specialist grid */}
+        {/* 6-card specialist grid */}
         <div
-          className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4"
+          className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
           data-testid="landing-agent-grid"
         >
           {SPECIALIST_AGENTS.map((agent) => (
             <article
-              key={agent.number}
+              key={agent.code}
               className="flex flex-col justify-between rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm"
             >
               <div>
@@ -104,9 +132,7 @@ export function AgentMeshSection() {
                 </span>
 
                 <div className="mt-4">
-                  <span className="block text-xs font-semibold text-[#B45309] tabular-nums">
-                    {agent.number}
-                  </span>
+                  <span className="block text-xs font-semibold text-[#B45309]">{agent.code}</span>
                   <h3 className="font-heading mt-1 text-lg leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
                     {agent.name}
                   </h3>
@@ -147,18 +173,19 @@ export function AgentMeshSection() {
           ))}
         </div>
 
-        {/* Bottom orchestrator banner */}
+        {/* Bottom orchestrator & critic banner */}
         <div
           className="mt-5 flex flex-col gap-4 rounded-2xl border border-[#E5E2DC] bg-[#FAF9F6] px-6 py-5 lg:flex-row lg:items-center lg:justify-between"
           data-testid="landing-orchestrator-banner"
         >
           <div className="min-w-0">
             <h3 className="font-heading text-base leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-              Orchestrated &amp; Supervised by Human-in-the-Loop Orchestrator
+              Central AI Orchestrator · Quality Check Before Advice
             </h3>
             <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#57534E]">
-              The Stratwise Orchestrator coordinates parallel routing, synthesizes agent findings
-              into a cohesive 30/60/90-day strategy, and enforces human review before any action.
+              The Orchestrator coordinates the request, assigns tasks, combines findings, and asks
+              for missing info. Before delivery, the Quality Check layer verifies evidence,
+              calculations, source dates, assumptions, and overconfidence.
             </p>
           </div>
 

@@ -58,7 +58,7 @@ const CARDS: { id: ScenarioId; title: string; desc: string; pill: string; tone: 
     id: "expected",
     title: "Expected Strategy (Base)",
     desc: "Targeted markdown + dynamic marketing spend",
-    pill: "Recommended · 4 Agents Aligned",
+    pill: "Recommended · 6 Agents Aligned",
     tone: "copper",
   },
   {

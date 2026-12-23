@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ChartColumn,
   Check,
+  Compass,
   Network,
   Search,
   ShieldCheck,
@@ -22,12 +23,12 @@ export const Route = createFileRoute("/_shell/agents")({
       {
         name: "description",
         content:
-          "See how the Stratwise orchestrator routes work to the Market Research, Business Analysis, Prediction and Risk Review agents.",
+          "See how the Central AI Orchestrator routes work across all 6 specialist agents and verifies results through the Quality Check Before Advice layer.",
       },
       { property: "og:title", content: "Agent Mesh & Handoff Map - Stratwise" },
       {
         property: "og:description",
-        content: "Multi-agent orchestration, task routing and the quality review pipeline.",
+        content: "Multi-agent orchestration across all 6 specialist agents and quality review.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -37,60 +38,87 @@ export const Route = createFileRoute("/_shell/agents")({
 });
 
 const PIPELINE_STEPS = [
-  "1. Data Verification",
-  "2. Parallel Routing",
-  "3. Analysis Synthesis",
-  "4. Quality Review Gate",
+  "1. Data & Validation",
+  "2. Parallel Research & Analysis",
+  "3. Forecast & Strategy",
+  "4. Risk & Quality Check",
 ] as const;
 
 const AGENTS = [
   {
+    code: "A.",
+    name: "Data & Validation Agent",
+    Icon: ShieldCheck,
+    latency: "0.9s",
+    task: "Collects information, checks figures, spots missing data, flags inconsistencies",
+    input: "sales_2026.csv, expenses_2026.xlsx, inventory_2026.csv",
+    output: "1,405 valid rows; 12 missing categories & 3 duplicate IDs flagged",
+    handoff: "Market Research & Business Analysis",
+    confidence: "96%",
+  },
+  {
+    code: "B.",
     name: "Market Research Agent",
     Icon: Search,
     latency: "1.4s",
-    task: "Competitor markdown analysis & search intent",
+    task: "Finds industry trends, competitor moves, customer needs, market opportunities",
     input: "Category B winter apparel, Indian SME Q3 retail benchmarks",
     output: "12-18% discount baseline, weekday footfall trends",
     handoff: "Business Analysis Agent",
     confidence: "89%",
   },
   {
+    code: "C.",
     name: "Business Analysis Agent",
     Icon: ChartColumn,
     latency: "1.8s",
-    task: "SWOT, financial diagnosis, inventory health",
-    input: "sales_2026.csv, inventory_2026.csv",
-    output: "Detected 28.4% slow winter stock, margin 31.2%",
+    task: "Studies revenue, costs, operations; prepares SWOT and finds root causes",
+    input: "Validated sales & inventory ledgers, market benchmarks",
+    output: "28.4% slow winter stock, gross margin 31.2%, SWOT diagnosis",
     handoff: "Prediction Agent",
     confidence: "92%",
   },
   {
+    code: "D.",
     name: "Prediction Agent",
     Icon: TrendingUp,
     latency: "2.1s",
-    task: "90-day cash flow & scenario forecasting",
+    task: "Builds forecasts and best / expected / downside scenarios using stated assumptions",
     input: "Historical sales run-rate, discount elasticities",
     output: "Best (₹2.14L), Expected (₹1.42L), Downside (₹68K)",
-    handoff: "Risk Review Agent",
+    handoff: "Strategy Agent",
     confidence: "78%",
   },
   {
+    code: "E.",
+    name: "Strategy Agent",
+    Icon: Compass,
+    latency: "1.5s",
+    task: "Creates options and ranks them by impact, cost, effort, timing, available resources",
+    input: "SWOT root causes, 90-day scenario projections, budget caps",
+    output: "Ranked options & 30/60/90-day stabilization-to-scale roadmap",
+    handoff: "Risk Review Agent",
+    confidence: "86%",
+  },
+  {
+    code: "F.",
     name: "Risk Review Agent",
     Icon: TriangleAlert,
     latency: "1.2s",
-    task: "Feasibility review, cash constraint check",
-    input: "Expected 90-day plan, clearance margin impact",
+    task: "Checks feasibility, possible losses, dependencies, warning signs before advice is delivered",
+    input: "Ranked strategy plan, clearance margin impact, stock cover",
     output: "Validated margin risk (-4%), flagged stockout mitigation",
-    handoff: "Critic / Quality Gate",
+    handoff: "Quality Check Before Advice",
     confidence: "90%",
   },
 ];
 
 const GATE = [
-  { label: "Evidence Check", text: "Pass (All 3 metrics tied to sales_2026.csv)" },
-  { label: "Calculation Audit", text: "Pass (100% margin alignment)" },
-  { label: "Source Freshness", text: "Valid (Dec 2026 data)" },
-  { label: "Feasibility Check", text: "Approved (Operational risk < 5%)" },
+  { label: "Evidence Check", text: "Pass (All key metrics tied to uploaded datasets)" },
+  { label: "Calculation Audit", text: "Pass (100% margin & cash-flow alignment)" },
+  { label: "Source Dates", text: "Valid (Jan-Dec 2026 data & Q3 benchmarks)" },
+  { label: "Assumptions Check", text: "Flagged & disclosed for owner confirmation" },
+  { label: "Overconfidence Guard", text: "Pass (Forecast confidence calibrated at 72%)" },
 ];
 
 function RoutingPills() {
@@ -100,7 +128,7 @@ function RoutingPills() {
         Mesh Routing
       </span>
       <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
-        Orchestrated Dispatch
+        6-Agent Dispatch
       </span>
     </div>
   );
@@ -109,9 +137,8 @@ function RoutingPills() {
 function BranchConnector() {
   return (
     <div className="relative hidden xl:block" aria-hidden="true">
-      {/* Vertical copper trunk descending from the 4-stage pipeline box */}
+      {/* Vertical copper trunk descending from the orchestrator box */}
       <div className="relative mx-auto h-10 w-[2px] bg-[#B45309]">
-        {/* Solid copper node dot with soft halo + inline pills */}
         <span className="absolute top-1/2 left-1/2 flex size-3.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#F59E0B]/25">
           <span className="size-2 rounded-full bg-[#B45309]" />
         </span>
@@ -120,59 +147,31 @@ function BranchConnector() {
         </div>
       </div>
 
-      {/* Smooth rounded double-elbow split from trunk into the horizontal bus */}
+      {/* Smooth rounded double-elbow split into 3-column horizontal bus */}
       <div className="relative h-5">
-        {/* Left sweep: curves smoothly left from center */}
         <div className="absolute -top-0.5 right-[calc(50%-1px)] h-5 w-6 rounded-br-2xl border-r-[2px] border-b-[2px] border-[#B45309]" />
-        {/* Right sweep: curves smoothly right from center */}
         <div className="absolute -top-0.5 left-[calc(50%-1px)] h-5 w-6 rounded-bl-2xl border-b-[2px] border-l-[2px] border-[#B45309]" />
       </div>
 
-      {/* 4 column-aligned smooth bus drops with directional chevrons & downward arrowheads */}
-      <div className="grid grid-cols-4 gap-6">
-        {[0, 1, 2, 3].map((i) => (
+      {/* 3 column-aligned drops with directional chevrons & downward arrowheads */}
+      <div className="grid grid-cols-3 gap-6">
+        {[0, 1, 2].map((i) => (
           <div key={i} className="relative -mt-[2px] h-9">
-            {/* Horizontal bus segments per column */}
             {i === 0 && (
               <>
                 <div className="absolute top-0 -right-6 left-[calc(50%-1px)] h-5 rounded-tl-2xl border-t-[2px] border-l-[2px] border-[#B45309]" />
-                {/* Subtle dot along left outer segment */}
                 <span className="absolute -top-[2px] -right-3 size-1.5 rounded-full bg-[#B45309]" />
               </>
             )}
             {i === 1 && (
-              <>
-                {/* Main continuous bus from col 0 to center split */}
-                <div className="absolute top-0 -right-3 left-0 border-t-[2px] border-[#B45309]" />
-                {/* Smooth elbow peeling down into card 2 */}
-                <div className="absolute top-0 left-[calc(50%-1px)] h-5 w-5 rounded-tl-2xl border-t-[2px] border-l-[2px] border-[#B45309]" />
-                {/* Left-pointing directional chevron + dot */}
-                <span className="absolute -top-[2px] right-2 flex items-center gap-0.5">
-                  <span className="size-1.5 -rotate-45 border-t-[1.5px] border-l-[1.5px] border-[#B45309]" />
-                  <span className="size-1 rounded-full bg-[#D97706]" />
-                </span>
-              </>
+              <div className="absolute top-0 -right-6 left-0 border-t-[2px] border-[#B45309]" />
             )}
             {i === 2 && (
               <>
-                {/* Main continuous bus from center split to col 3 */}
-                <div className="absolute top-0 -right-6 -left-3 border-t-[2px] border-[#B45309]" />
-                {/* Smooth elbow peeling down into card 3 */}
-                <div className="absolute top-0 right-[calc(50%-1px)] h-5 w-5 rounded-tr-2xl border-t-[2px] border-r-[2px] border-[#B45309]" />
-                {/* Right-pointing directional dot + chevron */}
-                <span className="absolute -top-[2px] left-2 flex items-center gap-0.5">
-                  <span className="size-1 rounded-full bg-[#D97706]" />
-                  <span className="size-1.5 rotate-45 border-t-[1.5px] border-r-[1.5px] border-[#B45309]" />
-                </span>
-                {/* Right-pointing chevron toward col 4 */}
-                <span className="absolute -top-[2px] -right-3 size-1.5 rotate-45 border-t-[1.5px] border-r-[1.5px] border-[#B45309]" />
+                <div className="absolute top-0 right-[calc(50%-1px)] left-0 h-5 rounded-tr-2xl border-t-[2px] border-r-[2px] border-[#B45309]" />
+                <span className="absolute -top-[2px] -left-3 size-1.5 rounded-full bg-[#B45309]" />
               </>
             )}
-            {i === 3 && (
-              <div className="absolute top-0 right-[calc(50%-1px)] left-0 h-5 rounded-tr-2xl border-t-[2px] border-r-[2px] border-[#B45309]" />
-            )}
-
-            {/* Vertical drop stem + crisp downward arrow tip into card top border */}
             <div className="absolute top-[19px] -bottom-0.5 left-1/2 w-[2px] -translate-x-1/2 bg-[#B45309]">
               <span className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 rotate-45 border-r-[1.75px] border-b-[1.75px] border-[#B45309]" />
             </div>
@@ -189,7 +188,7 @@ function AgentsPage() {
       <PageHeader
         crumbs={["Workspace", "Agent Mesh & Handoff Map"]}
         title="Agent Mesh & Handoff Map"
-        subtitle="Multi-agent orchestration, task routing, and quality review pipeline"
+        subtitle="Central AI Orchestrator, 6 specialist agents (A-F), and quality review before advice"
       >
         <SampleDataPill />
         <Pill tone="positive" className="py-1">
@@ -213,8 +212,8 @@ function AgentsPage() {
                   CENTRAL AI ORCHESTRATOR
                 </h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  <span className="font-medium text-positive">● ACTIVE</span> · Task Decomposition
-                  &amp; Routing
+                  <span className="font-medium text-positive">● ACTIVE</span> · Coordinates request,
+                  assigns tasks, combines findings, asks for missing info
                 </p>
               </div>
             </div>
@@ -252,7 +251,7 @@ function AgentsPage() {
           </div>
         </section>
 
-        {/* Smooth bus-routing tree connector (desktop 4-column view) */}
+        {/* Smooth bus-routing tree connector (desktop 3-column view) */}
         <BranchConnector />
         {/* Compact vertical connector fallback on stacked layouts */}
         <div className="relative flex flex-col items-center py-3 xl:hidden" aria-hidden="true">
@@ -267,28 +266,32 @@ function AgentsPage() {
           </div>
         </div>
 
-        {/* Bottom section: 4 spacious specialized agent cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {AGENTS.map((a) => (
+        {/* Bottom section: 6 spacious specialist agent cards (3x2 on xl) */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {AGENTS.map((a, idx) => (
             <article
               key={a.name}
               className="relative flex flex-col rounded-xl border bg-card p-5 shadow-card"
               data-testid="agent-card"
             >
-              {/* Soft amber/copper landing halo dot on top border where the arrow lands */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-2 left-1/2 hidden size-4 -translate-x-1/2 items-center justify-center rounded-full bg-[#F59E0B]/25 ring-2 ring-[#FEF3C7]/80 xl:flex"
-              >
-                <span className="size-2 rounded-full bg-[#B45309]" />
-              </span>
+              {idx < 3 && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-2 left-1/2 hidden size-4 -translate-x-1/2 items-center justify-center rounded-full bg-[#F59E0B]/25 ring-2 ring-[#FEF3C7]/80 xl:flex"
+                >
+                  <span className="size-2 rounded-full bg-[#B45309]" />
+                </span>
+              )}
+
               <div className="flex items-start gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-copper-soft text-copper">
                   <a.Icon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm leading-snug font-semibold text-foreground">{a.name}</h3>
+                    <h3 className="text-sm leading-snug font-semibold text-foreground">
+                      <span className="text-copper">{a.code}</span> {a.name}
+                    </h3>
                     <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
                       <Timer className="size-3" aria-hidden="true" /> {a.latency}
                     </span>
@@ -326,13 +329,13 @@ function AgentsPage() {
           ))}
         </div>
 
-        {/* Critic & Quality Gate verification summary */}
+        {/* Footer / Critic Layer: Quality Check Before Advice */}
         <section className="mt-8 rounded-xl border bg-card p-6 shadow-card">
           <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-foreground">
             <ShieldCheck className="size-5 text-positive" aria-hidden="true" />
-            CRITIC &amp; QUALITY GATE VERIFICATION
+            QUALITY CHECK BEFORE ADVICE (CRITIC LAYER)
           </h2>
-          <ul className="mt-4 grid gap-3 border-b pb-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="mt-4 grid gap-3 border-b pb-5 text-sm sm:grid-cols-2 xl:grid-cols-5">
             {GATE.map((g) => (
               <li key={g.label} className="flex items-start gap-2 rounded-lg bg-background p-3">
                 <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
@@ -345,8 +348,8 @@ function AgentsPage() {
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              All 4 specialized sub-agents validated. Output aggregated into 30/60/90-day execution
-              strategy.
+              All 6 specialized agents (A-F) validated. Output aggregated into 30/60/90-day
+              execution strategy.
             </p>
             <Button asChild variant="cta">
               <Link to="/dashboard">

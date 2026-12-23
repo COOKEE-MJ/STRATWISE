@@ -408,7 +408,7 @@ function UploadPage() {
         </div>
 
         <Panel
-          title="Automated Data Quality Check · Central Data Agent"
+          title="Automated Data Quality Check · Data & Validation Agent"
           action={sampleLoaded ? <Pill tone="warning">Sample / Illustrative Data</Pill> : undefined}
         >
           {sampleLoaded ? (
