@@ -39,6 +39,7 @@ function MetricRow({
   label,
   value,
   onChange,
+  placeholder,
   hint,
   prefix,
   suffix,
@@ -47,6 +48,7 @@ function MetricRow({
   label: string;
   value: string;
   onChange: (val: string) => void;
+  placeholder?: string;
   hint?: string;
   prefix?: string;
   suffix?: string;
@@ -69,7 +71,8 @@ function MetricRow({
             id={id}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className={`h-9 border-[#E5E2DC] bg-white text-sm text-[#1C1917] tabular-nums focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25 ${prefix ? "pl-7" : ""} ${suffix ? "pr-8" : ""}`}
+            placeholder={placeholder}
+            className={`h-9 border-[#E5E2DC] bg-white text-sm text-[#1C1917] tabular-nums placeholder:text-[#A8A29E] focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25 ${prefix ? "pl-7" : ""} ${suffix ? "pr-8" : ""}`}
           />
           {suffix ? (
             <span className="pointer-events-none absolute right-3 text-sm text-[#78716C]">
@@ -115,6 +118,7 @@ export function QuickManualEntry({
                 label="Monthly Sales / Revenue (₹)"
                 value={values.monthlySales}
                 onChange={(monthlySales) => onChange({ monthlySales })}
+                placeholder="e.g., 2,85,000"
                 prefix="₹"
                 hint="Average monthly turnover"
               />
@@ -123,6 +127,7 @@ export function QuickManualEntry({
                 label="Gross Margin (%)"
                 value={values.grossMargin}
                 onChange={(grossMargin) => onChange({ grossMargin })}
+                placeholder="e.g., 32"
                 suffix="%"
                 hint="Selling price minus cost of goods"
               />
@@ -141,6 +146,7 @@ export function QuickManualEntry({
                 label="Rent & Utilities (₹)"
                 value={values.rentUtilities}
                 onChange={(rentUtilities) => onChange({ rentUtilities })}
+                placeholder="e.g., 45,000"
                 prefix="₹"
               />
               <MetricRow
@@ -148,6 +154,7 @@ export function QuickManualEntry({
                 label="Staff / Salaries (₹)"
                 value={values.staffSalaries}
                 onChange={(staffSalaries) => onChange({ staffSalaries })}
+                placeholder="e.g., 65,000"
                 prefix="₹"
               />
               <MetricRow
@@ -155,6 +162,7 @@ export function QuickManualEntry({
                 label="Marketing & Advertising (₹)"
                 value={values.marketingAds}
                 onChange={(marketingAds) => onChange({ marketingAds })}
+                placeholder="e.g., 35,000"
                 prefix="₹"
               />
               <MetricRow
@@ -162,6 +170,7 @@ export function QuickManualEntry({
                 label="Inventory / Purchase Cost (₹)"
                 value={values.inventoryPurchase}
                 onChange={(inventoryPurchase) => onChange({ inventoryPurchase })}
+                placeholder="e.g., 96,000"
                 prefix="₹"
               />
 
@@ -179,6 +188,7 @@ export function QuickManualEntry({
                 label="Estimated Stock Value (₹)"
                 value={values.estimatedStock}
                 onChange={(estimatedStock) => onChange({ estimatedStock })}
+                placeholder="e.g., 1,40,000"
                 prefix="₹"
               />
               <MetricRow
@@ -186,6 +196,7 @@ export function QuickManualEntry({
                 label="Slow-Moving Inventory (₹)"
                 value={values.slowMovingStock}
                 onChange={(slowMovingStock) => onChange({ slowMovingStock })}
+                placeholder="e.g., 35,000"
                 prefix="₹"
                 hint="Items sitting for >60 days (e.g., winter stock)"
               />
@@ -204,7 +215,7 @@ export function QuickManualEntry({
                       id="intake-priority"
                       className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
                     >
-                      <SelectValue />
+                      <SelectValue placeholder="Select an option" />
                     </SelectTrigger>
                     <SelectContent>
                       {PRIORITY_OPTIONS.map((opt) => (
@@ -236,7 +247,8 @@ export function QuickManualEntry({
               id="ctx-business-type"
               value={values.businessType}
               onChange={(e) => onChange({ businessType: e.target.value })}
-              className="h-9 border-[#E5E2DC] bg-white text-sm text-[#1C1917] focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25"
+              placeholder="e.g., Retail / Clothing Store"
+              className="h-9 border-[#E5E2DC] bg-white text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25"
             />
           </div>
 
@@ -250,7 +262,8 @@ export function QuickManualEntry({
                 id="ctx-avg-spend"
                 value={values.avgSpend}
                 onChange={(e) => onChange({ avgSpend: e.target.value })}
-                className="h-9 border-[#E5E2DC] bg-white pl-7 text-sm text-[#1C1917] tabular-nums focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25"
+                placeholder="e.g., 1,200"
+                className="h-9 border-[#E5E2DC] bg-white pl-7 text-sm text-[#1C1917] tabular-nums placeholder:text-[#A8A29E] focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25"
               />
             </div>
           </div>
@@ -267,7 +280,7 @@ export function QuickManualEntry({
                 id="ctx-payment-mode"
                 className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
               >
-                <SelectValue />
+                <SelectValue placeholder="Select an option" />
               </SelectTrigger>
               <SelectContent>
                 {PAYMENT_MODE_OPTIONS.map((opt) => (
@@ -291,7 +304,7 @@ export function QuickManualEntry({
                 id="ctx-goal"
                 className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
               >
-                <SelectValue />
+                <SelectValue placeholder="Select an option" />
               </SelectTrigger>
               <SelectContent>
                 {GOAL_OPTIONS.map((opt) => (

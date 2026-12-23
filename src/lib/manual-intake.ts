@@ -14,7 +14,23 @@ export type ManualIntakeValues = {
   currentGoal: string;
 };
 
-export const DEFAULT_MANUAL_INTAKE: ManualIntakeValues = {
+export const EMPTY_MANUAL_INTAKE: ManualIntakeValues = {
+  monthlySales: "",
+  grossMargin: "",
+  rentUtilities: "",
+  staffSalaries: "",
+  marketingAds: "",
+  inventoryPurchase: "",
+  estimatedStock: "",
+  slowMovingStock: "",
+  topPriority: "",
+  businessType: "",
+  avgSpend: "",
+  paymentMode: "",
+  currentGoal: "",
+};
+
+export const SAMPLE_MANUAL_INTAKE: ManualIntakeValues = {
   monthlySales: "2,85,000",
   grossMargin: "32",
   rentUtilities: "45,000",
@@ -29,6 +45,8 @@ export const DEFAULT_MANUAL_INTAKE: ManualIntakeValues = {
   paymentMode: "UPI / Cash (75%)",
   currentGoal: "Improve Profit Margin & Clear Stock",
 };
+
+export const DEFAULT_MANUAL_INTAKE: ManualIntakeValues = SAMPLE_MANUAL_INTAKE;
 
 export function parseInrNumber(raw: string): number {
   const cleaned = raw.replace(/[^0-9.]/g, "");

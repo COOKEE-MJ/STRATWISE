@@ -19,15 +19,16 @@ import { toast } from "sonner";
 
 import { QualityBar } from "@/components/charts/quality-bar";
 import { PageHeader, Panel } from "@/components/page-header";
-import { Pill } from "@/components/pill";
+import { Pill, SampleDataPill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
 import { useAppState, type ExtraFileKind, type ExtraUpload } from "@/lib/app-state";
 import {
-  DEFAULT_MANUAL_INTAKE,
+  EMPTY_MANUAL_INTAKE,
   getEssentialMetricCount,
   parseInrNumber,
+  SAMPLE_MANUAL_INTAKE,
   type ManualIntakeValues,
 } from "@/lib/manual-intake";
 import {
@@ -395,10 +396,23 @@ function UploadPage() {
     setAssumption,
   } = useAppState();
   const [activeTab, setActiveTab] = useState<IntakeTab>("manual");
-  const [intake, setIntake] = useState<ManualIntakeValues>(DEFAULT_MANUAL_INTAKE);
+  const [intake, setIntake] = useState<ManualIntakeValues>(EMPTY_MANUAL_INTAKE);
+  const [usingSampleIntake, setUsingSampleIntake] = useState(false);
 
   const patchIntake = (patch: Partial<ManualIntakeValues>) =>
     setIntake((prev) => ({ ...prev, ...patch }));
+
+  const handleLoadSampleIntake = () => {
+    setIntake(SAMPLE_MANUAL_INTAKE);
+    setUsingSampleIntake(true);
+    toast.success("Sample / Illustrative Data loaded - you can edit or clear any field");
+  };
+
+  const handleClearIntake = () => {
+    setIntake(EMPTY_MANUAL_INTAKE);
+    setUsingSampleIntake(false);
+    toast("Intake fields cleared");
+  };
 
   const anyOwnFile = Object.values(uploads).some((u) => u && !u.sample) || extraFiles.length > 0;
   const issues = QUALITY_CHECKS.filter((c) => !c.ok).length;
@@ -407,12 +421,14 @@ function UploadPage() {
 
   const filledCount = getEssentialMetricCount(intake);
   const completenessPct = Math.round((filledCount / 8) * 100);
+  const isComplete = filledCount === 8;
   const monthlySales = parseInrNumber(intake.monthlySales);
   const totalCosts =
     parseInrNumber(intake.rentUtilities) +
     parseInrNumber(intake.staffSalaries) +
     parseInrNumber(intake.marketingAds) +
     parseInrNumber(intake.inventoryPurchase);
+  const hasSalesAndCosts = monthlySales > 0 && totalCosts > 0;
   const revenueCoversCosts = monthlySales >= totalCosts;
 
   return (
@@ -420,8 +436,22 @@ function UploadPage() {
       <PageHeader
         crumbs={["Workspace", "Data Upload & Business Intake"]}
         title="Business Information & Data Intake"
-        badge={<Pill>Active Session · Retail</Pill>}
+        badge={
+          <>
+            <Pill>Active Session · Retail</Pill>
+            {usingSampleIntake && <SampleDataPill />}
+          </>
+        }
       >
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleLoadSampleIntake}
+          className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+        >
+          <ListChecks className="size-4" aria-hidden="true" /> Sample Data
+        </Button>
         <Button
           asChild
           size="sm"
@@ -478,6 +508,22 @@ function UploadPage() {
         </div>
 
         {/* Active Tab Content */}
+        {usingSampleIntake && activeTab === "manual" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F5D0A9] bg-[#FEF3C7]/60 px-4 py-2 text-xs text-[#92400E]">
+            <span>
+              <strong>Sample / Illustrative Data</strong> is loaded. Edit any figure directly or
+              clear the form to enter your own numbers.
+            </span>
+            <button
+              type="button"
+              onClick={handleClearIntake}
+              className="cursor-pointer font-semibold text-[#92400E] underline underline-offset-2 hover:text-[#78350F]"
+            >
+              Clear form
+            </button>
+          </div>
+        )}
+
         {activeTab === "manual" && <QuickManualEntry values={intake} onChange={patchIntake} />}
 
         {activeTab === "conversational" && (
@@ -627,17 +673,33 @@ function UploadPage() {
             </h2>
             <ul className="space-y-1.5 text-sm text-[#44403C]">
               <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
+                {isComplete ? (
+                  <Check className="mt-0.5 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
+                ) : (
+                  <TriangleAlert
+                    className="mt-0.5 size-4 shrink-0 text-[#B45309]"
+                    aria-hidden="true"
+                  />
+                )}
                 <span>
                   Data completeness: {completenessPct}% ({filledCount}/8 essential metrics entered)
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
+                {hasSalesAndCosts && revenueCoversCosts ? (
+                  <Check className="mt-0.5 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
+                ) : (
+                  <TriangleAlert
+                    className="mt-0.5 size-4 shrink-0 text-[#B45309]"
+                    aria-hidden="true"
+                  />
+                )}
                 <span>
-                  {revenueCoversCosts
-                    ? "Consistency check: Revenue exceeds operating costs; realistic retail margin detected."
-                    : "Consistency check: Operating costs exceed entered revenue; review figures before forecasting."}
+                  {!hasSalesAndCosts
+                    ? "Consistency check: Enter your sales and cost figures (or click Sample Data) to validate margin."
+                    : revenueCoversCosts
+                      ? "Consistency check: Revenue exceeds operating costs; realistic retail margin detected."
+                      : "Consistency check: Operating costs exceed entered revenue; review figures before forecasting."}
                 </span>
               </li>
               <li className="flex items-start gap-2">
