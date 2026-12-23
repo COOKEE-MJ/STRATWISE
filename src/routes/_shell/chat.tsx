@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { useEvidenceCount } from "@/components/evidence-drawer";
+import { ExportDossierButton } from "@/components/ExportDossierModal";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
@@ -419,6 +420,7 @@ function ChatPage() {
             <Button variant="outline" size="sm" onClick={toggleEvidence}>
               <FileText /> Evidence &amp; Sources ({evidenceCount})
             </Button>
+            <ExportDossierButton />
           </>
         ) : (
           <Pill tone="warning">Awaiting Business Data</Pill>
@@ -440,14 +442,14 @@ function ChatPage() {
                 a.active && "border-copper bg-copper-soft",
               )}
             >
-              <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold">
+              <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
                 {i + 1}
               </span>
               <span className="leading-tight">
                 <span className="block text-xs font-medium">{a.label}</span>
                 <span
                   className={cn(
-                    "block text-[11px]",
+                    "block text-xs",
                     a.tone === "positive" ? "text-positive" : "text-warning-foreground",
                   )}
                 >

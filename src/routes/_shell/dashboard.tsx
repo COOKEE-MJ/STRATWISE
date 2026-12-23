@@ -8,6 +8,7 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { RoadmapCard } from "@/components/dashboard/roadmap-card";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
+import { ExportDossierButton } from "@/components/ExportDossierModal";
 import { PageHeader, Panel } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
@@ -91,9 +92,12 @@ function DashboardPage() {
           </Link>
         </Button>
         {hasUploadedData && (
-          <Button variant="outline" size="sm" onClick={toggleEvidence}>
-            <FileText /> Citations &amp; Sources
-          </Button>
+          <>
+            <Button variant="outline" size="sm" onClick={toggleEvidence}>
+              <FileText /> Citations &amp; Sources
+            </Button>
+            <ExportDossierButton />
+          </>
         )}
       </PageHeader>
 

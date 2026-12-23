@@ -96,10 +96,10 @@ const GATE = [
 function RoutingPills() {
   return (
     <div className="flex items-center gap-2 whitespace-nowrap">
-      <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-0.5 text-[11px] font-medium text-[#57534E]">
+      <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
         Mesh Routing
       </span>
-      <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-0.5 text-[11px] font-medium text-[#57534E]">
+      <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-0.5 text-xs font-medium text-[#57534E]">
         Orchestrated Dispatch
       </span>
     </div>
@@ -293,7 +293,7 @@ function AgentsPage() {
                       <Timer className="size-3" aria-hidden="true" /> {a.latency}
                     </span>
                   </div>
-                  <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-[11px] font-medium text-positive">
+                  <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">
                     <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
                     COMPLETED
                   </p>

@@ -91,7 +91,7 @@ export function BeforeAfterBars({
                 {visibleSeries.map((s) => (
                   <span
                     key={s.key}
-                    className="w-10 text-center text-[11px] text-muted-foreground sm:w-11"
+                    className="w-10 text-center text-xs text-muted-foreground sm:w-11"
                   >
                     {s.label}
                   </span>

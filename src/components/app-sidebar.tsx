@@ -171,7 +171,7 @@ export function AppSidebar() {
                 <Lock className="size-3 shrink-0 text-copper-light" aria-hidden="true" />
                 No Business Registered
               </div>
-              <div className="mt-0.5 text-[11px] text-sidebar-foreground/70">
+              <div className="mt-0.5 text-xs text-sidebar-foreground/75">
                 Complete setup to unlock all tabs
               </div>
             </div>

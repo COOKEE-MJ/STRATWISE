@@ -1,3 +1,4 @@
+import { assetUrl } from "@/lib/asset-url";
 import { cn } from "@/lib/utils";
 
 type BrandLogoProps = {
@@ -44,7 +45,7 @@ export function BrandLogo({
     <span className={cn("inline-flex shrink-0 items-center gap-2.5", className)}>
       {isAmberIcon ? (
         <img
-          src="/stratwise-logo-amber.png"
+          src={assetUrl("stratwise-logo-amber.png")}
           alt="Stratwise"
           className={cn("shrink-0 object-contain", ICON_IMAGE[size])}
         />
@@ -55,11 +56,15 @@ export function BrandLogo({
             ICON_CONTAINER[size],
           )}
         >
-          <img src="/stratwise-logo.png" alt="Stratwise" className="h-full w-full object-contain" />
+          <img
+            src={assetUrl("stratwise-logo.png")}
+            alt="Stratwise"
+            className="h-full w-full object-contain"
+          />
         </span>
       ) : (
         <img
-          src="/stratwise-logo.png"
+          src={assetUrl("stratwise-logo.png")}
           alt="Stratwise"
           className={cn("shrink-0 object-contain", ICON_IMAGE[size])}
         />
@@ -82,12 +87,12 @@ export function BrandLogo({
           </span>
           <span
             className={cn(
-              "mt-1 block font-semibold uppercase",
+              "mt-1 block text-xs font-semibold uppercase",
               isAmberIcon
-                ? "text-xs tracking-[0.06em] text-[#D97706]"
+                ? "tracking-[0.06em] text-[#D97706]"
                 : isDark
-                  ? "text-[11px] tracking-[0.05em] text-copper-light"
-                  : "text-[11px] tracking-[0.05em] text-copper",
+                  ? "tracking-[0.04em] text-copper-light"
+                  : "tracking-[0.04em] text-copper",
             )}
           >
             AI Strategy Consultant
