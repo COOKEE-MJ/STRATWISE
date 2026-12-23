@@ -18,7 +18,9 @@ function ShellLayout() {
   const { hydrated, isRegistered, hasUploadedData } = useAppState();
   const blocked = isRouteLocked(pathname, isRegistered);
   const hasEvidence =
-    (pathname === "/chat" || pathname === "/dashboard") && isRegistered && hasUploadedData;
+    (pathname === "/chat" || pathname === "/dashboard" || pathname === "/upload") &&
+    isRegistered &&
+    hasUploadedData;
 
   useEffect(() => {
     if (hydrated && blocked) {
