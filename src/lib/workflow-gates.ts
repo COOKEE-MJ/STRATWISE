@@ -1,3 +1,4 @@
+import type { ManualIntakeValues } from "@/lib/manual-intake";
 import type { SimInputs } from "@/lib/simulator";
 import type { ActionId, SlotId } from "@/lib/workspace-data";
 
@@ -38,6 +39,9 @@ export type PersistedWorkflowState = {
   businessProfile: BusinessProfile | null;
   uploads: Record<SlotId, Upload | null>;
   extraFiles: ExtraUpload[];
+  manualIntake?: ManualIntakeValues;
+  conversationalAnswered?: number;
+  sampleIntakeLoaded?: boolean;
   assumptions: boolean[];
   decisions: Record<ActionId, Decision>;
   roadmapDone: Record<string, boolean>;

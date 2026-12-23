@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppStateProvider, useAppState } from "@/lib/app-state";
 import {
+  computeIntakeReadiness,
+  EMPTY_MANUAL_INTAKE,
+  SAMPLE_MANUAL_INTAKE,
+} from "@/lib/manual-intake";
+import {
   clearWorkflowState,
   countUploadedFiles,
   isProtectedRoute,
@@ -113,6 +118,64 @@ describe("workflow-gates helpers", () => {
         ],
       ),
     ).toBe(2);
+  });
+
+  it("computes unified intake readiness across manual, conversational, file, and sample modes", () => {
+    const empty = computeIntakeReadiness({
+      manualIntake: EMPTY_MANUAL_INTAKE,
+      conversationalAnswered: 0,
+      uploadedFileCount: 0,
+      sampleLoaded: false,
+      sampleIntakeLoaded: false,
+    });
+    expect(empty.hasIntakeData).toBe(false);
+    expect(empty.intakeSource).toBeNull();
+    expect(empty.missingFields).toHaveLength(8);
+    expect(empty.completeness.pct).toBe(0);
+
+    const manualPartial = computeIntakeReadiness({
+      manualIntake: { ...EMPTY_MANUAL_INTAKE, monthlySales: "2,85,000" },
+      conversationalAnswered: 0,
+      uploadedFileCount: 0,
+      sampleLoaded: false,
+      sampleIntakeLoaded: false,
+    });
+    expect(manualPartial.hasIntakeData).toBe(true);
+    expect(manualPartial.intakeSource).toBe("manual");
+    expect(manualPartial.missingFields).toHaveLength(7);
+    expect(manualPartial.completeness.filled).toBe(1);
+
+    const conversational = computeIntakeReadiness({
+      manualIntake: { ...EMPTY_MANUAL_INTAKE, monthlySales: "2,85,000" },
+      conversationalAnswered: 1,
+      uploadedFileCount: 0,
+      sampleLoaded: false,
+      sampleIntakeLoaded: false,
+    });
+    expect(conversational.hasIntakeData).toBe(true);
+    expect(conversational.intakeSource).toBe("conversational");
+
+    const sample = computeIntakeReadiness({
+      manualIntake: SAMPLE_MANUAL_INTAKE,
+      conversationalAnswered: 0,
+      uploadedFileCount: 0,
+      sampleLoaded: false,
+      sampleIntakeLoaded: true,
+    });
+    expect(sample.hasIntakeData).toBe(true);
+    expect(sample.intakeSource).toBe("sample");
+    expect(sample.missingFields).toHaveLength(0);
+
+    const file = computeIntakeReadiness({
+      manualIntake: EMPTY_MANUAL_INTAKE,
+      conversationalAnswered: 0,
+      uploadedFileCount: 1,
+      sampleLoaded: false,
+      sampleIntakeLoaded: false,
+    });
+    expect(file.hasIntakeData).toBe(true);
+    expect(file.intakeSource).toBe("file");
+    expect(file.missingFields).toHaveLength(0);
   });
 });
 

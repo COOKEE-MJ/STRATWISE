@@ -124,27 +124,34 @@ function SliderRow({
 }
 
 function ScenariosPage() {
-  const { hasUploadedData, simInputs, setSimInputs } = useAppState();
+  const { hasIntakeData, intakeSource, completeness, simInputs, setSimInputs } = useAppState();
   const [draft, setDraft] = useState<SimInputs>(simInputs);
   const sim = simulate(simInputs);
   const dirty = (Object.keys(draft) as (keyof SimInputs)[]).some((k) => draft[k] !== simInputs[k]);
   const patch = (p: Partial<SimInputs>) => setDraft((d) => ({ ...d, ...p }));
+  const isPartial = hasIntakeData && completeness.pct < 100 && intakeSource !== "sample";
 
   return (
     <>
       <PageHeader
         title="Decision & Risk Simulator"
         badge={
-          hasUploadedData ? (
+          hasIntakeData ? (
             <Pill>Live Simulation Mode</Pill>
           ) : (
             <Pill tone="warning">Awaiting Business Data</Pill>
           )
         }
       >
-        {hasUploadedData && (
+        {hasIntakeData && (
           <>
-            <SampleDataPill />
+            {intakeSource === "sample" ? (
+              <SampleDataPill />
+            ) : isPartial ? (
+              <Pill tone="warning">Estimated - {completeness.pct}%</Pill>
+            ) : (
+              <Pill tone="positive">Intake Ready</Pill>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -161,7 +168,7 @@ function ScenariosPage() {
         )}
       </PageHeader>
 
-      {!hasUploadedData ? (
+      {!hasIntakeData ? (
         <div className="px-4 py-12 sm:px-6">
           <EmptyDataCard
             testId="scenarios-empty-data"

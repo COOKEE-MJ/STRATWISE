@@ -24,13 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
 import { useAppState, type ExtraFileKind, type ExtraUpload } from "@/lib/app-state";
-import {
-  EMPTY_MANUAL_INTAKE,
-  getEssentialMetricCount,
-  parseInrNumber,
-  SAMPLE_MANUAL_INTAKE,
-  type ManualIntakeValues,
-} from "@/lib/manual-intake";
+import { parseInrNumber } from "@/lib/manual-intake";
 import {
   QUALITY_CHECKS,
   SAMPLE_QUALITY,
@@ -394,23 +388,24 @@ function UploadPage() {
     sampleLoaded,
     assumptions,
     setAssumption,
+    manualIntake: intake,
+    updateManualIntake: patchIntake,
+    loadSampleIntake,
+    clearManualIntake,
+    sampleIntakeLoaded: usingSampleIntake,
+    completeness,
+    recordConversationalAnswer,
+    resetConversationalAnswers,
   } = useAppState();
   const [activeTab, setActiveTab] = useState<IntakeTab>("manual");
-  const [intake, setIntake] = useState<ManualIntakeValues>(EMPTY_MANUAL_INTAKE);
-  const [usingSampleIntake, setUsingSampleIntake] = useState(false);
-
-  const patchIntake = (patch: Partial<ManualIntakeValues>) =>
-    setIntake((prev) => ({ ...prev, ...patch }));
 
   const handleLoadSampleIntake = () => {
-    setIntake(SAMPLE_MANUAL_INTAKE);
-    setUsingSampleIntake(true);
+    loadSampleIntake();
     toast.success("Sample / Illustrative Data loaded - you can edit or clear any field");
   };
 
   const handleClearIntake = () => {
-    setIntake(EMPTY_MANUAL_INTAKE);
-    setUsingSampleIntake(false);
+    clearManualIntake();
     toast("Intake fields cleared");
   };
 
@@ -419,9 +414,9 @@ function UploadPage() {
   const totalFileCards = SLOTS.length + extraFiles.length;
   const density = getGridDensity(totalFileCards);
 
-  const filledCount = getEssentialMetricCount(intake);
-  const completenessPct = Math.round((filledCount / 8) * 100);
-  const isComplete = filledCount === 8;
+  const filledCount = completeness.filled;
+  const completenessPct = completeness.pct;
+  const isComplete = filledCount === completeness.total;
   const monthlySales = parseInrNumber(intake.monthlySales);
   const totalCosts =
     parseInrNumber(intake.rentUtilities) +
@@ -526,7 +521,12 @@ function UploadPage() {
         {activeTab === "manual" && <QuickManualEntry values={intake} onChange={patchIntake} />}
 
         {activeTab === "conversational" && (
-          <ConversationalIntake values={intake} onChange={patchIntake} />
+          <ConversationalIntake
+            values={intake}
+            onChange={patchIntake}
+            onQuestionAnswered={recordConversationalAnswer}
+            onRestart={resetConversationalAnswers}
+          />
         )}
 
         {activeTab === "upload" && (

@@ -188,8 +188,17 @@ function BranchConnector() {
 }
 
 function AgentsPage() {
-  const { hasUploadedData, sampleLoaded, uploads, extraFiles, uploadedFileCount, loadSample } =
-    useAppState();
+  const {
+    hasIntakeData,
+    intakeSource,
+    missingFields,
+    completeness,
+    sampleLoaded,
+    uploads,
+    extraFiles,
+    uploadedFileCount,
+    loadSample,
+  } = useAppState();
 
   const uploadedNames = [
     ...Object.values(uploads)
@@ -198,11 +207,16 @@ function AgentsPage() {
     ...extraFiles.map((f) => f.fileName),
   ];
 
+  const isSample = sampleLoaded || intakeSource === "sample";
+  const hasMissing = hasIntakeData && missingFields.length > 0;
+
   const userInputSummary = sampleLoaded
     ? "sales_2026.csv, expenses_2026.xlsx, inventory_2026.csv"
-    : uploadedNames.length > 0
+    : intakeSource === "file" && uploadedNames.length > 0
       ? uploadedNames.join(", ")
-      : "Submitted business intake data";
+      : intakeSource === "conversational"
+        ? `Conversational Intake (${completeness.filled}/${completeness.total} metrics)`
+        : `Quick Manual Entry (${completeness.filled}/${completeness.total} metrics)`;
 
   return (
     <>
@@ -210,13 +224,19 @@ function AgentsPage() {
         title="Agent Mesh & Handoff Map"
         subtitle="Central AI Orchestrator, 6 specialist agents (A-F), and quality review before advice"
       >
-        {hasUploadedData ? (
+        {hasIntakeData ? (
           <>
-            {sampleLoaded ? (
+            {isSample ? (
               <SampleDataPill />
-            ) : (
+            ) : hasMissing ? (
+              <Pill tone="warning">Partial Data - {completeness.pct}%</Pill>
+            ) : intakeSource === "file" ? (
               <Pill>
                 {uploadedFileCount} {uploadedFileCount === 1 ? "file" : "files"} attached
+              </Pill>
+            ) : (
+              <Pill>
+                {intakeSource === "conversational" ? "Conversational Intake" : "Manual Entry"}
               </Pill>
             )}
             <Pill tone="positive" className="py-1">
@@ -270,7 +290,7 @@ function AgentsPage() {
                   CENTRAL AI ORCHESTRATOR
                 </h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  {hasUploadedData ? (
+                  {hasIntakeData ? (
                     <>
                       <span className="font-medium text-positive">● ACTIVE</span> · Coordinates
                       request, assigns tasks, combines findings, asks for missing info
@@ -285,14 +305,14 @@ function AgentsPage() {
               </div>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums">
-              <Timer className="size-3.5" aria-hidden="true" /> {hasUploadedData ? "124ms" : "--"}
+              <Timer className="size-3.5" aria-hidden="true" /> {hasIntakeData ? "124ms" : "--"}
             </span>
           </div>
 
           <div className="space-y-3.5 p-5 sm:px-6">
             <div className="rounded-lg bg-background px-4 py-3 text-sm text-foreground">
               <span className="font-semibold">User Query:</span>{" "}
-              {hasUploadedData ? (
+              {hasIntakeData ? (
                 sampleLoaded ? (
                   "Sales down 6.2%, optimize margin & slow winter stock"
                 ) : (
@@ -315,7 +335,7 @@ function AgentsPage() {
                     <span
                       className={cn(
                         "rounded-md border px-2.5 py-1 text-xs font-medium shadow-xs",
-                        hasUploadedData
+                        hasIntakeData
                           ? "bg-card text-foreground"
                           : "border-dashed border-[#D6D3CD] bg-[#FAF9F6] text-muted-foreground",
                       )}
@@ -353,13 +373,14 @@ function AgentsPage() {
         {/* Bottom section: 6 spacious specialist agent cards (3x2 on xl) */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {AGENTS.map((a, idx) => {
+            const needsExtraFields = hasMissing && (idx === 0 || idx === 2 || idx === 3);
             const keyInput =
-              idx === 0 && hasUploadedData
+              idx === 0 && hasIntakeData
                 ? userInputSummary
-                : hasUploadedData
+                : hasIntakeData
                   ? a.input
                   : "Awaiting intake data or uploaded files";
-            const output = hasUploadedData ? a.output : "Not started - submit business data to run";
+            const output = hasIntakeData ? a.output : "Not started - submit business data to run";
 
             return (
               <article
@@ -387,14 +408,21 @@ function AgentsPage() {
                       </h3>
                       <span className="inline-flex shrink-0 items-center gap-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
                         <Timer className="size-3" aria-hidden="true" />{" "}
-                        {hasUploadedData ? a.latency : "--"}
+                        {hasIntakeData ? a.latency : "--"}
                       </span>
                     </div>
-                    {hasUploadedData ? (
-                      <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">
-                        <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
-                        COMPLETED
-                      </p>
+                    {hasIntakeData ? (
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <p className="inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive">
+                          <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
+                          COMPLETED
+                        </p>
+                        {needsExtraFields && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning-foreground">
+                            Missing inputs
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#F5F5F4] px-2 py-0.5 text-xs font-medium text-[#57534E]">
                         <span className="size-1.5 rounded-full bg-[#A8A29E]" aria-hidden="true" />
@@ -424,7 +452,7 @@ function AgentsPage() {
                   <span>
                     {a.handoff} · Confidence:{" "}
                     <span className="font-medium text-foreground tabular-nums">
-                      {hasUploadedData ? a.confidence : "--"}
+                      {hasIntakeData ? a.confidence : "--"}
                     </span>
                   </span>
                 </div>
@@ -437,7 +465,7 @@ function AgentsPage() {
         <section className="mt-8 rounded-xl border bg-card p-6 shadow-card">
           <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wide text-foreground">
             <ShieldCheck
-              className={cn("size-5", hasUploadedData ? "text-positive" : "text-muted-foreground")}
+              className={cn("size-5", hasIntakeData ? "text-positive" : "text-muted-foreground")}
               aria-hidden="true"
             />
             QUALITY CHECK BEFORE ADVICE (CRITIC LAYER)
@@ -445,7 +473,7 @@ function AgentsPage() {
           <ul className="mt-4 grid gap-3 border-b pb-5 text-sm sm:grid-cols-2 xl:grid-cols-5">
             {GATE.map((g) => (
               <li key={g.label} className="flex items-start gap-2 rounded-lg bg-background p-3">
-                {hasUploadedData ? (
+                {hasIntakeData ? (
                   <Check className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
                 ) : (
                   <Clock
@@ -456,7 +484,7 @@ function AgentsPage() {
                 <span>
                   <span className="font-semibold text-foreground">{g.label}:</span>{" "}
                   <span className="text-muted-foreground">
-                    {hasUploadedData ? g.text : "Pending - awaiting agent run"}
+                    {hasIntakeData ? g.text : "Pending - awaiting agent run"}
                   </span>
                 </span>
               </li>
@@ -464,11 +492,11 @@ function AgentsPage() {
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              {hasUploadedData
+              {hasIntakeData
                 ? "All 6 specialized agents (A-F) validated. Output aggregated into 30/60/90-day execution strategy."
                 : "Submit business data or load sample data to execute all 6 specialist agents (A-F)."}
             </p>
-            {hasUploadedData ? (
+            {hasIntakeData ? (
               <Button asChild variant="cta">
                 <Link to="/dashboard">
                   Generate Strategy Dashboard <ArrowRight />

@@ -15,10 +15,10 @@ export const Route = createFileRoute("/_shell")({
 function ShellLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const { hydrated, isRegistered, hasUploadedData } = useAppState();
+  const { hydrated, isRegistered, hasIntakeData } = useAppState();
   const blocked = isRouteLocked(pathname, isRegistered);
   const hasEvidence =
-    (pathname === "/chat" || pathname === "/dashboard") && isRegistered && hasUploadedData;
+    (pathname === "/chat" || pathname === "/dashboard") && isRegistered && hasIntakeData;
 
   useEffect(() => {
     if (hydrated && blocked) {

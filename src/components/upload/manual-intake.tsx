@@ -356,9 +356,13 @@ const CONVERSATIONAL_QUESTIONS: {
 export function ConversationalIntake({
   values,
   onChange,
+  onQuestionAnswered,
+  onRestart,
 }: {
   values: ManualIntakeValues;
   onChange: (patch: Partial<ManualIntakeValues>) => void;
+  onQuestionAnswered?: (answeredCount: number) => void;
+  onRestart?: () => void;
 }) {
   const firstQuestion = CONVERSATIONAL_QUESTIONS[0]!;
   const [step, setStep] = useState(0);
@@ -372,6 +376,7 @@ export function ConversationalIntake({
     onChange({ [current.id]: draft.trim() } as Partial<ManualIntakeValues>);
     const next = step + 1;
     setStep(next);
+    onQuestionAnswered?.(next);
     const nextQuestion = CONVERSATIONAL_QUESTIONS[next];
     if (nextQuestion) {
       setDraft(values[nextQuestion.id]);
@@ -427,6 +432,7 @@ export function ConversationalIntake({
                 onClick={() => {
                   setStep(0);
                   setDraft(values[firstQuestion.id]);
+                  onRestart?.();
                 }}
                 className="mt-2 cursor-pointer text-xs font-semibold text-[#065F46] underline"
               >

@@ -61,7 +61,9 @@ const SWOT_BADGE: Record<string, { className: string; Icon: typeof ShieldCheck }
 function DashboardPage() {
   const {
     business,
-    hasUploadedData,
+    hasIntakeData,
+    intakeSource,
+    completeness,
     toggleEvidence,
     roadmapDone,
     toggleRoadmap,
@@ -70,6 +72,7 @@ function DashboardPage() {
   } = useAppState();
   const [scenario, setScenario] = useState<ScenarioId>("expected");
   const sim = simulate(simInputs);
+  const isPartial = hasIntakeData && completeness.pct < 100 && intakeSource !== "sample";
 
   return (
     <>
@@ -77,9 +80,15 @@ function DashboardPage() {
         title="Results & Strategy Dashboard"
         badge={<Pill>{business.priority} Focus - Retail</Pill>}
       >
-        {hasUploadedData ? (
+        {hasIntakeData ? (
           <>
-            <SampleDataPill />
+            {intakeSource === "sample" ? (
+              <SampleDataPill />
+            ) : isPartial ? (
+              <Pill tone="warning">Partial Data - {completeness.pct}%</Pill>
+            ) : (
+              <Pill tone="positive">Intake Ready</Pill>
+            )}
             {followUpApplied && <Pill tone="copper">Follow-Up v2 applied</Pill>}
           </>
         ) : (
@@ -95,7 +104,7 @@ function DashboardPage() {
             <MessageSquare /> Ask Follow-up in Chat
           </Link>
         </Button>
-        {hasUploadedData && (
+        {hasIntakeData && (
           <>
             <Button
               variant="outline"
@@ -110,7 +119,7 @@ function DashboardPage() {
         )}
       </PageHeader>
 
-      {!hasUploadedData ? (
+      {!hasIntakeData ? (
         <div className="px-4 py-12 sm:px-6">
           <EmptyDataCard
             testId="dashboard-empty-data"

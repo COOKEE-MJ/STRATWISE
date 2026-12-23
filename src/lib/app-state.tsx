@@ -8,6 +8,16 @@ import {
   type ReactNode,
 } from "react";
 
+import {
+  computeIntakeReadiness,
+  EMPTY_MANUAL_INTAKE,
+  hasAnyManualIntakeValue,
+  SAMPLE_MANUAL_INTAKE,
+  type EssentialField,
+  type IntakeCompleteness,
+  type IntakeSource,
+  type ManualIntakeValues,
+} from "@/lib/manual-intake";
 import { BASELINE_INPUTS, type SimInputs } from "@/lib/simulator";
 import {
   clearWorkflowState,
@@ -30,6 +40,8 @@ export type ChatAnswer = {
   diagnosis: { text: string; agent: string }[];
   action: string;
   metrics: string[];
+  missingNote?: string;
+  followUps?: string[];
 };
 export type ChatMessage =
   | { id: number; role: "user"; text: string }
@@ -115,6 +127,18 @@ type AppState = {
   isRegistered: boolean;
   hasUploadedData: boolean;
   uploadedFileCount: number;
+  hasIntakeData: boolean;
+  intakeSource: IntakeSource;
+  missingFields: EssentialField[];
+  completeness: IntakeCompleteness;
+  manualIntake: ManualIntakeValues;
+  updateManualIntake: (patch: Partial<ManualIntakeValues>) => void;
+  loadSampleIntake: () => void;
+  clearManualIntake: () => void;
+  sampleIntakeLoaded: boolean;
+  conversationalAnswered: number;
+  recordConversationalAnswer: (count?: number) => void;
+  resetConversationalAnswers: () => void;
   updateBusiness: (patch: Partial<Business>) => void;
   registerBusiness: (override?: Partial<Business>) => BusinessProfile;
   signOutBusiness: () => void;
@@ -156,6 +180,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const [uploads, setUploads] = useState<Record<SlotId, Upload | null>>(EMPTY_UPLOADS);
   const [extraFiles, setExtraFiles] = useState<ExtraUpload[]>(EMPTY_EXTRA_FILES);
+  const [manualIntake, setManualIntake] = useState<ManualIntakeValues>(EMPTY_MANUAL_INTAKE);
+  const [conversationalAnswered, setConversationalAnswered] = useState(0);
+  const [sampleIntakeLoaded, setSampleIntakeLoaded] = useState(false);
   const [assumptions, setAssumptions] = useState<boolean[]>(DEFAULT_ASSUMPTIONS);
   const [evidenceOpen, setEvidenceOpen] = useState(true);
   const [evidenceSheetOpen, setEvidenceSheetOpen] = useState(false);
@@ -190,6 +217,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       if (Array.isArray(saved.extraFiles)) {
         setExtraFiles(saved.extraFiles);
       }
+      if (saved.manualIntake && typeof saved.manualIntake === "object") {
+        setManualIntake({ ...EMPTY_MANUAL_INTAKE, ...saved.manualIntake });
+      }
+      if (typeof saved.conversationalAnswered === "number") {
+        setConversationalAnswered(saved.conversationalAnswered);
+      }
+      if (typeof saved.sampleIntakeLoaded === "boolean") {
+        setSampleIntakeLoaded(saved.sampleIntakeLoaded);
+      }
       if (Array.isArray(saved.assumptions) && saved.assumptions.length === 3) {
         setAssumptions(saved.assumptions.map((v) => v === true));
       }
@@ -216,7 +252,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // Persist workflow state whenever registration or session data changes.
   useEffect(() => {
     if (!hydrated) return;
-    if (!businessProfile && countUploadedFiles(uploads, extraFiles) === 0) {
+    const hasAnyData =
+      countUploadedFiles(uploads, extraFiles) > 0 ||
+      hasAnyManualIntakeValue(manualIntake) ||
+      conversationalAnswered > 0 ||
+      sampleIntakeLoaded;
+    if (!businessProfile && !hasAnyData) {
       clearWorkflowState();
       return;
     }
@@ -224,6 +265,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       businessProfile,
       uploads,
       extraFiles,
+      manualIntake,
+      conversationalAnswered,
+      sampleIntakeLoaded,
       assumptions,
       decisions,
       roadmapDone,
@@ -235,6 +279,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     businessProfile,
     uploads,
     extraFiles,
+    manualIntake,
+    conversationalAnswered,
+    sampleIntakeLoaded,
     assumptions,
     decisions,
     roadmapDone,
@@ -270,6 +317,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         businessProfile: profile,
         uploads,
         extraFiles,
+        manualIntake,
+        conversationalAnswered,
+        sampleIntakeLoaded,
         assumptions,
         decisions,
         roadmapDone,
@@ -283,6 +333,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       businessProfile,
       uploads,
       extraFiles,
+      manualIntake,
+      conversationalAnswered,
+      sampleIntakeLoaded,
       assumptions,
       decisions,
       roadmapDone,
@@ -297,6 +350,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setBusinessProfile(null);
     setUploads(EMPTY_UPLOADS);
     setExtraFiles(EMPTY_EXTRA_FILES);
+    setManualIntake(EMPTY_MANUAL_INTAKE);
+    setConversationalAnswered(0);
+    setSampleIntakeLoaded(false);
     setAssumptions(DEFAULT_ASSUMPTIONS);
     setDecisions(DEFAULT_DECISIONS);
     setRoadmapDone(DEFAULT_ROADMAP_DONE);
@@ -304,6 +360,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setFollowUpApplied(false);
     setMessages(INITIAL_MESSAGES);
     setEvidenceSheetOpen(false);
+  }, []);
+
+  const updateManualIntake = useCallback((patch: Partial<ManualIntakeValues>) => {
+    setManualIntake((prev) => ({ ...prev, ...patch }));
+  }, []);
+  const loadSampleIntake = useCallback(() => {
+    setManualIntake(SAMPLE_MANUAL_INTAKE);
+    setSampleIntakeLoaded(true);
+  }, []);
+  const clearManualIntake = useCallback(() => {
+    setManualIntake(EMPTY_MANUAL_INTAKE);
+    setSampleIntakeLoaded(false);
+    setConversationalAnswered(0);
+  }, []);
+  const recordConversationalAnswer = useCallback((count?: number) => {
+    setConversationalAnswered((prev) => (typeof count === "number" ? count : prev + 1));
+  }, []);
+  const resetConversationalAnswers = useCallback(() => {
+    setConversationalAnswered(0);
   }, []);
 
   const setUpload = useCallback(
@@ -367,6 +442,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const uploadedFileCount = countUploadedFiles(uploads, extraFiles);
     const isRegistered = Boolean(businessProfile);
     const hasUploadedData = uploadedFileCount > 0;
+    const readiness = computeIntakeReadiness({
+      manualIntake,
+      conversationalAnswered,
+      uploadedFileCount,
+      sampleLoaded,
+      sampleIntakeLoaded,
+    });
     const activeName = businessProfile?.name ?? business.name.trim();
     const businessName = activeName || "The Clothing Store";
     const activePriority = businessProfile?.priority ?? business.priority;
@@ -377,6 +459,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       isRegistered,
       hasUploadedData,
       uploadedFileCount,
+      hasIntakeData: readiness.hasIntakeData,
+      intakeSource: readiness.intakeSource,
+      missingFields: readiness.missingFields,
+      completeness: readiness.completeness,
+      manualIntake,
+      updateManualIntake,
+      loadSampleIntake,
+      clearManualIntake,
+      sampleIntakeLoaded,
+      conversationalAnswered,
+      recordConversationalAnswer,
+      resetConversationalAnswers,
       updateBusiness,
       registerBusiness,
       signOutBusiness,
@@ -416,6 +510,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     signOutBusiness,
     uploads,
     extraFiles,
+    manualIntake,
+    conversationalAnswered,
+    sampleIntakeLoaded,
+    updateManualIntake,
+    loadSampleIntake,
+    clearManualIntake,
+    recordConversationalAnswer,
+    resetConversationalAnswers,
     setUpload,
     addExtraFile,
     removeExtraFile,

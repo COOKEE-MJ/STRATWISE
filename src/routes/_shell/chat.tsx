@@ -260,6 +260,24 @@ function StrategyCard() {
 function AnswerCard({ message }: { message: ChatAnswer }) {
   return (
     <article className="min-w-0 flex-1 rounded-xl border bg-card p-4 shadow-card sm:p-5">
+      {message.missingNote && (
+        <div
+          className="mb-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-warning-foreground"
+          data-testid="missing-data-note"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-copper" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium">{message.missingNote}</p>
+            {message.followUps && message.followUps.length > 0 && (
+              <ul className="list-disc space-y-0.5 pl-4">
+                {message.followUps.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
       <h3 className="font-semibold">Diagnosis</h3>
       <ol className="mt-2 space-y-2 text-sm">
         {message.diagnosis.map((d, i) => (
@@ -381,29 +399,53 @@ function Message({ m }: { m: ChatMessage }) {
 }
 
 function ChatPage() {
-  const { hasUploadedData, decisions, messages, addMessages, toggleEvidence } = useAppState();
+  const {
+    hasIntakeData,
+    intakeSource,
+    missingFields,
+    completeness,
+    decisions,
+    messages,
+    addMessages,
+    toggleEvidence,
+  } = useAppState();
   const evidenceCount = useEvidenceCount();
   const [draft, setDraft] = useState("");
   const [isDockMinimized, setIsDockMinimized] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
   const reorderDecision = decisions.reorder;
+  const isSample = intakeSource === "sample";
+  const hasMissing = hasIntakeData && missingFields.length > 0;
 
   useEffect(() => {
-    if (hasUploadedData && count > 2) {
+    if (hasIntakeData && count > 2) {
       endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
-  }, [hasUploadedData, count]);
+  }, [hasIntakeData, count]);
 
   const ask = (raw: string) => {
-    if (!hasUploadedData) return;
+    if (!hasIntakeData) return;
     const text = raw.trim().slice(0, 500);
     if (!text) return;
     const nextId = (messages.at(-1)?.id ?? 0) + 1;
+    const baseAnswer = ANSWERS[text] ?? FALLBACK;
     const reply: ChatMessage =
       text === FOLLOW_UP_PROMPT
         ? { id: nextId + 1, role: "followup" }
-        : { id: nextId + 1, role: "answer", ...(ANSWERS[text] ?? FALLBACK) };
+        : hasMissing
+          ? {
+              id: nextId + 1,
+              role: "answer",
+              ...baseAnswer,
+              missingNote: `Partial intake (${completeness.pct}% complete) - missing/estimated: ${missingFields
+                .map((f) => f.label)
+                .join(", ")}. Recommendations below use conservative estimates for those gaps.`,
+              followUps: missingFields
+                .slice(0, 2)
+                .map((f) => `What is your approximate ${f.label}?`),
+            }
+          : { id: nextId + 1, role: "answer", ...baseAnswer };
     addMessages([{ id: nextId, role: "user", text }, reply]);
     setDraft("");
   };
@@ -412,12 +454,28 @@ function ChatPage() {
     ask(draft);
   };
 
+  const agentStrip = AGENTS.map((a, i) => {
+    if (!hasIntakeData) {
+      return { ...a, status: "Pending", tone: "warning" as const, active: false };
+    }
+    if (hasMissing && (i === 0 || i === 2 || i === 3)) {
+      return { ...a, status: "Partial", tone: "warning" as const, active: i === 0 };
+    }
+    return a;
+  });
+
   return (
     <div className="flex h-dvh flex-col">
       <PageHeader title="Consultation Workspace">
-        {hasUploadedData ? (
+        {hasIntakeData ? (
           <>
-            <SampleDataPill />
+            {isSample ? (
+              <SampleDataPill />
+            ) : hasMissing ? (
+              <Pill tone="warning">Partial Data - Needs Review</Pill>
+            ) : (
+              <Pill tone="positive">Ready for Consultation</Pill>
+            )}
             <Button
               variant="outline"
               size="sm"
@@ -440,7 +498,7 @@ function ChatPage() {
 
       <div className="border-b bg-card px-4 py-2.5 sm:px-6">
         <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Agent activity">
-          {AGENTS.map((a, i) => (
+          {agentStrip.map((a, i) => (
             <li
               key={a.label}
               className={cn(
@@ -456,7 +514,11 @@ function ChatPage() {
                 <span
                   className={cn(
                     "block text-xs",
-                    a.tone === "positive" ? "text-positive" : "text-warning-foreground",
+                    !hasIntakeData
+                      ? "text-muted-foreground"
+                      : a.tone === "positive"
+                        ? "text-positive"
+                        : "text-warning-foreground",
                   )}
                 >
                   ● {a.status}
@@ -465,8 +527,9 @@ function ChatPage() {
             </li>
           ))}
           <li className="flex shrink-0 items-center">
-            <Pill className="py-1">
-              <Cpu className="size-3" aria-hidden="true" /> Central Orchestrator Active
+            <Pill className="py-1" tone={hasIntakeData ? "neutral" : "warning"}>
+              <Cpu className="size-3" aria-hidden="true" />{" "}
+              {hasIntakeData ? "Central Orchestrator Active" : "Orchestrator Idle"}
             </Pill>
           </li>
         </ol>
@@ -481,7 +544,7 @@ function ChatPage() {
         )}
       >
         <div className="mx-auto max-w-4xl space-y-4">
-          {hasUploadedData ? (
+          {hasIntakeData ? (
             <>
               {messages.map((m) => (
                 <Message key={m.id} m={m} />
@@ -492,9 +555,9 @@ function ChatPage() {
             <div className="py-8">
               <EmptyDataCard
                 testId="chat-empty-data"
-                title="Upload your business data first"
-                description="Add your sales, expense, or inventory files (or load the sample clothing store dataset) to start a cited multi-agent consultation."
-                ctaLabel="Upload Business Data"
+                title="Add your business data first"
+                description="Enter key numbers in Quick Manual Entry, answer Conversational Intake questions, upload files, or load sample data to start a cited multi-agent consultation."
+                ctaLabel="Go to Data Upload"
               />
             </div>
           )}
@@ -509,7 +572,50 @@ function ChatPage() {
         <div className={cn("mx-auto max-w-4xl", !isDockMinimized && "space-y-3")}>
           {!isDockMinimized && (
             <>
-              {hasUploadedData && (
+              {hasMissing && (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-xs"
+                  data-testid="missing-fields-bar"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold text-copper">
+                      Missing Fields ({completeness.filled}/{completeness.total}):
+                    </span>
+                    {missingFields.map((f) => (
+                      <span
+                        key={f.key}
+                        className="rounded-full border border-warning/30 bg-white px-2 py-0.5 font-medium text-[#57534E]"
+                      >
+                        {f.label}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft(
+                          `My ${missingFields
+                            .slice(0, 2)
+                            .map((f) => f.label)
+                            .join(" and ")} are `,
+                        )
+                      }
+                      className="cursor-pointer font-semibold text-copper underline underline-offset-2"
+                    >
+                      Fill in chat
+                    </button>
+                    <Link
+                      to="/upload"
+                      className="font-semibold text-[#1C1917] underline underline-offset-2"
+                    >
+                      Data Upload
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {hasIntakeData && (
                 <div
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2.5"
                   data-testid="approval-bar"
@@ -536,7 +642,7 @@ function ChatPage() {
                   <button
                     key={p}
                     type="button"
-                    disabled={!hasUploadedData}
+                    disabled={!hasIntakeData}
                     onClick={() => ask(p)}
                     className={cn(
                       "rounded-full border bg-background px-3 py-1 text-xs font-medium transition-colors hover:border-copper/50 hover:bg-copper-soft disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-background",
@@ -554,20 +660,20 @@ function ChatPage() {
             <Input
               value={draft}
               maxLength={500}
-              disabled={!hasUploadedData}
+              disabled={!hasIntakeData}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={
-                hasUploadedData
+                hasIntakeData
                   ? "Ask Stratwise about your strategy or request specific forecasts..."
-                  : "Upload business data first to enable consultation prompts..."
+                  : "Add business data on Data Upload to enable consultation prompts..."
               }
               aria-label="Message"
             />
-            <Button type="submit" variant="cta" disabled={!hasUploadedData || !draft.trim()}>
+            <Button type="submit" variant="cta" disabled={!hasIntakeData || !draft.trim()}>
               <Send /> Send
             </Button>
 
-            {isDockMinimized && hasUploadedData && reorderDecision !== "pending" && (
+            {isDockMinimized && hasIntakeData && reorderDecision !== "pending" && (
               <Pill
                 tone={reorderDecision === "approved" ? "positive" : "neutral"}
                 className="hidden sm:inline-flex"
