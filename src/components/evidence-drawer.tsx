@@ -9,18 +9,51 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useAppState } from "@/lib/app-state";
-import { EVIDENCE_ASSUMPTIONS, EVIDENCE_SOURCES, FOLLOW_UP_ENTRY } from "@/lib/workspace-data";
+import { buildEvidenceItems } from "@/lib/evidence";
+import { FOLLOW_UP_ENTRY } from "@/lib/workspace-data";
 
 export function useEvidenceCount() {
-  const { followUpApplied } = useAppState();
-  return EVIDENCE_SOURCES.length + EVIDENCE_ASSUMPTIONS.length + (followUpApplied ? 1 : 0);
+  const state = useAppState();
+  return buildEvidenceItems({
+    hasIntakeData: state.hasIntakeData,
+    intakeSource: state.intakeSource,
+    sampleLoaded: state.sampleLoaded,
+    sampleIntakeLoaded: state.sampleIntakeLoaded,
+    uploads: state.uploads,
+    extraFiles: state.extraFiles,
+    manualIntake: state.manualIntake,
+    missingFields: state.missingFields,
+    conversationalAnswered: state.conversationalAnswered,
+    followUpApplied: state.followUpApplied,
+  }).totalCount;
 }
 
 function EvidenceBody() {
-  const { followUpApplied } = useAppState();
+  const state = useAppState();
+  const { sources, assumptions } = buildEvidenceItems({
+    hasIntakeData: state.hasIntakeData,
+    intakeSource: state.intakeSource,
+    sampleLoaded: state.sampleLoaded,
+    sampleIntakeLoaded: state.sampleIntakeLoaded,
+    uploads: state.uploads,
+    extraFiles: state.extraFiles,
+    manualIntake: state.manualIntake,
+    missingFields: state.missingFields,
+    conversationalAnswered: state.conversationalAnswered,
+    followUpApplied: state.followUpApplied,
+  });
+
+  const confidenceLabel = !state.hasIntakeData
+    ? "N/A - awaiting data"
+    : state.missingFields.length > 0
+      ? `Low (${Math.max(25, Math.round(state.completeness.pct * 0.7))}%)`
+      : state.followUpApplied
+        ? "Medium (76%)"
+        : "Medium (72%)";
+
   return (
     <div className="space-y-6">
-      {followUpApplied && (
+      {state.followUpApplied && (
         <section data-testid="follow-up-entry">
           <h3 className="mb-2 text-sm font-semibold">Follow-Up Log</h3>
           <div className="rounded-lg border border-copper/25 bg-copper-soft p-3 text-sm">
@@ -30,45 +63,65 @@ function EvidenceBody() {
           </div>
         </section>
       )}
+
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Verified Sources</h3>
-        <ul className="divide-y rounded-lg border">
-          {EVIDENCE_SOURCES.map((s) => (
-            <li key={s.name} className="flex items-start gap-2.5 p-3 text-sm">
-              <FileText
-                className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="font-medium break-words">{s.name}</div>
-                <div className="text-xs text-muted-foreground">{s.note}</div>
-              </div>
-              <TrustTag level={s.tag} />
-            </li>
-          ))}
-        </ul>
+        <h3 className="mb-2 text-sm font-semibold">Verified Sources / Data</h3>
+        {sources.length === 0 ? (
+          <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
+            No verified sources or data provided yet
+          </div>
+        ) : (
+          <ul className="divide-y rounded-lg border">
+            {sources.map((s) => (
+              <li key={s.id} className="flex items-start gap-2.5 p-3 text-sm">
+                <FileText
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium break-words">{s.name}</div>
+                  <div className="text-xs text-muted-foreground">{s.note}</div>
+                </div>
+                <Pill tone={s.tone}>{s.badge}</Pill>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+
       <section>
         <h3 className="mb-2 text-sm font-semibold">Working Assumptions</h3>
-        <ul className="divide-y rounded-lg border">
-          {EVIDENCE_ASSUMPTIONS.map((a) => (
-            <li key={a.text} className="flex items-start gap-2.5 p-3 text-sm">
-              {a.tag === "verified" ? (
-                <CircleCheck className="mt-0.5 size-4 shrink-0 text-positive" aria-hidden="true" />
-              ) : (
-                <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-              )}
-              <div>
-                <p>{a.text}</p>
-                <TrustTag level={a.tag} className="mt-1.5" />
-              </div>
-            </li>
-          ))}
-        </ul>
+        {assumptions.length === 0 ? (
+          <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
+            No assumptions generated yet.
+          </div>
+        ) : (
+          <ul className="divide-y rounded-lg border">
+            {assumptions.map((a) => (
+              <li key={a.id} className="flex items-start gap-2.5 p-3 text-sm">
+                {a.verified ? (
+                  <CircleCheck
+                    className="mt-0.5 size-4 shrink-0 text-positive"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                )}
+                <div>
+                  <p>{a.text}</p>
+                  <Pill tone={a.tone} className="mt-1.5">
+                    {a.badge}
+                  </Pill>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+
       <Pill className="py-1">
         <Clock className="size-3" aria-hidden="true" />
-        Forecast Confidence: {followUpApplied ? "Medium (76%)" : "Medium (72%)"}
+        Forecast Confidence: {confidenceLabel}
       </Pill>
     </div>
   );
@@ -105,7 +158,7 @@ export function EvidenceDrawer({ inline }: { inline: boolean }) {
           <SheetHeader>
             <SheetTitle>Citations &amp; Evidence ({count})</SheetTitle>
             <SheetDescription>
-              Sources and assumptions behind this sample analysis.
+              Sources and assumptions derived strictly from your current session.
             </SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-6">
