@@ -270,24 +270,30 @@ function DashboardPage() {
           </div>
 
           <Panel title="Ranked Strategy Recommendations">
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-5 lg:grid-cols-3">
               {RECOMMENDATIONS.map((rec) => (
                 <article
                   key={rec.rank}
-                  className="flex flex-col rounded-lg border p-4"
+                  className="flex flex-col rounded-xl border p-5 sm:p-6"
                   data-testid="recommendation"
                 >
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-base leading-snug font-semibold text-[#1C1917] sm:text-[17px]">
                     Rank #{rec.rank} · {rec.title}
                   </h3>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {rec.badges.map((b) => (
-                      <Pill key={b.label} tone={b.tone}>
+                      <Pill
+                        key={b.label}
+                        tone={b.tone}
+                        className="px-3 py-1 text-[13px] font-medium"
+                      >
                         {b.label}: {b.level}
                       </Pill>
                     ))}
                   </div>
-                  <p className="mt-2 mb-3 flex-1 text-sm text-muted-foreground">{rec.summary}</p>
+                  <p className="mt-3.5 mb-5 flex-1 text-[15px] leading-relaxed text-[#44403C]">
+                    {rec.summary}
+                  </p>
                   <DecisionButtons id={rec.id} />
                 </article>
               ))}

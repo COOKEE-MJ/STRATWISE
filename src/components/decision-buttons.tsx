@@ -17,11 +17,19 @@ export function DecisionButtons({
   const decision = decisions[id];
   if (decision !== "pending") {
     return (
-      <div className="flex shrink-0 items-center gap-2">
-        <Pill tone={decision === "approved" ? "positive" : "neutral"}>
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+        <Pill
+          tone={decision === "approved" ? "positive" : "neutral"}
+          className="px-3 py-1 text-[13px] font-semibold"
+        >
           {decision === "approved" ? "Approved by you" : "Deferred"}
         </Pill>
-        <Button size="sm" variant="ghost" onClick={() => setDecision(id, "pending")}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-sm font-medium"
+          onClick={() => setDecision(id, "pending")}
+        >
           Undo
         </Button>
       </div>
