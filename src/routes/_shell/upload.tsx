@@ -378,7 +378,8 @@ function UploadPage() {
       >
         <Button
           variant="outline"
-          className="border-copper text-copper hover:bg-copper-soft hover:text-copper"
+          size="sm"
+          className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
           onClick={() => {
             loadSample();
             [0, 1, 2].forEach((i) => setAssumption(i, true));

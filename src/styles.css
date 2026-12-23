@@ -153,3 +153,40 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Dark workspace top bar pill treatments */
+[data-workspace-header="true"] [data-pill-tone="neutral"] {
+  border-color: #3d3630;
+  background-color: #26211d;
+  color: #e5e2dc;
+}
+
+[data-workspace-header="true"] [data-pill-tone="warning"] {
+  border-color: #78350f;
+  background-color: #3b2412;
+  color: #fde68a;
+}
+
+[data-workspace-header="true"] [data-pill-tone="positive"] {
+  border-color: #1e4d38;
+  background-color: #142d22;
+  color: #86efac;
+}
+
+[data-workspace-header="true"] [data-pill-tone="copper"] {
+  border-color: #92400e;
+  background-color: #3b2412;
+  color: #fde68a;
+}
+
+[data-workspace-header="true"] [data-pill-tone="risk"] {
+  border-color: #7f1d1d;
+  background-color: #3a1919;
+  color: #fecaca;
+}
+
+@media print {
+  [data-workspace-header="true"] {
+    display: none !important;
+  }
+}

@@ -76,7 +76,7 @@ function DashboardPage() {
       <PageHeader
         crumbs={["Workspace", "Strategy Dashboard"]}
         title="Results & Strategy Dashboard"
-        badge={<Pill>{business.priority} Focus · Retail</Pill>}
+        badge={<Pill>{business.priority} Focus - Retail</Pill>}
       >
         {hasUploadedData ? (
           <>
@@ -86,14 +86,24 @@ function DashboardPage() {
         ) : (
           <Pill tone="warning">Awaiting Business Data</Pill>
         )}
-        <Button asChild variant="outline" size="sm">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+        >
           <Link to="/chat">
             <MessageSquare /> Ask Follow-up in Chat
           </Link>
         </Button>
         {hasUploadedData && (
           <>
-            <Button variant="outline" size="sm" onClick={toggleEvidence}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleEvidence}
+              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+            >
               <FileText /> Citations &amp; Sources
             </Button>
             <ExportDossierButton />

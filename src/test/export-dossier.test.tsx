@@ -51,6 +51,16 @@ describe("exportAdvisoryDossier", () => {
     expect(fullHtml).toContain("E. Strategy Agent");
     expect(fullHtml).toContain("F. Risk Review Agent");
     expect(fullHtml).toContain("Operational Action Queue");
+    expect(fullHtml).toContain("Methodology, Sources &amp; Guardrails");
+    expect(fullHtml).toContain("Evidence first");
+    expect(fullHtml).toContain("No false certainty");
+    expect(fullHtml).toContain("Human approval");
+    expect(fullHtml).toContain("Privacy by design");
+    expect(fullHtml).toContain("Risk disclaimer");
+    expect(fullHtml).toContain("Knowledge Base");
+    expect(fullHtml).toContain("RAG Retrieval");
+    expect(fullHtml).toContain("Fine-tuning");
+    expect(fullHtml).toContain("Evaluation");
   });
 
   it("completely omits unchecked sections from the exported HTML", () => {
@@ -75,6 +85,7 @@ describe("exportAdvisoryDossier", () => {
         includePlan90: false,
         includeAgentLogs: false,
         includeActionQueue: false,
+        includeMethodology: false,
       },
     });
 
@@ -88,6 +99,7 @@ describe("exportAdvisoryDossier", () => {
     expect(html).not.toContain("90-Day Scale Plan");
     expect(html).not.toContain("Agent Consultations Log");
     expect(html).not.toContain("Operational Action Queue");
+    expect(html).not.toContain("Methodology, Sources &amp; Guardrails");
   });
 });
 

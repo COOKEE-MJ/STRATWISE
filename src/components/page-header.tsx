@@ -16,22 +16,25 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b bg-card px-4 py-3 sm:px-6">
-      <SidebarTrigger className="shrink-0" />
+    <header
+      data-workspace-header="true"
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[#2E2924] bg-[#181512] px-4 py-3 text-[#F6F5F2] sm:px-6 print:hidden"
+    >
+      <SidebarTrigger className="shrink-0 text-[#C7C1B8] hover:bg-[#241F1B] hover:text-[#F6F5F2] focus-visible:ring-[#B45309]/60 focus-visible:ring-offset-[#181512]" />
       <div className="min-w-0 flex-1 basis-64">
-        <nav aria-label="Breadcrumb" className="truncate text-xs text-muted-foreground">
+        <nav aria-label="Breadcrumb" className="truncate text-xs text-[#C7C1B8]">
           {crumbs.map((c, i) => (
             <span key={c}>
-              {i > 0 && <span className="mx-1.5">/</span>}
-              <span className={i === crumbs.length - 1 ? "text-foreground" : undefined}>{c}</span>
+              {i > 0 && <span className="mx-1.5 text-[#78716C]">/</span>}
+              <span className={i === crumbs.length - 1 ? "text-[#E5E2DC]" : undefined}>{c}</span>
             </span>
           ))}
         </nav>
         <div className="mt-0.5 flex flex-wrap items-center gap-2">
-          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+          <h1 className="font-heading text-lg font-bold tracking-tight text-[#F6F5F2]">{title}</h1>
           {badge}
         </div>
-        {subtitle ? <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-0.5 text-sm text-[#C7C1B8]">{subtitle}</p> : null}
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </header>

@@ -19,6 +19,7 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { useEvidenceCount } from "@/components/evidence-drawer";
 import { ExportDossierButton } from "@/components/ExportDossierModal";
+import { MethodologyBlock } from "@/components/methodology-block";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
@@ -417,7 +418,12 @@ function ChatPage() {
         {hasUploadedData ? (
           <>
             <SampleDataPill />
-            <Button variant="outline" size="sm" onClick={toggleEvidence}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={toggleEvidence}
+              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+            >
               <FileText /> Evidence &amp; Sources ({evidenceCount})
             </Button>
             <ExportDossierButton />
@@ -465,6 +471,8 @@ function ChatPage() {
           </li>
         </ol>
       </div>
+
+      <MethodologyBlock />
 
       <div
         className={cn(

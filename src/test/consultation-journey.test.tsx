@@ -54,7 +54,7 @@ describe("ConsultationJourney", () => {
     expect(screen.getByText("STEP 3 OF 8 · ACTIVE")).toBeInTheDocument();
     expect(screen.queryByTestId("journey-dropzone")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Step 08: Act & Measure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Step 08: Act, Measure & Improve" }));
     expect(screen.getByText("STEP 8 OF 8 · ACTIVE")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   });

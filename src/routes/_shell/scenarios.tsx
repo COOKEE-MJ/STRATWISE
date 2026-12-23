@@ -148,6 +148,8 @@ function ScenariosPage() {
             <SampleDataPill />
             <Button
               variant="outline"
+              size="sm"
+              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
               onClick={() => {
                 setDraft(BASELINE_INPUTS);
                 setSimInputs(BASELINE_INPUTS);

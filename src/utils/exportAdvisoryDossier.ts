@@ -1,4 +1,5 @@
 import type { Decision } from "@/lib/app-state";
+import { INTELLIGENCE_LAYERS, TRUST_PILLARS } from "@/lib/methodology";
 import { inr, signedPct, type simulate } from "@/lib/simulator";
 import {
   ACTIONS,
@@ -25,6 +26,7 @@ export type DossierOptions = {
   includePlan90: boolean;
   includeAgentLogs: boolean;
   includeActionQueue: boolean;
+  includeMethodology: boolean;
 };
 
 export const DEFAULT_DOSSIER_OPTIONS: DossierOptions = {
@@ -38,6 +40,7 @@ export const DEFAULT_DOSSIER_OPTIONS: DossierOptions = {
   includePlan90: true,
   includeAgentLogs: true,
   includeActionQueue: true,
+  includeMethodology: true,
 };
 
 export type DossierOptionItem = {
@@ -59,6 +62,7 @@ export const DOSSIER_OPTION_ITEMS: DossierOptionItem[] = [
   { key: "includePlan90", label: "90-Day Growth / Scale Plan Table" },
   { key: "includeAgentLogs", label: "Agent Consultations Log Table" },
   { key: "includeActionQueue", label: "Operational Action Queue Table" },
+  { key: "includeMethodology", label: "Methodology, Sources & Guardrails" },
 ];
 
 export type DossierPayload = {
@@ -539,6 +543,50 @@ export function buildDossierHtml(payload: DossierPayload): string {
       </section>`);
   }
 
+  if (options.includeMethodology) {
+    const pillarRows = TRUST_PILLARS.map(
+      (p) => `
+      <tr>
+        <td style="width:26%;"><strong>${escapeHtml(p.title)}</strong></td>
+        <td style="width:74%;color:#44403C;">${escapeHtml(p.detail)}</td>
+      </tr>`,
+    ).join("");
+
+    const layerRows = INTELLIGENCE_LAYERS.map(
+      (item, idx) => `
+      <tr>
+        <td style="width:26%;"><strong>${idx + 1}. ${escapeHtml(item.layer)}</strong></td>
+        <td style="width:74%;color:#44403C;">${escapeHtml(item.scope)}</td>
+      </tr>`,
+    ).join("");
+
+    sections.push(`
+      <section class="card">
+        <h2>Methodology, Sources &amp; Guardrails</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:26%;">Responsibility Pillar</th>
+              <th style="width:74%;">Guardrail Standard</th>
+            </tr>
+          </thead>
+          <tbody>${pillarRows}</tbody>
+        </table>
+        <div style="margin-top:12px;">
+          <div style="font-size:12px;font-weight:700;color:#1C1917;margin-bottom:6px;">4-Layer Intelligence Architecture</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:26%;">Intelligence Layer</th>
+                <th style="width:74%;">Role &amp; Scope</th>
+              </tr>
+            </thead>
+            <tbody>${layerRows}</tbody>
+          </table>
+        </div>
+      </section>`);
+  }
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -548,7 +596,26 @@ export function buildDossierHtml(payload: DossierPayload): string {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" />
   <style>
-    @page { size: A4; margin: 12mm; }
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+      @top-left { content: none; }
+      @top-center { content: none; }
+      @top-right { content: none; }
+      @bottom-left {
+        content: "Stratwise Executive Advisory Dossier - Human approval required";
+        font-family: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+        font-size: 9pt;
+        color: #57534E;
+      }
+      @bottom-center { content: none; }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+        font-size: 9pt;
+        color: #57534E;
+      }
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -667,10 +734,20 @@ export function buildDossierHtml(payload: DossierPayload): string {
       white-space: nowrap;
     }
     .pill-neutral { background: #FFFFFF; border: 1px solid #E5E2DC; color: #44403C; }
-    .foot { margin-top: 10px; text-align: center; font-size: 11px; color: #57534E; }
+    .foot {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #E5E2DC;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: #57534E;
+    }
     @media print {
-      body { background: #FFFFFF; padding: 0; }
-      .sheet { max-width: none; }
+      body { background: #FFFFFF; padding: 0; margin: 0; }
+      .sheet { max-width: none; padding: 0; }
     }
   </style>
 </head>
@@ -688,7 +765,8 @@ export function buildDossierHtml(payload: DossierPayload): string {
     ${sections.join("\n")}
 
     <footer class="foot">
-      Prepared with Stratwise AI Strategy Consultant · Sample / Illustrative Data · Human Approval Required for Financial and Operational Changes
+      <span>Stratwise Executive Advisory Dossier - Human approval required for financial and operational changes</span>
+      <span>Sample / Illustrative Data</span>
     </footer>
   </div>
 </body>

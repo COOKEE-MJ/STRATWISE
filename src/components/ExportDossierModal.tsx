@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAppState } from "@/lib/app-state";
 import { assetUrl } from "@/lib/asset-url";
+import { INTELLIGENCE_LAYERS, TRUST_PILLARS } from "@/lib/methodology";
 import { inr, signedPct, simulate } from "@/lib/simulator";
 import {
   ACTIONS,
@@ -659,6 +660,41 @@ export function ExportDossierModal({
                     </div>
                   </section>
                 )}
+
+                {options.includeMethodology && (
+                  <section
+                    data-testid="dossier-section-methodology"
+                    className="rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-4"
+                  >
+                    <h4 className="font-heading text-sm font-semibold text-[#1C1917]">
+                      Methodology, Sources &amp; Guardrails
+                    </h4>
+                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                      {TRUST_PILLARS.map((p) => (
+                        <div
+                          key={p.title}
+                          className="rounded-md border border-[#E5E2DC] bg-white px-2.5 py-2 text-xs"
+                        >
+                          <div className="font-semibold text-[#1C1917]">{p.title}</div>
+                          <div className="mt-0.5 text-[#44403C]">{p.detail}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                      {INTELLIGENCE_LAYERS.map((item, idx) => (
+                        <div
+                          key={item.layer}
+                          className="rounded-md border border-[#E5E2DC] bg-white px-2.5 py-2 text-xs"
+                        >
+                          <div className="font-semibold text-[#B45309]">
+                            {idx + 1}. {item.layer}
+                          </div>
+                          <div className="mt-0.5 text-[#44403C]">{item.scope}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
           </div>
@@ -666,9 +702,14 @@ export function ExportDossierModal({
 
         <DialogFooter className="flex-col gap-2 border-t border-[#E5E2DC] bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            {noneSelected && (
+            {noneSelected ? (
               <p className="text-sm font-medium text-[#B45309]" data-testid="dossier-empty-warning">
                 Select at least one section to export.
+              </p>
+            ) : (
+              <p className="text-xs text-[#57534E]" data-testid="dossier-print-hint">
+                Print tip: Keep &ldquo;Headers and footers&rdquo; turned off in your browser&apos;s
+                Save as PDF dialog if it overrides the clean dossier footer.
               </p>
             )}
           </div>
@@ -699,11 +740,11 @@ export function ExportDossierButton() {
     <>
       <Button
         type="button"
-        variant="outline"
+        variant="default"
         size="sm"
         onClick={() => setOpen(true)}
         data-testid="export-dossier-button"
-        className="border-[#E5E2DC] bg-white text-sm font-medium text-[#1C1917] hover:bg-[#FAF9F6]"
+        className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
       >
         <Download className="size-4" aria-hidden="true" />
         Export Advisory Dossier
