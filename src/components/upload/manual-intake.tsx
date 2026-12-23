@@ -408,12 +408,16 @@ export function ConversationalIntake({
 
       <div className="mt-5 space-y-3">
         {CONVERSATIONAL_QUESTIONS.slice(0, step).map((q) => (
-          <div key={q.id} className="space-y-1.5">
-            <div className="max-w-xl rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
+          <div key={q.id} className="space-y-2">
+            <div className="w-fit max-w-xl rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
               {q.question}
             </div>
-            <div className="ml-auto max-w-md rounded-lg bg-[#1C1917] px-4 py-2 text-sm text-white">
-              {values[q.id]}
+            <div className="flex w-full justify-end">
+              <div className="ml-auto inline-flex w-fit max-w-full items-center justify-end rounded-lg bg-[#181512] px-5 py-2.5 text-sm font-medium break-words text-[#F6F5F2] tabular-nums">
+                <span className={values[q.id].length <= 24 ? "whitespace-nowrap" : undefined}>
+                  {values[q.id]}
+                </span>
+              </div>
             </div>
           </div>
         ))}
