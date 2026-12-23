@@ -173,14 +173,14 @@ function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-7xl px-6 py-16 lg:px-12 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-24">
-            {/* Left column: compact, high-contrast stack */}
-            <div className="max-w-lg lg:col-span-5 xl:col-span-5">
+        <section className="mx-auto max-w-7xl px-6 pt-8 pb-16 lg:px-12 lg:pt-10 lg:pb-20">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-24">
+            {/* Left column: top-aligned, high-contrast stack */}
+            <div className="max-w-lg lg:col-span-5 lg:pt-1 xl:col-span-5">
               <p className="mb-3 text-sm font-semibold tracking-wide text-[#B45309]">
                 AI-Powered Strategy for SMEs
               </p>
-              <h1 className="font-heading mb-5 text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="font-heading mb-5 text-4xl leading-[1.06] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
                 Expert
                 <br />
                 business advice
