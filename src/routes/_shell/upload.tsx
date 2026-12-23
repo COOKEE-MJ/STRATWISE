@@ -394,7 +394,6 @@ function UploadPage() {
     sampleLoaded,
     assumptions,
     setAssumption,
-    toggleEvidence,
   } = useAppState();
   const [activeTab, setActiveTab] = useState<IntakeTab>("manual");
   const [intake, setIntake] = useState<ManualIntakeValues>(DEFAULT_MANUAL_INTAKE);
@@ -424,14 +423,6 @@ function UploadPage() {
         title="Business Information & Data Intake"
         badge={<Pill>Active Session · Retail</Pill>}
       >
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={toggleEvidence}
-          className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
-        >
-          <FileText className="size-4" aria-hidden="true" /> Citations &amp; Sources
-        </Button>
         <Button
           asChild
           size="sm"
