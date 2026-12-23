@@ -414,7 +414,7 @@ function ChatPage() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <PageHeader crumbs={["Workspace", "Consultation Chat"]} title="Consultation Workspace">
+      <PageHeader title="Consultation Workspace">
         {hasUploadedData ? (
           <>
             <SampleDataPill />

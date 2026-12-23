@@ -3,13 +3,11 @@ import type { ReactNode } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export function PageHeader({
-  crumbs,
   title,
   badge,
   subtitle,
   children,
 }: {
-  crumbs: string[];
   title: string;
   badge?: ReactNode;
   subtitle?: string;
@@ -22,15 +20,7 @@ export function PageHeader({
     >
       <SidebarTrigger className="shrink-0 text-[#C7C1B8] hover:bg-[#241F1B] hover:text-[#F6F5F2] focus-visible:ring-[#B45309]/60 focus-visible:ring-offset-[#181512]" />
       <div className="min-w-0 flex-1 basis-64">
-        <nav aria-label="Breadcrumb" className="truncate text-xs text-[#C7C1B8]">
-          {crumbs.map((c, i) => (
-            <span key={c}>
-              {i > 0 && <span className="mx-1.5 text-[#78716C]">/</span>}
-              <span className={i === crumbs.length - 1 ? "text-[#E5E2DC]" : undefined}>{c}</span>
-            </span>
-          ))}
-        </nav>
-        <div className="mt-0.5 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-heading text-lg font-bold tracking-tight text-[#F6F5F2]">{title}</h1>
           {badge}
         </div>

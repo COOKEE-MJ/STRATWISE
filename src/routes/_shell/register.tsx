@@ -90,7 +90,6 @@ function RegisterPage() {
   return (
     <>
       <PageHeader
-        crumbs={["Workspace", "Business Onboarding"]}
         title="Step 1 of 4 - Business Registration & Priority Setup"
         badge={
           isRegistered ? (

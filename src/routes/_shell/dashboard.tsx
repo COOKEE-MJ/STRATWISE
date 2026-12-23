@@ -74,7 +74,6 @@ function DashboardPage() {
   return (
     <>
       <PageHeader
-        crumbs={["Workspace", "Strategy Dashboard"]}
         title="Results & Strategy Dashboard"
         badge={<Pill>{business.priority} Focus - Retail</Pill>}
       >

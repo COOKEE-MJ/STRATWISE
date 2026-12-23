@@ -186,7 +186,6 @@ function AgentsPage() {
   return (
     <>
       <PageHeader
-        crumbs={["Workspace", "Agent Mesh & Handoff Map"]}
         title="Agent Mesh & Handoff Map"
         subtitle="Central AI Orchestrator, 6 specialist agents (A-F), and quality review before advice"
       >

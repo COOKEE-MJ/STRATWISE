@@ -434,7 +434,6 @@ function UploadPage() {
   return (
     <>
       <PageHeader
-        crumbs={["Workspace", "Data Upload & Business Intake"]}
         title="Business Information & Data Intake"
         badge={
           <>

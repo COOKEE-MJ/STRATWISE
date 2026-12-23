@@ -133,7 +133,6 @@ function ScenariosPage() {
   return (
     <>
       <PageHeader
-        crumbs={["Workspace", "Scenarios & Risk Simulator"]}
         title="Decision & Risk Simulator"
         badge={
           hasUploadedData ? (
