@@ -5,7 +5,6 @@ import {
   Check,
   Clock,
   Compass,
-  ListChecks,
   Network,
   Search,
   ShieldCheck,
@@ -13,7 +12,6 @@ import {
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill } from "@/components/pill";
@@ -197,7 +195,6 @@ function AgentsPage() {
     uploads,
     extraFiles,
     uploadedFileCount,
-    loadSample,
   } = useAppState();
 
   const uploadedNames = [
@@ -249,18 +246,6 @@ function AgentsPage() {
             <Pill tone="warning" className="py-1">
               Idle - Awaiting Data
             </Pill>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                loadSample();
-                toast.success("Sample / Illustrative Data loaded for preview");
-              }}
-              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
-            >
-              <ListChecks className="size-4" aria-hidden="true" /> Load Sample Data
-            </Button>
             <Button
               asChild
               size="sm"
