@@ -30,6 +30,7 @@ import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState, type ChatAnswer, type ChatMessage } from "@/lib/app-state";
 import { IMPACT, impactVariance } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
+import { CHAT_ADVISORY_COPY } from "@/i18n/advisory-data";
 
 export const Route = createFileRoute("/_shell/chat")({
   head: () => ({
@@ -186,6 +187,8 @@ function Avatar() {
 function StrategyCard() {
   const { lang } = useLanguage();
   const wc = WORKSPACE_COPY[lang];
+  const cc = CHAT_ADVISORY_COPY[lang];
+  const specialistIcons = [Search, ChartColumn, TrendingUp];
   return (
     <article className="min-w-0 flex-1 rounded-xl border bg-card shadow-card">
       <h2 className="border-b bg-secondary/60 px-4 py-3 text-xs font-semibold tracking-wide sm:px-5">
@@ -201,15 +204,12 @@ function StrategyCard() {
           </div>
           <p className="text-xs text-muted-foreground">{wc.rootCausesSub}</p>
           <ol className="mt-2 space-y-2 text-sm">
-            {DIAGNOSIS.map((d, i) => (
-              <li
-                key={d.text}
-                className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"
-              >
+            {cc.diagnosis.map((text, i) => (
+              <li key={text} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                 <span className="min-w-0 flex-1 basis-64">
-                  {i + 1}. {d.text}
+                  {i + 1}. {text}
                 </span>
-                <Pill>{d.agent}</Pill>
+                <Pill>{i === 1 ? "Market Research" : "Business Agent"}</Pill>
               </li>
             ))}
           </ol>
@@ -222,32 +222,38 @@ function StrategyCard() {
             </InfoButton>
           </div>
           <ol className="mt-2 space-y-2 text-sm">
-            {ACTIONS_LIST.map((a, i) => (
-              <li
-                key={a.text}
-                className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"
-              >
+            {cc.actions.map((text, i) => (
+              <li key={text} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                 <span className="min-w-0 flex-1 basis-64">
-                  <span className="font-semibold text-copper">#{i + 1}</span> {a.text}
+                  <span className="font-semibold text-copper">#{i + 1}</span> {text}
                 </span>
-                <Pill tone={a.tone}>{a.agents}</Pill>
+                <Pill tone={i === 1 ? "positive" : "warning"}>
+                  {i === 0
+                    ? "Strategy Agent · Risk Reviewed"
+                    : i === 1
+                      ? "Strategy Agent · Market Research"
+                      : "Prediction Agent · Risk Reviewed"}
+                </Pill>
               </li>
             ))}
           </ol>
         </section>
         <div className="grid gap-3 md:grid-cols-3">
-          {SPECIALISTS.map((s) => (
-            <div
-              key={s.title}
-              className="rounded-lg border bg-background p-3"
-              data-testid="specialist-card"
-            >
-              <h4 className="flex items-center gap-1.5 text-sm font-semibold">
-                <s.Icon className="size-4" aria-hidden="true" /> {s.title}
-              </h4>
-              <p className="mt-1 text-xs text-muted-foreground">{s.text}</p>
-            </div>
-          ))}
+          {cc.specialists.map((s, i) => {
+            const Icon = specialistIcons[i] ?? Search;
+            return (
+              <div
+                key={s.title}
+                className="rounded-lg border bg-background p-3"
+                data-testid="specialist-card"
+              >
+                <h4 className="flex items-center gap-1.5 text-sm font-semibold">
+                  <Icon className="size-4" aria-hidden="true" /> {s.title}
+                </h4>
+                <p className="mt-1 text-xs text-muted-foreground">{s.text}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
       <div className="flex flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
@@ -263,6 +269,8 @@ function StrategyCard() {
 }
 
 function AnswerCard({ message }: { message: ChatAnswer }) {
+  const { lang } = useLanguage();
+  const cc = CHAT_ADVISORY_COPY[lang];
   return (
     <article className="min-w-0 flex-1 rounded-xl border bg-card p-4 shadow-card sm:p-5">
       {message.missingNote && (
@@ -297,9 +305,9 @@ function AnswerCard({ message }: { message: ChatAnswer }) {
       <div className="mt-4 rounded-lg border border-copper/25 bg-copper-soft p-3">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-xs font-semibold tracking-wide text-copper uppercase">
-            Recommended Action
+            {cc.recommendedAction}
           </h3>
-          <Pill tone="warning">Estimate</Pill>
+          <Pill tone="warning">{cc.estimate}</Pill>
         </div>
         <p className="mt-1 text-sm font-medium">{message.action}</p>
       </div>
@@ -407,6 +415,7 @@ function Message({ m }: { m: ChatMessage }) {
 function ChatPage() {
   const { lang, t } = useLanguage();
   const wc = WORKSPACE_COPY[lang];
+  const cc = CHAT_ADVISORY_COPY[lang];
   const ip = INFO_POPOVERS[lang];
   const {
     hasIntakeData,
@@ -438,9 +447,11 @@ function ChatPage() {
     const text = raw.trim().slice(0, 500);
     if (!text) return;
     const nextId = (messages.at(-1)?.id ?? 0) + 1;
-    const baseAnswer = ANSWERS[text] ?? FALLBACK;
+    const promptIndex = cc.prompts.findIndex((prompt) => prompt === text);
+    const englishText = promptIndex >= 0 ? (PROMPTS[promptIndex] ?? text) : text;
+    const baseAnswer = ANSWERS[englishText] ?? FALLBACK;
     const reply: ChatMessage =
-      text === FOLLOW_UP_PROMPT
+      text === cc.followUpPrompt
         ? { id: nextId + 1, role: "followup" }
         : hasMissing
           ? {
@@ -625,7 +636,7 @@ function ChatPage() {
               )}
 
               <div className="flex flex-wrap gap-2" data-testid="prompt-chips">
-                {PROMPTS.map((p) => (
+                {cc.prompts.map((p) => (
                   <button
                     key={p}
                     type="button"
@@ -633,7 +644,7 @@ function ChatPage() {
                     onClick={() => ask(p)}
                     className={cn(
                       "rounded-full border bg-background px-3 py-1 text-xs font-medium transition-colors hover:border-copper/50 hover:bg-copper-soft disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-background",
-                      p === FOLLOW_UP_PROMPT && "border-copper/40 text-copper",
+                      p === cc.followUpPrompt && "border-copper/40 text-copper",
                     )}
                   >
                     {p}

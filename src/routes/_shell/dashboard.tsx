@@ -20,6 +20,7 @@ import { useAppState } from "@/lib/app-state";
 import { inr, SCENARIO_IDS, simulate, type RiskLabel, type ScenarioId } from "@/lib/simulator";
 import { IMPACT, KPIS, RECOMMENDATIONS, SWOT } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 
 export const Route = createFileRoute("/_shell/dashboard")({
   head: () => ({
@@ -65,6 +66,7 @@ const SWOT_BADGE: Record<string, { className: string; Icon: typeof ShieldCheck }
 function DashboardPage() {
   const { lang, t } = useLanguage();
   const dc = DASHBOARD_COPY[lang];
+  const ac = ADVISORY_COPY[lang];
   const ip = INFO_POPOVERS[lang];
   const kpiInfoMap: Record<string, { title: string; body: string }> = {
     "Gross Margin": ip.dashGrossMargin,
@@ -145,7 +147,8 @@ function DashboardPage() {
       ) : (
         <div className="space-y-4 px-4 py-6 sm:px-6">
           <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-            {KPIS.map((kpi) => {
+            {KPIS.map((kpi, kpiIndex) => {
+              const kpiCopy = ac.kpis[kpiIndex] ?? ac.kpis[0]!;
               const confidence = kpi.label === "Forecast Confidence" && followUpApplied;
               return (
                 <div
@@ -155,7 +158,7 @@ function DashboardPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-                      <span>{kpi.label}</span>
+                      <span>{kpiCopy.label}</span>
                       {kpiInfoMap[kpi.label] ? (
                         <InfoButton
                           label={kpiInfoMap[kpi.label]!.title}
@@ -181,10 +184,9 @@ function DashboardPage() {
                         {kpi.noteTone === "warning" && (
                           <TriangleAlert className="size-3" aria-hidden="true" />
                         )}
-                        {confidence ? "Recalibrated with post-action results" : kpi.note}
+                        {confidence ? "Recalibrated with post-action results" : kpiCopy.note}
                       </div>
                     </div>
-                    <Sparkline data={kpi.trend} label={kpi.trendLabel} className="text-copper" />
                   </div>
                 </div>
               );
@@ -241,7 +243,11 @@ function DashboardPage() {
                 <span className="inline-flex items-center gap-2">
                   <span className="text-muted-foreground">{dc.riskLabel}</span>
                   <Pill tone={RISK_TONE[sim.scenarios[scenario].riskLabel]}>
-                    {sim.scenarios[scenario].riskLabel}
+                    {sim.scenarios[scenario].riskLabel === "Low"
+                      ? ac.badges.low
+                      : sim.scenarios[scenario].riskLabel === "Medium"
+                        ? ac.badges.medium
+                        : ac.badges.high}
                   </Pill>
                 </span>
               </div>
@@ -267,7 +273,8 @@ function DashboardPage() {
                 <p className="mt-0.5 text-xs text-muted-foreground">{dc.swotSubtitle}</p>
               </div>
               <div className="grid gap-3.5 sm:grid-cols-2">
-                {SWOT.map((q) => {
+                {SWOT.map((q, qIndex) => {
+                  const swotCopy = ac.swot[qIndex] ?? ac.swot[0]!;
                   const style = SWOT_BADGE[q.title] ?? {
                     className: "bg-secondary text-foreground",
                     Icon: ShieldCheck,
@@ -288,7 +295,7 @@ function DashboardPage() {
                         {dc.swotQuadrants[q.title] ?? q.title}
                       </span>
                       <ul className="mt-3 space-y-2 text-sm text-foreground">
-                        {q.items.map((item) => (
+                        {swotCopy.items.map((item) => (
                           <li key={item} className="flex gap-2">
                             <span className="mt-2 size-1 shrink-0 rounded-full bg-foreground" />
                             <span>{item}</span>
@@ -313,42 +320,48 @@ function DashboardPage() {
               </InfoButton>
             </div>
             <div className="grid gap-5 lg:grid-cols-3">
-              {RECOMMENDATIONS.map((rec) => (
-                <article
-                  key={rec.rank}
-                  className="flex flex-col rounded-xl border p-5 sm:p-6"
-                  data-testid="recommendation"
-                >
-                  <h3 className="text-base leading-snug font-semibold text-[#1C1917] sm:text-[17px]">
-                    Rank #{rec.rank} · {rec.title}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {rec.badges.map((b) => (
-                      <Pill
-                        key={b.label}
-                        tone={b.tone}
-                        className="px-3 py-1 text-[13px] font-medium"
-                      >
-                        <span>
-                          {b.label}: {b.level}
-                        </span>
-                        {b.label === "Impact" ? (
-                          <InfoButton
-                            label={ip.dashImpactRating.title}
-                            title={ip.dashImpactRating.title}
-                          >
-                            {ip.dashImpactRating.body}
-                          </InfoButton>
-                        ) : null}
-                      </Pill>
-                    ))}
-                  </div>
-                  <p className="mt-3.5 mb-5 flex-1 text-[15px] leading-relaxed text-[#44403C]">
-                    {rec.summary}
-                  </p>
-                  <DecisionButtons id={rec.id} />
-                </article>
-              ))}
+              {RECOMMENDATIONS.map((rec, recIndex) => {
+                const recCopy = ac.recommendations[recIndex] ?? ac.recommendations[0]!;
+                return (
+                  <article
+                    key={rec.rank}
+                    className="flex flex-col rounded-xl border p-5 sm:p-6"
+                    data-testid="recommendation"
+                  >
+                    <h3 className="text-base leading-snug font-semibold text-[#1C1917] sm:text-[17px]">
+                      Rank #{rec.rank} · {recCopy.title}
+                    </h3>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {rec.badges.map((b) => (
+                        <Pill
+                          key={b.label}
+                          tone={b.tone}
+                          className="px-3 py-1 text-[13px] font-medium"
+                        >
+                          <span>
+                            {ac.badges[
+                              b.label.toLowerCase() as "impact" | "cost" | "effort" | "risk"
+                            ] ?? b.label}
+                            : {recCopy.levels[b.label] ?? b.level}
+                          </span>
+                          {b.label === "Impact" ? (
+                            <InfoButton
+                              label={ip.dashImpactRating.title}
+                              title={ip.dashImpactRating.title}
+                            >
+                              {ip.dashImpactRating.body}
+                            </InfoButton>
+                          ) : null}
+                        </Pill>
+                      ))}
+                    </div>
+                    <p className="mt-3.5 mb-5 flex-1 text-[15px] leading-relaxed text-[#44403C]">
+                      {recCopy.summary}
+                    </p>
+                    <DecisionButtons id={rec.id} />
+                  </article>
+                );
+              })}
             </div>
           </section>
 

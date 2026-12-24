@@ -2,6 +2,8 @@ import { Area, CartesianGrid, ComposedChart, Line, Tooltip, XAxis, YAxis } from 
 
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import { inr, lakh, SCENARIO_IDS, type ScenarioId, type SimPoint } from "@/lib/simulator";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 
 export const SCENARIO_META: Record<ScenarioId, { label: string; color: string }> = {
   best: { label: "Best Case", color: "var(--positive)" },
@@ -22,16 +24,24 @@ function ScenarioTooltip({
   active?: boolean;
   payload?: { payload?: SimPoint }[];
 }) {
+  const { lang } = useLanguage();
+  const ac = ADVISORY_COPY[lang];
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
   return (
     <div className="rounded-md border bg-card px-3 py-2 text-xs shadow-lift">
-      <div className="mb-1 font-semibold">Day {point.day}</div>
+      <div className="mb-1 font-semibold">
+        {ac.scenario.day} {point.day}
+      </div>
       {SCENARIO_IDS.map((id) => (
         <div key={id} className="flex items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <span className="size-2 rounded-full" style={{ background: SCENARIO_META[id].color }} />
-            {SCENARIO_META[id].label}
+            {id === "best"
+              ? ac.scenario.best
+              : id === "expected"
+                ? ac.scenario.expected
+                : ac.scenario.downside}
           </span>
           <span className="font-medium">{inr(point[id])}</span>
         </div>
@@ -47,6 +57,8 @@ export function ScenarioChart({
   series: SimPoint[];
   selected?: ScenarioId;
 }) {
+  const { lang } = useLanguage();
+  const ac = ADVISORY_COPY[lang];
   return (
     <div>
       <ChartContainer config={config} className="aspect-auto h-[260px] w-full">
@@ -57,7 +69,7 @@ export function ScenarioChart({
             type="number"
             domain={[0, 90]}
             ticks={[15, 30, 45, 60, 75, 90]}
-            tickFormatter={(d: number) => `Day ${d}`}
+            tickFormatter={(d: number) => `${ac.scenario.day} ${d}`}
             tickLine={false}
             axisLine={false}
           />
@@ -95,12 +107,16 @@ export function ScenarioChart({
         {SCENARIO_IDS.map((id) => (
           <li key={id} className="flex items-center gap-1.5">
             <span className="size-2 rounded-full" style={{ background: SCENARIO_META[id].color }} />
-            {SCENARIO_META[id].label}
+            {id === "best"
+              ? ac.scenario.best
+              : id === "expected"
+                ? ac.scenario.expected
+                : ac.scenario.downside}
           </li>
         ))}
         <li className="flex items-center gap-1.5">
           <span className="h-2 w-4 rounded-sm bg-copper/20" />
-          Expected range
+          {ac.scenario.expectedRange}
         </li>
       </ul>
     </div>

@@ -13,22 +13,26 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState } from "@/lib/app-state";
 import { buildEvidenceItems, type IntakeCardData } from "@/lib/evidence";
-import { FOLLOW_UP_ENTRY } from "@/lib/workspace-data";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 
 export function useEvidenceCount() {
+  const { lang } = useLanguage();
   const state = useAppState();
-  return buildEvidenceItems({
-    hasIntakeData: state.hasIntakeData,
-    intakeSource: state.intakeSource,
-    sampleLoaded: state.sampleLoaded,
-    sampleIntakeLoaded: state.sampleIntakeLoaded,
-    uploads: state.uploads,
-    extraFiles: state.extraFiles,
-    manualIntake: state.manualIntake,
-    missingFields: state.missingFields,
-    conversationalAnswered: state.conversationalAnswered,
-    followUpApplied: state.followUpApplied,
-  }).totalCount;
+  return buildEvidenceItems(
+    {
+      hasIntakeData: state.hasIntakeData,
+      intakeSource: state.intakeSource,
+      sampleLoaded: state.sampleLoaded,
+      sampleIntakeLoaded: state.sampleIntakeLoaded,
+      uploads: state.uploads,
+      extraFiles: state.extraFiles,
+      manualIntake: state.manualIntake,
+      missingFields: state.missingFields,
+      conversationalAnswered: state.conversationalAnswered,
+      followUpApplied: state.followUpApplied,
+    },
+    lang,
+  ).totalCount;
 }
 
 function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
@@ -88,19 +92,23 @@ function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
 function EvidenceBody() {
   const { lang } = useLanguage();
   const wc = WORKSPACE_COPY[lang];
+  const ac = ADVISORY_COPY[lang];
   const state = useAppState();
-  const { sources, assumptions } = buildEvidenceItems({
-    hasIntakeData: state.hasIntakeData,
-    intakeSource: state.intakeSource,
-    sampleLoaded: state.sampleLoaded,
-    sampleIntakeLoaded: state.sampleIntakeLoaded,
-    uploads: state.uploads,
-    extraFiles: state.extraFiles,
-    manualIntake: state.manualIntake,
-    missingFields: state.missingFields,
-    conversationalAnswered: state.conversationalAnswered,
-    followUpApplied: state.followUpApplied,
-  });
+  const { sources, assumptions } = buildEvidenceItems(
+    {
+      hasIntakeData: state.hasIntakeData,
+      intakeSource: state.intakeSource,
+      sampleLoaded: state.sampleLoaded,
+      sampleIntakeLoaded: state.sampleIntakeLoaded,
+      uploads: state.uploads,
+      extraFiles: state.extraFiles,
+      manualIntake: state.manualIntake,
+      missingFields: state.missingFields,
+      conversationalAnswered: state.conversationalAnswered,
+      followUpApplied: state.followUpApplied,
+    },
+    lang,
+  );
 
   const confidenceLabel = !state.hasIntakeData
     ? wc.awaitingData
@@ -119,8 +127,8 @@ function EvidenceBody() {
         <section data-testid="follow-up-entry">
           <h3 className="mb-2 text-sm font-semibold">Follow-Up Log</h3>
           <div className="rounded-lg border border-copper/25 bg-copper-soft p-3 text-sm">
-            <div className="font-medium">{FOLLOW_UP_ENTRY.title}</div>
-            <p className="mt-1 text-muted-foreground">{FOLLOW_UP_ENTRY.text}</p>
+            <div className="font-medium">{ac.followUp.title}</div>
+            <p className="mt-1 text-muted-foreground">{ac.followUp.text}</p>
             <TrustTag level="verified" className="mt-2" />
           </div>
         </section>

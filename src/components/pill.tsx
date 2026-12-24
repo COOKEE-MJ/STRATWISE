@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import type { TrustLevel } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 
 export type Tone = "positive" | "warning" | "risk" | "neutral" | "copper";
 
@@ -43,7 +45,10 @@ const TRUST: Record<TrustLevel, { label: string; tone: Tone }> = {
 };
 
 export function TrustTag({ level, className }: { level: TrustLevel; className?: string }) {
-  const { label, tone } = TRUST[level];
+  const { lang } = useLanguage();
+  const ac = ADVISORY_COPY[lang];
+  const { tone } = TRUST[level];
+  const label = ac.badges[level];
   return (
     <Pill tone={tone} {...(className ? { className } : {})}>
       {label}
@@ -52,5 +57,6 @@ export function TrustTag({ level, className }: { level: TrustLevel; className?: 
 }
 
 export function SampleDataPill() {
-  return <Pill tone="warning">Sample / Illustrative Data</Pill>;
+  const { lang } = useLanguage();
+  return <Pill tone="warning">{ADVISORY_COPY[lang].badges.sample}</Pill>;
 }

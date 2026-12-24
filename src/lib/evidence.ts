@@ -7,6 +7,8 @@ import {
 } from "@/lib/manual-intake";
 import type { ExtraUpload, Upload } from "@/lib/workflow-gates";
 import { EVIDENCE_ASSUMPTIONS, type SlotId } from "@/lib/workspace-data";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
+import type { LangCode } from "@/i18n/translations";
 
 export type EvidenceTone = "positive" | "warning" | "neutral" | "copper";
 
@@ -64,35 +66,39 @@ function formatCompactInr(raw: string): string {
   return `₹${n.toLocaleString("en-IN")}`;
 }
 
-function buildIntakeCategories(values: ManualIntakeValues): IntakeSummaryCategory[] {
+function buildIntakeCategories(
+  values: ManualIntakeValues,
+  lang: LangCode,
+): IntakeSummaryCategory[] {
+  const ac = ADVISORY_COPY[lang];
   const categories: IntakeSummaryCategory[] = [];
 
   const revParts: string[] = [];
   if (values.monthlySales.trim()) {
-    revParts.push(`Monthly Sales (${formatCompactInr(values.monthlySales)})`);
+    revParts.push(`${ac.evidence.monthlySales} (${formatCompactInr(values.monthlySales)})`);
   }
   if (values.grossMargin.trim()) {
-    revParts.push(`${values.grossMargin.trim()}% Margin`);
+    revParts.push(`${values.grossMargin.trim()}% ${ac.evidence.margin}`);
   }
   if (revParts.length > 0) {
-    categories.push({ label: "Revenue & Sales", value: revParts.join(", ") });
+    categories.push({ label: ac.evidence.revenueSales, value: revParts.join(", ") });
   }
 
   const expParts: string[] = [];
-  if (values.rentUtilities.trim()) expParts.push("Rent");
-  if (values.staffSalaries.trim()) expParts.push("Salaries");
-  if (values.marketingAds.trim()) expParts.push("Marketing");
-  if (values.inventoryPurchase.trim()) expParts.push("Inventory");
+  if (values.rentUtilities.trim()) expParts.push(ac.evidence.rent);
+  if (values.staffSalaries.trim()) expParts.push(ac.evidence.salaries);
+  if (values.marketingAds.trim()) expParts.push(ac.evidence.marketing);
+  if (values.inventoryPurchase.trim()) expParts.push(ac.evidence.inventory);
   if (expParts.length > 0) {
-    categories.push({ label: "Key Expenses", value: expParts.join(", ") });
+    categories.push({ label: ac.evidence.keyExpenses, value: expParts.join(", ") });
   }
 
   const stockParts: string[] = [];
   if (values.estimatedStock.trim()) {
-    stockParts.push(`${formatCompactInr(values.estimatedStock)} Value`);
+    stockParts.push(`${formatCompactInr(values.estimatedStock)} ${ac.evidence.value}`);
   }
   if (values.slowMovingStock.trim()) {
-    const slowText = `${formatCompactInr(values.slowMovingStock)} Slow-Moving`;
+    const slowText = `${formatCompactInr(values.slowMovingStock)} ${ac.evidence.slowMoving}`;
     if (stockParts.length > 0) {
       stockParts[0] = `${stockParts[0]} (${slowText})`;
     } else {
@@ -100,7 +106,7 @@ function buildIntakeCategories(values: ManualIntakeValues): IntakeSummaryCategor
     }
   }
   if (stockParts.length > 0) {
-    categories.push({ label: "Inventory Status", value: stockParts.join(", ") });
+    categories.push({ label: ac.evidence.inventoryStatus, value: stockParts.join(", ") });
   }
 
   const ctxParts: string[] = [];
@@ -108,7 +114,7 @@ function buildIntakeCategories(values: ManualIntakeValues): IntakeSummaryCategor
     ctxParts.push(values.businessType.trim().replace(/\s*Store$/i, ""));
   }
   if (values.avgSpend.trim()) {
-    ctxParts.push(`₹${values.avgSpend.trim()} Avg Spend`);
+    ctxParts.push(`₹${values.avgSpend.trim()} ${ac.evidence.avgSpend}`);
   }
   if (ctxParts.length === 0 && values.paymentMode.trim()) {
     ctxParts.push(values.paymentMode.trim());
@@ -117,17 +123,21 @@ function buildIntakeCategories(values: ManualIntakeValues): IntakeSummaryCategor
     ctxParts.push(values.currentGoal.trim());
   }
   if (ctxParts.length > 0) {
-    categories.push({ label: "Business Context", value: ctxParts.join(", ") });
+    categories.push({ label: ac.evidence.businessContext, value: ctxParts.join(", ") });
   }
 
   return categories;
 }
 
-export function buildEvidenceItems(input: EvidenceInput): {
+export function buildEvidenceItems(
+  input: EvidenceInput,
+  lang: LangCode = "en",
+): {
   sources: EvidenceSourceItem[];
   assumptions: EvidenceAssumptionItem[];
   totalCount: number;
 } {
+  const ac = ADVISORY_COPY[lang];
   const sources: EvidenceSourceItem[] = [];
   const assumptions: EvidenceAssumptionItem[] = [];
 
@@ -142,7 +152,7 @@ export function buildEvidenceItems(input: EvidenceInput): {
       id: `slot-${file.fileName}`,
       name: file.fileName,
       note: file.meta || file.size,
-      badge: file.sample ? "Sample / Illustrative Data" : "User Provided",
+      badge: file.sample ? ac.badges.sample : ac.badges.userProvided,
       tone: file.sample ? "warning" : "positive",
     });
   }
@@ -151,7 +161,7 @@ export function buildEvidenceItems(input: EvidenceInput): {
       id: `extra-${extra.id}`,
       name: extra.fileName,
       note: extra.meta || extra.size,
-      badge: "User Provided",
+      badge: ac.badges.userProvided,
       tone: "positive",
     });
   }
@@ -173,24 +183,22 @@ export function buildEvidenceItems(input: EvidenceInput): {
   if (filledTotal > 0 || input.conversationalAnswered > 0) {
     const isSampleIntake = input.sampleIntakeLoaded && !input.sampleLoaded;
     const isConversational = input.intakeSource === "conversational";
-    const categories = buildIntakeCategories(input.manualIntake);
+    const categories = buildIntakeCategories(input.manualIntake, lang);
     const pointCount = Math.max(filledTotal, input.conversationalAnswered);
-    const title = isSampleIntake ? "Retail Intake Profile" : "Business Intake Profile";
+    const title = isSampleIntake ? ac.evidence.retailIntake : ac.evidence.businessIntake;
+    const entryType = isConversational ? ac.evidence.conversational : ac.evidence.manualEntry;
+    const countUnit = isConversational ? ac.evidence.metrics : ac.evidence.dataPoints;
 
     sources.push({
       id: "intake-entry",
       name: title,
-      note: `${isConversational ? "Conversational Intake" : "Manual Entry"} · ${pointCount} ${
-        isConversational ? "metrics" : "data points"
-      }`,
-      badge: isSampleIntake ? "Sample Data" : "User Input",
+      note: `${entryType} · ${pointCount} ${countUnit}`,
+      badge: isSampleIntake ? ac.evidence.sampleData : ac.evidence.userInput,
       tone: isSampleIntake ? "warning" : "positive",
       intakeCard: {
         title,
-        subtitle: `${isConversational ? "Conversational Intake" : "Manual Entry"} · ${pointCount} ${
-          isConversational ? "metrics" : "data points"
-        }`,
-        badge: isSampleIntake ? "Sample Data" : "User Input",
+        subtitle: `${entryType} · ${pointCount} ${countUnit}`,
+        badge: isSampleIntake ? ac.evidence.sampleData : ac.evidence.userInput,
         tone: isSampleIntake ? "warning" : "positive",
         count: pointCount,
         total: totalFields,
@@ -206,7 +214,7 @@ export function buildEvidenceItems(input: EvidenceInput): {
       assumptions.push({
         id: `sample-${a.text}`,
         text: a.text,
-        badge: "Sample / Illustrative Data",
+        badge: ac.badges.sample,
         tone: "warning",
         verified: a.tag === "verified",
       });
@@ -214,32 +222,32 @@ export function buildEvidenceItems(input: EvidenceInput): {
   } else if (input.sampleIntakeLoaded) {
     assumptions.push({
       id: "sample-intake-note",
-      text: "Illustrative retail figures loaded via Sample Data for preview only.",
-      badge: "Sample / Illustrative Data",
+      text: ac.evidence.retailFootnote,
+      badge: ac.badges.sample,
       tone: "warning",
     });
   } else {
     for (const field of input.missingFields) {
       assumptions.push({
         id: `missing-${field.key}`,
-        text: `Missing field: ${field.label} - conservative estimate used until provided.`,
-        badge: "Assumption",
+        text: `${ac.evidence.missingField}: ${field.label} - ${ac.badges.assumption}`,
+        badge: ac.badges.assumption,
         tone: "warning",
       });
     }
     if (slotEntries.length > 0 || input.extraFiles.length > 0) {
       assumptions.push({
         id: "uploaded-files-note",
-        text: "Uploaded files are attached in this browser session and have not been server-parsed for invoice duplicates or row-level audits.",
-        badge: "Estimate",
+        text: ac.evidence.uploadedFiles,
+        badge: ac.badges.estimate,
         tone: "warning",
       });
     }
     if (filledTotal > 0 && input.missingFields.length === 0) {
       assumptions.push({
         id: "manual-complete-note",
-        text: "All 8 essential metrics were supplied directly by you; figures are treated as owner-provided estimates.",
-        badge: "User Provided",
+        text: ac.evidence.ownerProvided,
+        badge: ac.badges.userProvided,
         tone: "positive",
         verified: true,
       });

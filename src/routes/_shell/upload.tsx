@@ -28,6 +28,7 @@ import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { TranslationKey } from "@/i18n/translations";
 import { UPLOAD_COPY } from "@/i18n/upload-data";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 import { useAppState, type ExtraFileKind, type ExtraUpload } from "@/lib/app-state";
 import { parseInrNumber } from "@/lib/manual-intake";
 import {
@@ -400,6 +401,7 @@ function AddFileCard({ density }: { density: GridDensity }) {
 function UploadPage() {
   const { lang, t } = useLanguage();
   const uc = UPLOAD_COPY[lang];
+  const ac = ADVISORY_COPY[lang];
   const ip = INFO_POPOVERS[lang];
   const {
     uploads,
@@ -611,36 +613,39 @@ function UploadPage() {
                     <QualityBar quality={SAMPLE_QUALITY} />
                   </div>
                   <ul className="divide-y border-y">
-                    {QUALITY_CHECKS.map((c) => (
-                      <li
-                        key={c.title}
-                        className="grid gap-x-4 gap-y-1 py-2.5 text-sm md:grid-cols-[13rem_minmax(0,1fr)_16rem]"
-                      >
-                        <span className="font-medium">{c.title}</span>
-                        <span className="flex items-start gap-2">
-                          {c.ok ? (
-                            <Check
-                              className="mt-0.5 size-4 shrink-0 text-positive"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <TriangleAlert
-                              className="mt-0.5 size-4 shrink-0 text-risk"
-                              aria-hidden="true"
-                            />
-                          )}
-                          {c.text}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {c.action ? (
-                            <>
-                              <span className="font-medium text-foreground">Action:</span>{" "}
-                              {c.action}
-                            </>
-                          ) : null}
-                        </span>
-                      </li>
-                    ))}
+                    {QUALITY_CHECKS.map((c, index) => {
+                      const copy = ac.quality[index] ?? ac.quality[0]!;
+                      return (
+                        <li
+                          key={c.title}
+                          className="grid gap-x-4 gap-y-1 py-2.5 text-sm md:grid-cols-[13rem_minmax(0,1fr)_16rem]"
+                        >
+                          <span className="font-medium">{copy.title}</span>
+                          <span className="flex items-start gap-2">
+                            {c.ok ? (
+                              <Check
+                                className="mt-0.5 size-4 shrink-0 text-positive"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <TriangleAlert
+                                className="mt-0.5 size-4 shrink-0 text-risk"
+                                aria-hidden="true"
+                              />
+                            )}
+                            {copy.text}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {copy.action ? (
+                              <>
+                                <span className="font-medium text-foreground">Action:</span>{" "}
+                                {copy.action}
+                              </>
+                            ) : null}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               ) : (
@@ -657,7 +662,7 @@ function UploadPage() {
                   recommendations.
                 </p>
                 <div className="space-y-3">
-                  {UPLOAD_ASSUMPTIONS.map((text, i) => {
+                  {ac.uploadAssumptions.map((text, i) => {
                     const id = `assumption-${i}`;
                     return (
                       <div key={id} className="flex items-start gap-3">
