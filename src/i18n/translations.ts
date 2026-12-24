@@ -1,5 +1,7 @@
 export type LangCode = "en" | "hi" | "bn" | "mr" | "ta" | "te";
 
+import { deepEn, DEEP_TRANSLATIONS, type DeepCopyKey } from "@/i18n/deep-copy";
+
 export type LanguageMeta = {
   code: LangCode;
   shortCode: string;
@@ -215,8 +217,9 @@ export const en = {
     "Click Recalculate 90-Day Forecast to apply slider changes, or Reset Baseline at the top to return to defaults.",
 } as const;
 
-export type TranslationKey = keyof typeof en;
-export type TranslationDict = Record<TranslationKey, string>;
+export type BaseTranslationKey = keyof typeof en;
+export type TranslationKey = BaseTranslationKey | DeepCopyKey;
+export type TranslationDict = Record<BaseTranslationKey, string>;
 
 const hi: TranslationDict = {
   "nav.overview": "अवलोकन",
@@ -1082,11 +1085,11 @@ const te: TranslationDict = {
   "tour.simulator-actions.desc": "కొత్త అంచనా కోసం మళ్లీ లెక్కించండి లేదా ప్రాథమిక స్థితికి తిరిగి వెళ్ళండి.",
 };
 
-export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
-  en,
-  hi,
-  bn,
-  mr,
-  ta,
-  te,
+export const TRANSLATIONS: Record<LangCode, Record<TranslationKey, string>> = {
+  en: { ...en, ...deepEn },
+  hi: { ...hi, ...DEEP_TRANSLATIONS.hi },
+  bn: { ...bn, ...DEEP_TRANSLATIONS.bn },
+  mr: { ...mr, ...DEEP_TRANSLATIONS.mr },
+  ta: { ...ta, ...DEEP_TRANSLATIONS.ta },
+  te: { ...te, ...DEEP_TRANSLATIONS.te },
 };

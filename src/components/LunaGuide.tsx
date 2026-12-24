@@ -20,7 +20,12 @@ import {
 
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
-import { getLunaReply, LUNA_GREETING, LUNA_SETUP_CHIPS, LUNA_WORKSPACE_CHIPS } from "@/lib/luna-kb";
+import {
+  getLunaReply,
+  LUNA_GREETINGS,
+  LUNA_SETUP_CHIPS_BY_LANG,
+  LUNA_WORKSPACE_CHIPS_BY_LANG,
+} from "@/lib/luna-kb";
 import { dispatchReplayScreenTour } from "@/lib/tourState";
 import { cn } from "@/lib/utils";
 
@@ -91,14 +96,14 @@ function writeWindowPrefs(size: WindowSize, maximized: boolean): void {
 }
 
 export function LunaGuide() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { isRegistered } = useAppState();
   const [open, setOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [size, setSize] = useState<WindowSize>(DEFAULT_SIZE);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<LunaMessage[]>([
-    { id: 1, role: "luna", text: LUNA_GREETING },
+    { id: 1, role: "luna", text: LUNA_GREETINGS[lang] },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -110,7 +115,15 @@ export function LunaGuide() {
   } | null>(null);
   const panelRef = useRef<HTMLElement>(null);
 
-  const chips = isRegistered ? LUNA_WORKSPACE_CHIPS : LUNA_SETUP_CHIPS;
+  const chips = isRegistered ? LUNA_WORKSPACE_CHIPS_BY_LANG[lang] : LUNA_SETUP_CHIPS_BY_LANG[lang];
+
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0]?.id === 1
+        ? [{ id: 1, role: "luna", text: LUNA_GREETINGS[lang] }]
+        : prev,
+    );
+  }, [lang]);
 
   // Hydrate saved window prefs after mount to stay SSR-safe.
   useEffect(() => {
@@ -143,7 +156,7 @@ export function LunaGuide() {
   const askLuna = (raw: string) => {
     const text = raw.trim();
     if (!text) return;
-    const reply = getLunaReply(text, isRegistered);
+    const reply = getLunaReply(text, isRegistered, lang);
     setMessages((prev) => {
       const nextId = (prev.at(-1)?.id ?? 0) + 1;
       return [

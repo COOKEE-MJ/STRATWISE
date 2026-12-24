@@ -80,8 +80,8 @@ function RegisterPage() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!business.name.trim()) {
-      setNameError("Please enter your business name to unlock the workspace.");
-      toast.error("Please enter your business name first");
+      setNameError(t("setup.nameError"));
+      toast.error(t("setup.nameError"));
       return;
     }
     setNameError("");
@@ -147,7 +147,7 @@ function RegisterPage() {
                   value={business.name}
                   maxLength={80}
                   aria-invalid={Boolean(nameError)}
-                  placeholder="e.g., The Clothing Store, Mumbai"
+                  placeholder={t("setup.namePlaceholder")}
                   onChange={(e) => {
                     updateBusiness({ name: e.target.value });
                     if (nameError && e.target.value.trim()) setNameError("");
@@ -162,9 +162,8 @@ function RegisterPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <Label htmlFor="biz-industry">{t("setup.industry")}</Label>
-                  <InfoButton label="About Industry / Category" title="Industry / Category">
-                    Helps our AI compare your margins, costs, and trends against similar businesses
-                    in your sector.
+                  <InfoButton label="About Industry / Category" title={t("setup.industry")}>
+                    {t("setup.industryInfo")}
                   </InfoButton>
                 </div>
                 <Select
@@ -222,7 +221,7 @@ function RegisterPage() {
                   id="biz-city"
                   value={business.city}
                   maxLength={80}
-                  placeholder="e.g., Mumbai, Maharashtra"
+                  placeholder={t("setup.cityPlaceholder")}
                   onChange={(e) => updateBusiness({ city: e.target.value })}
                 />
               </div>
@@ -235,9 +234,7 @@ function RegisterPage() {
                   label="About Primary Strategic Priority"
                   title="Primary Strategic Priority"
                 >
-                  Choose the single outcome that matters most right now so recommendations are
-                  ranked accordingly (Growth: more customers, Profit: better margins, Sales: moving
-                  stock, Expansion: new products/locations).
+                  {t("setup.priorityInfo")}
                 </InfoButton>
               </legend>
               <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -279,9 +276,7 @@ function RegisterPage() {
                   label="About Biggest Business Challenge or Goal"
                   title="What to write here"
                 >
-                  Describe 1-2 current problems. E.g., &apos;Declining weekend footfall, high
-                  inventory storage costs, or need to clear dead stock.&apos; Be as specific as
-                  possible!
+                  {t("setup.challengeInfo")}
                 </InfoButton>
               </div>
               <Textarea
@@ -289,7 +284,7 @@ function RegisterPage() {
                 rows={4}
                 maxLength={600}
                 value={business.challenge}
-                placeholder="e.g., We have declining sales on winter stock, weekday footfall is down 18%, and advertising spend has increased without conversion."
+                placeholder={t("setup.challengePlaceholder")}
                 onChange={(e) => updateBusiness({ challenge: e.target.value })}
               />
             </div>

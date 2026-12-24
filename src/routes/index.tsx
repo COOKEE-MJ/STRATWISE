@@ -242,10 +242,11 @@ function Landing() {
             <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm lg:col-span-7 lg:p-7 xl:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] pb-4">
                 <h2 className="font-heading text-xs leading-[1.25] font-semibold tracking-[0.04em] text-[#1C1917]">
-                  STRATEGY CAPABILITY PREVIEW
+                  {t("landing.capPreview")}
                 </h2>
                 <span className="flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-3 py-1 text-xs font-semibold tracking-wide text-[#44403C]">
-                  <Network className="size-3.5" aria-hidden="true" />6 Connected AI Agents
+                  <Network className="size-3.5" aria-hidden="true" />
+                  {t("landing.connectedAgents")}
                 </span>
               </div>
               <ul className="divide-y divide-[#E5E2DC]">
@@ -269,7 +270,7 @@ function Landing() {
               </ul>
               <div className="border-t border-[#E5E2DC] pt-4">
                 <h3 className="font-heading text-sm leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-                  KPI Readiness Indicators
+                  {t("landing.kpiReadiness")}
                 </h3>
                 <ul className="mt-2.5 flex flex-wrap gap-2">
                   {READINESS.map((r) => (
@@ -292,7 +293,7 @@ function Landing() {
         <section id="solutions" className="scroll-mt-16 bg-card">
           <div className="mx-auto max-w-6xl px-4 py-14">
             <h2 className="font-heading text-center text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
-              Platform Features &amp; Core Qualities
+              {t("landing.featuresTitle")}
             </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map((f) => (
@@ -312,19 +313,17 @@ function Landing() {
         <section className="border-t bg-card">
           <div className="mx-auto max-w-2xl px-4 py-14">
             <h2 className="font-heading text-center text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
-              Frequently Asked Questions
+              {t("landing.faqTitle")}
             </h2>
-            <p className="mt-2 text-center text-base text-[#57534E]">
-              Plain answers about what Stratwise is and how it works.
-            </p>
+            <p className="mt-2 text-center text-base text-[#57534E]">{t("landing.faqSubtitle")}</p>
             <Accordion type="multiple" defaultValue={["faq-0"]} className="mt-6">
               {FAQ.map((f, i) => (
                 <AccordionItem key={f.q} value={`faq-${i}`}>
                   <AccordionTrigger className="text-left text-base font-medium text-[#1C1917]">
-                    {f.q}
+                    {t(`faq.${i}.q` as `faq.${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}.q`)}
                   </AccordionTrigger>
                   <AccordionContent className="text-[15px] leading-relaxed text-[#44403C]">
-                    {f.a}
+                    {t(`faq.${i}.a` as `faq.${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}.a`)}
                   </AccordionContent>
                 </AccordionItem>
               ))}

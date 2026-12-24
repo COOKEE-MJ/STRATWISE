@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { assetUrl } from "@/lib/asset-url";
 import { INTELLIGENCE_LAYERS, TRUST_PILLARS } from "@/lib/methodology";
@@ -100,6 +101,7 @@ export function ExportDossierModal({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const { businessName, business, businessProfile, simInputs, decisions, roadmapDone } =
     useAppState();
   const [options, setOptions] = useState<DossierOptions>(DEFAULT_DOSSIER_OPTIONS);
@@ -154,10 +156,10 @@ export function ExportDossierModal({
       <DialogContent className="max-h-[92vh] max-w-5xl overflow-hidden border-[#E5E2DC] bg-[#F6F5F2] p-0 sm:max-w-5xl">
         <DialogHeader className="border-b border-[#E5E2DC] bg-white px-6 py-4">
           <DialogTitle className="font-heading text-base font-bold tracking-wide text-[#1C1917] uppercase">
-            EXPORT ADVISORY DOSSIER
+            {t("dossier.title")}
           </DialogTitle>
           <DialogDescription className="text-sm text-[#57534E]">
-            Review and generate your formal strategy dossier (PDF)
+            {t("dossier.subtitle")}
           </DialogDescription>
         </DialogHeader>
 
@@ -166,7 +168,10 @@ export function ExportDossierModal({
           <div className="rounded-xl border border-[#E5E2DC] bg-white p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DC] pb-2.5">
               <span className="text-sm font-semibold text-[#1C1917]">
-                Sections to Include ({selectedCount} of {DOSSIER_OPTION_ITEMS.length})
+                {t("dossier.sectionsHeader", {
+                  count: selectedCount,
+                  total: DOSSIER_OPTION_ITEMS.length,
+                })}
               </span>
               <div className="flex items-center gap-4 text-xs font-medium">
                 <button
@@ -174,7 +179,7 @@ export function ExportDossierModal({
                   onClick={() => setOptions({ ...ALL_SELECTED_OPTIONS })}
                   className="cursor-pointer text-[#B45309] hover:underline"
                 >
-                  Select All
+                  {t("dossier.selectAll")}
                 </button>
                 <button
                   type="button"
@@ -704,18 +709,17 @@ export function ExportDossierModal({
           <div>
             {noneSelected ? (
               <p className="text-sm font-medium text-[#B45309]" data-testid="dossier-empty-warning">
-                Select at least one section to export.
+                {t("dossier.emptyWarning")}
               </p>
             ) : (
               <p className="text-xs text-[#57534E]" data-testid="dossier-print-hint">
-                Print tip: Keep &ldquo;Headers and footers&rdquo; turned off in your browser&apos;s
-                Save as PDF dialog if it overrides the clean dossier footer.
+                {t("dossier.printHint")}
               </p>
             )}
           </div>
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t("dossier.cancel")}
             </Button>
             <Button
               type="button"
@@ -724,7 +728,7 @@ export function ExportDossierModal({
               className="bg-[#B45309] text-white hover:bg-[#92400E] disabled:opacity-50"
             >
               <FileDown className="size-4" aria-hidden="true" />
-              Download PDF Dossier
+              {t("dossier.download")}
             </Button>
           </div>
         </DialogFooter>
@@ -734,6 +738,7 @@ export function ExportDossierModal({
 }
 
 export function ExportDossierButton() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   return (
@@ -747,7 +752,7 @@ export function ExportDossierButton() {
         className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
       >
         <Download className="size-4" aria-hidden="true" />
-        Export Advisory Dossier
+        {t("dossier.trigger")}
       </Button>
       <ExportDossierModal open={open} onOpenChange={setOpen} />
     </>
