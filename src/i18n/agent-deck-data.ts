@@ -22,6 +22,8 @@ export type AgentDeckCopy = {
   muted: string;
   speaking: string;
   replay: string;
+  nextUpLabel: string;
+  roleLabel: string;
   cardOf: (current: number, total: number) => string;
   hint: string;
   ariaDeck: string;
@@ -41,18 +43,20 @@ export type AgentDeckCopy = {
 
 export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   en: {
-    eyebrow: "MEET YOUR STRATEGY TEAM",
-    heading: "Your six specialist helpers, in plain words",
+    eyebrow: "THE STRATWISE SPECIALIST TEAM",
+    heading: "MEET OUR AI AGENTS",
     subtitle:
-      "Swipe through the deck to meet each helper and hear how they check your numbers, study your market, and protect your next move.",
-    prev: "Prev",
-    next: "Next",
-    autoPlay: "Auto-Play",
-    pause: "Pause",
-    voiceOn: "Voice On",
-    muted: "Muted",
+      "Swipe or click through to meet the vintage-tech robotic helpers working on your business strategy.",
+    prev: "PREV",
+    next: "NEXT",
+    autoPlay: "AUTO-PLAY",
+    pause: "PAUSE",
+    voiceOn: "VOICE ON",
+    muted: "VOICE MUTED",
     speaking: "Speaking",
     replay: "Replay",
+    nextUpLabel: "NEXT UP",
+    roleLabel: "ROLE",
     cardOf: (current, total) => `${current} of ${total}`,
     hint: "Swipe, click arrows, or press Left / Right keys",
     ariaDeck: "Interactive deck of Stratwise specialist helpers",
@@ -62,57 +66,57 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     cards: [
       {
         id: "intro",
-        badge: "START HERE",
-        name: "Your Stratwise Team",
-        role: "Six friendly helpers, working together",
+        badge: "START HERE - INTRO CARD",
+        name: "Introducing Your AI Strategy Team",
+        role: "Team Overview",
         speech:
-          "Hello! Meet the six friendly helpers behind Stratwise. Together, we read your business numbers, check what is happening around you, and turn it all into clear, safe steps you can actually use.",
+          "Hey! Welcome to Stratwise. I help you get started, and together with six helpers, we walk you through your business step by step.",
       },
       {
         id: "agentA",
-        badge: "HELPER A",
-        name: "Data & Validation Helper",
-        role: "Double-checks your numbers first",
+        badge: "ACTIVE - AGENT 1 OF 6",
+        name: "A. Data & Validation",
+        role: "Number & Quality Check",
         speech:
           "Hi! I check your numbers before anyone gives advice. If something looks missing or does not add up, I gently point it out so your plan always starts from clean, honest facts.",
       },
       {
         id: "agentB",
-        badge: "HELPER B",
-        name: "Market Research Helper",
-        role: "Watches trends and customer shifts",
+        badge: "ACTIVE - AGENT 2 OF 6",
+        name: "B. Market Research",
+        role: "Trends & Demand Scan",
         speech:
           "I look outside your shop to see what customers want, how similar businesses are moving, and where fresh demand is growing. That way, your decisions match the real market.",
       },
       {
         id: "agentC",
-        badge: "HELPER C",
-        name: "Business Analysis Helper",
-        role: "Finds where money is made or lost",
+        badge: "ACTIVE - AGENT 3 OF 6",
+        name: "C. Business Analysis",
+        role: "Cost & Margin Review",
         speech:
           "I study your sales, costs, and stock side by side. I help you spot what is working well, what is slowing you down, and the real reason profits go up or dip.",
       },
       {
         id: "agentD",
-        badge: "HELPER D",
-        name: "Prediction Helper",
-        role: "Shows what the next 90 days could look like",
+        badge: "ACTIVE - AGENT 4 OF 6",
+        name: "D. Prediction",
+        role: "90-Day Outlook",
         speech:
           "I map out three simple paths ahead: a good case, a steady middle case, and a careful downside case. I always tell you what assumptions sit behind every estimate.",
       },
       {
         id: "agentE",
-        badge: "HELPER E",
-        name: "Strategy Helper",
-        role: "Turns ideas into a clear action plan",
+        badge: "ACTIVE - AGENT 5 OF 6",
+        name: "E. Strategy",
+        role: "30/60/90 Action Plan",
         speech:
           "I turn all these findings into practical choices ranked by impact, cost, effort, and time. Then I lay them out in simple 30, 60, and 90-day steps that fit your resources.",
       },
       {
         id: "agentF",
-        badge: "HELPER F",
-        name: "Risk Review Helper",
-        role: "Protects you before you take action",
+        badge: "ACTIVE - AGENT 6 OF 6",
+        name: "F. Risk Review",
+        role: "Safety & Approval Check",
         speech:
           "Before anything reaches you, I check for hidden hurdles, cash pressure, and warning signs. And no big financial or business change ever moves forward without your approval.",
       },
@@ -131,6 +135,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     muted: "मौन",
     speaking: "बोल रहा है",
     replay: "फिर से सुनें",
+    nextUpLabel: "अगला",
+    roleLabel: "भूमिका",
     cardOf: (current, total) => `${total} में से ${current}`,
     hint: "स्वाइप करें, तीर दबाएं, या बाएं / दाएं कुंजी उपयोग करें",
     ariaDeck: "स्ट्रैटवाइज के विशेषज्ञ सहायकों के कार्ड",
@@ -209,6 +215,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     muted: "নীরব",
     speaking: "বলছে",
     replay: "আবার শুনুন",
+    nextUpLabel: "পরবর্তী",
+    roleLabel: "ভূমিকা",
     cardOf: (current, total) => `${total} এর মধ্যে ${current}`,
     hint: "সোয়াইপ করুন, তীর চিহ্নে ক্লিক করুন, বা বাম / ডান কী চাপুন",
     ariaDeck: "স্ট্র্যাটওয়াইজ বিশেষজ্ঞ সহায়কদের কার্ড",
@@ -287,6 +295,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     muted: "मौन",
     speaking: "बोलत आहे",
     replay: "पुन्हा ऐका",
+    nextUpLabel: "पुढील",
+    roleLabel: "भूमिका",
     cardOf: (current, total) => `${total} पैकी ${current}`,
     hint: "स्वाइप करा, बाणांवर क्लिक करा किंवा डावी / उजवी कळ वापरा",
     ariaDeck: "स्ट्रॅटवाइज तज्ज्ञ मदतनीसांचे कार्ड",
@@ -365,6 +375,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     muted: "அமைதி",
     speaking: "பேசுகிறது",
     replay: "மீண்டும் கேள்",
+    nextUpLabel: "அடுத்து",
+    roleLabel: "பணி",
     cardOf: (current, total) => `${total} இல் ${current}`,
     hint: "நகர்த்துங்கள், அம்புக்குறிகளை அழுத்துங்கள், அல்லது இடது / வலது விசைகளைப் பயன்படுத்துங்கள்",
     ariaDeck: "ஸ்ட்ராட்வைஸ் நிபுணர் உதவியாளர்கள் அட்டைகள்",
@@ -443,6 +455,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
     muted: "నిశ్శబ్దం",
     speaking: "మాట్లాడుతోంది",
     replay: "మళ్ళీ వినండి",
+    nextUpLabel: "తదుపరి",
+    roleLabel: "పాత్ర",
     cardOf: (current, total) => `${total} లో ${current}`,
     hint: "స్వైప్ చేయండి, బాణాలను నొక్కండి, లేదా ఎడమ / కుడి కీలను వాడండి",
     ariaDeck: "స్ట్రాట్‌వైజ్ నిపుణుల సహాయకుల కార్డులు",
