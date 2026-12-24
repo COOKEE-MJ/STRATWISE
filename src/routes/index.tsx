@@ -11,7 +11,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { AgentMeshSection } from "@/components/agent-mesh-section";
+import { AgentDeck } from "@/components/AgentDeck";
 import { BrandLogo } from "@/components/brand";
 import { ConsultationJourney } from "@/components/consultation-journey";
 import { LandingProfileMenu } from "@/components/LandingProfileMenu";
@@ -297,7 +297,7 @@ function Landing() {
           </div>
         </section>
 
-        <AgentMeshSection />
+        <AgentDeck />
 
         <section className="border-t bg-card">
           <div className="mx-auto max-w-2xl px-4 py-14">
