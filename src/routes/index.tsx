@@ -147,20 +147,17 @@ const FAQ = [
 
 function Landing() {
   const { hydrated, isAuthenticated, isRegistered } = useAppState();
-  const ctaTarget: "/auth" | "/register" | "/dashboard" =
-    hydrated && isAuthenticated ? (isRegistered ? "/dashboard" : "/register") : "/auth";
-  const heroCtaLabel =
-    hydrated && isAuthenticated
-      ? isRegistered
-        ? "Open Strategy Dashboard"
-        : "Continue Business Setup"
-      : "Register Your Business";
-  const headerCtaLabel =
-    hydrated && isAuthenticated
-      ? isRegistered
-        ? "Open Dashboard"
-        : "Continue Setup"
-      : "Launch Workspace";
+  const isSignedIn = hydrated && isAuthenticated;
+  const ctaTarget: "/auth" | "/register" | "/dashboard" = isSignedIn
+    ? isRegistered
+      ? "/dashboard"
+      : "/register"
+    : "/auth";
+  const headerCtaLabel = isSignedIn
+    ? isRegistered
+      ? "Open Dashboard"
+      : "Continue Setup"
+    : "Launch Workspace";
 
   return (
     <div className="min-h-screen">
@@ -213,17 +210,24 @@ function Landing() {
                 SWOT check, cash-flow forecasts, and a step-by-step 30/60/90-day plan.
               </p>
               <div className="mb-4 flex flex-wrap items-center gap-4">
-                <Link
-                  to={ctaTarget}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
-                >
-                  {heroCtaLabel}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                {!isSignedIn && (
+                  <Link
+                    to="/auth"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
+                  >
+                    Register Your Business
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                )}
                 <Link
                   to="/"
                   hash="solutions"
-                  className="inline-flex items-center rounded-lg border border-[#E5E2DC] bg-white px-6 py-3 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FAF9F6]"
+                  className={cn(
+                    "inline-flex items-center rounded-lg px-6 py-3 text-sm font-medium transition-colors",
+                    isSignedIn
+                      ? "bg-[#B45309] text-white shadow-sm hover:bg-[#92400E]"
+                      : "border border-[#E5E2DC] bg-white text-[#1C1917] hover:bg-[#FAF9F6]",
+                  )}
                 >
                   Explore Features
                 </Link>
