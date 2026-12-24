@@ -44,7 +44,7 @@ export type AgentDeckCopy = {
 export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   en: {
     eyebrow: "THE STRATWISE SPECIALIST TEAM",
-    heading: "MEET OUR AI AGENTS",
+    heading: "Meet our AI agents",
     subtitle:
       "Swipe or click through to meet the vintage-tech robotic helpers working on your business strategy.",
     prev: "PREV",

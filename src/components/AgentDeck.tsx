@@ -400,7 +400,7 @@ export function AgentDeck() {
           <p className="text-xs font-semibold tracking-[0.14em] text-[#B45309] uppercase">
             {copy.eyebrow}
           </p>
-          <h2 className="font-heading mt-2 text-3xl leading-[1.08] font-bold tracking-[-0.03em] text-[#1C1917] uppercase sm:text-5xl">
+          <h2 className="font-heading mt-2 text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-[#1C1917] sm:text-5xl">
             {copy.heading}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#57534E] sm:text-base">
