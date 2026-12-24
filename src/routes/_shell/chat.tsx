@@ -525,6 +525,14 @@ function ChatPage() {
             {t("chat.viewDashboard")} <ArrowRight />
           </Link>
         </Button>
+        <InfoButton
+          label={ip.chatDashboard.title}
+          title={ip.chatDashboard.title}
+          align="end"
+          className="text-[#C7C1B8] hover:text-[#F59E0B]"
+        >
+          {ip.chatDashboard.body}
+        </InfoButton>
       </PageHeader>
 
       <MethodologyBlock />

@@ -56,6 +56,9 @@ export type UploadCopy = {
   convRestart: string;
   convSaveNext: string;
   convQuestions: [string, string, string, string, string];
+  convQuestionInfo: [string, string, string, string, string];
+  convPlaceholders: [string, string, string, string, string];
+  aboutQuestion: string;
 
   // File upload tab
   uploadBoxTitle: string;
@@ -70,9 +73,21 @@ export type UploadCopy = {
   addFileHint: string;
   slotTitles: Record<"sales" | "expenses" | "inventory", string>;
   slotHints: Record<"sales" | "expenses" | "inventory", string>;
+  slotInfo: Record<"sales" | "expenses" | "inventory", string>;
   qualityTitle: string;
   qualityEmpty: string;
   qualityOwnOnly: string;
+  qualityFileName: string;
+  qualityRowsUnit: string;
+  qualityUsable: string;
+  qualityValidRows: string;
+  qualityMissingValues: string;
+  qualityDuplicates: string;
+  qualityChartAria: (valid: number, missing: number, duplicates: number, total: number) => string;
+  qualityIssueSummary: (count: number) => string;
+  actionLabel: string;
+  assumptionsTitle: string;
+  assumptionsDescription: string;
 
   // Step 03 validation footer
   step03Title: string;
@@ -101,23 +116,22 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
     hintMonthlySales: "Average monthly turnover",
     lblGrossMargin: "Gross Margin (%)",
     hintGrossMargin: "Selling price minus cost of goods",
-    infoGrossMargin:
-      "Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%.",
+    infoGrossMargin: "The share of each sale left after subtracting the cost of the product sold.",
     lblRent: "Rent & Utilities (₹)",
     lblStaff: "Staff / Salaries (₹)",
     lblMarketing: "Marketing & Advertising (₹)",
     infoMarketing:
-      "Include all promotional costs: social media ads, local flyers, signs, promotions, and discounts.",
+      "Include advertising, local promotions, printed materials, and discounts paid for by the business.",
     lblInventoryCost: "Inventory / Purchase Cost (₹)",
     infoInventoryCost:
-      "Money spent purchasing new inventory this month, distinct from stock already on shelves.",
+      "Total paid for new stock during this month. This is separate from the value of stock already on hand.",
     lblStockValue: "Estimated Stock Value (₹)",
     lblSlowStock: "Slow-Moving Inventory (₹)",
     hintSlowStock: "Items sitting for >60 days (e.g., winter stock)",
     infoSlowStock:
-      "Value of items sitting on shelves for >60 days without selling. Important for finding dead cash.",
+      "Estimated value of items that have not sold for more than 60 days. This helps show how much money may be tied up in stock.",
     lblTopPriority: "Top Priority / Concern",
-    infoTopPriority: "The primary urgent issue you want AI to help you solve right now.",
+    infoTopPriority: "Choose the main business issue you want to address first.",
     selectOption: "Select an option",
     priorityOptions: {
       "Falling footfall & slow inventory turnover": "Falling footfall & slow inventory turnover",
@@ -130,7 +144,7 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
     lblBusinessType: "Business Type",
     phBusinessType: "e.g., Retail / Clothing Store",
     lblAvgSpend: "Average Customer Spend",
-    infoAvgSpend: "Average bill/ticket size per customer visit.",
+    infoAvgSpend: "The typical amount a customer spends in one visit.",
     lblPaymentMode: "Primary Payment Mode",
     paymentOptions: {
       "UPI / Cash (75%)": "UPI / Cash (75%)",
@@ -139,7 +153,7 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "Mixed Online & Storefront": "Mixed Online & Storefront",
     },
     lblCurrentGoal: "Current Goal",
-    infoCurrentGoal: "Your primary 30-90 day milestone for the business.",
+    infoCurrentGoal: "The main result you want the business to achieve over the next 30-90 days.",
     goalOptions: {
       "Improve Profit Margin & Clear Stock": "Improve Profit Margin & Clear Stock",
       "Recover Weekday Footfall & Sales": "Recover Weekday Footfall & Sales",
@@ -163,6 +177,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "About how much money is currently tied up in slow-moving stock (>60 days)?",
       "What feels like the single biggest challenge you want to solve first?",
     ],
+    convQuestionInfo: [
+      "Use total sales before expenses for a typical month. A close estimate is fine.",
+      "Gross margin is sales after subtracting the cost of the products sold.",
+      "Include monthly shop or warehouse rent, electricity, internet, and maintenance.",
+      "Estimate the value of items that have remained unsold for more than 60 days.",
+      "Name the one business issue you would most like to improve first.",
+    ],
+    convPlaceholders: [
+      "e.g., 2,85,000",
+      "e.g., 32",
+      "e.g., 45,000",
+      "e.g., 35,000",
+      "e.g., Slow weekday sales",
+    ],
+    aboutQuestion: "About this question",
 
     uploadBoxTitle: "Upload Business Datasets (Optional)",
     uploadBoxSubtitle:
@@ -185,12 +214,32 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "Rent, salaries, ads, supplies",
       inventory: "Items, quantities, purchase dates",
     },
-    qualityTitle: "Automated Data Quality Check · Data & Validation Agent",
-    qualityEmpty: "Load the sample dataset or add your files to see the quality report.",
+    slotInfo: {
+      sales: "Sales summaries, till/POS reports, daily totals, or invoices with dates and amounts.",
+      expenses: "Rent, utility, payroll, advertising, or supplier expense records.",
+      inventory:
+        "A current stock list with item names, quantities, and purchase dates, if available.",
+    },
+    qualityTitle: "Sample Figure Review",
+    qualityEmpty:
+      "Load the sample figures to view an example report. Attached files are not reviewed here.",
     qualityOwnOnly:
-      "Your files are attached. The automated check currently runs on the sample dataset only - load it to see the report.",
+      "Your files are attached, but this view does not review their contents. Load sample figures to see an example report.",
+    qualityFileName: "Sample sales file",
+    qualityRowsUnit: "rows",
+    qualityUsable: "usable",
+    qualityValidRows: "Usable rows",
+    qualityMissingValues: "Missing values",
+    qualityDuplicates: "Repeated rows",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${valid} usable rows, ${missing} rows with missing values, ${duplicates} repeated rows, out of ${total}`,
+    qualityIssueSummary: (count) =>
+      `${count} sample data issues need your review before using this example.`,
+    actionLabel: "Next step:",
+    assumptionsTitle: "Check These Sample Assumptions",
+    assumptionsDescription: "Confirm which assumptions apply before using the sample figures.",
 
-    step03Title: "Step 03 Data Quality & Validation Check",
+    step03Title: "Review Your Business Figures",
     completenessLine: (pct, filled, total) =>
       `Data completeness: ${pct}% (${filled}/${total} essential metrics entered)`,
     consistencyEmpty:
@@ -275,6 +324,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "लगभग कितनी राशि 60 दिनों से अधिक रुके माल में फंसी है?",
       "सबसे बड़ी चुनौती कौन-सी है जिसे आप पहले हल करना चाहते हैं?",
     ],
+    convQuestionInfo: [
+      "सामान्य महीने की कुल बिक्री बताएं, खर्च घटाने से पहले। अनुमान भी ठीक है।",
+      "सकल लाभ दर बिक्री में से बेचे गए सामान की लागत घटाने के बाद बची राशि है।",
+      "दुकान या गोदाम का मासिक किराया, बिजली, इंटरनेट और रखरखाव जोड़ें।",
+      "60 दिनों से अधिक समय से न बिके सामान का अनुमानित मूल्य बताएं।",
+      "वह एक व्यावसायिक समस्या बताएं जिसे आप सबसे पहले सुधारना चाहते हैं।",
+    ],
+    convPlaceholders: [
+      "उदा., 2,85,000",
+      "उदा., 32",
+      "उदा., 45,000",
+      "उदा., 35,000",
+      "उदा., सप्ताह के दिनों की कम बिक्री",
+    ],
+    aboutQuestion: "इस प्रश्न के बारे में",
 
     uploadBoxTitle: "व्यावसायिक संचिकाएं संलग्न करें (वैकल्पिक)",
     uploadBoxSubtitle: "अपनी संख्याओं को पूरा करने के लिए CSV, XLSX, PDF या ZIP संचिका जोड़ें।",
@@ -296,11 +360,29 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "किराया, वेतन, विज्ञापन, सामग्री",
       inventory: "वस्तुएं, मात्रा, खरीद तिथियां",
     },
-    qualityTitle: "स्वचालित गुणवत्ता जांच · आंकड़ा एवं जांच विभाग",
-    qualityEmpty: "गुणवत्ता प्रतिवेदन देखने के लिए नमूना आंकड़े भरें या संचिका जोड़ें।",
-    qualityOwnOnly: "आपकी संचिकाएं जुड़ गई हैं। स्वचालित जांच अभी केवल नमूना आंकड़ों पर चलती है।",
+    slotInfo: {
+      sales: "तारीख और राशि सहित बिक्री सारांश, POS रिपोर्ट, दैनिक कुल या बीजक जोड़ें।",
+      expenses: "किराया, उपयोगिता, वेतन, विज्ञापन या आपूर्तिकर्ता खर्च के रिकॉर्ड जोड़ें।",
+      inventory: "यदि उपलब्ध हो तो वस्तु, मात्रा और खरीद तिथि सहित वर्तमान स्टॉक सूची जोड़ें।",
+    },
+    qualityTitle: "नमूना आंकड़ों की समीक्षा",
+    qualityEmpty: "उदाहरण प्रतिवेदन देखने के लिए नमूना आंकड़े भरें। यहां संलग्न फाइलों की समीक्षा नहीं होती।",
+    qualityOwnOnly:
+      "आपकी फाइलें संलग्न हैं, लेकिन इस भाग में उनकी सामग्री की समीक्षा नहीं होती। उदाहरण देखने के लिए नमूना आंकड़े भरें।",
+    qualityFileName: "नमूना बिक्री फाइल",
+    qualityRowsUnit: "पंक्तियां",
+    qualityUsable: "उपयोगी",
+    qualityValidRows: "उपयोगी पंक्तियां",
+    qualityMissingValues: "गायब मान",
+    qualityDuplicates: "दोहराई गई पंक्तियां",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${total} में ${valid} उपयोगी, ${missing} अधूरी और ${duplicates} दोहराई गई पंक्तियां`,
+    qualityIssueSummary: (count) => `इस नमूने में ${count} मुद्दों की समीक्षा करें।`,
+    actionLabel: "अगला कदम:",
+    assumptionsTitle: "नमूने की मान्यताएं जांचें",
+    assumptionsDescription: "नमूना आंकड़ों का उपयोग करने से पहले लागू मान्यताओं की पुष्टि करें।",
 
-    step03Title: "चरण 03 आंकड़ा गुणवत्ता एवं सत्यापन जांच",
+    step03Title: "अपने व्यावसायिक आंकड़ों की समीक्षा करें",
     completenessLine: (pct, filled, total) =>
       `आंकड़ा पूर्णता: ${pct}% (${filled}/${total} मुख्य मान दर्ज)`,
     consistencyEmpty: "संगतता जांच: मार्जिन जांचने के लिए बिक्री और लागत भरें या नमूना आंकड़े चुनें।",
@@ -378,6 +460,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "৬০ দিনের বেশি অবিক্রীত মজুদে কত টাকা আটকে আছে?",
       "কোন সমস্যাটি আপনি সবার আগে সমাধান করতে চান?",
     ],
+    convQuestionInfo: [
+      "খরচ বাদ দেওয়ার আগে একটি সাধারণ মাসের মোট বিক্রয় লিখুন। কাছাকাছি অনুমানও চলবে।",
+      "বিক্রিত পণ্যের ক্রয়মূল্য বাদ দেওয়ার পর বিক্রয় থেকে যে অংশ থাকে সেটিই মোট মুনাফা।",
+      "দোকান বা গুদামের ভাড়া, বিদ্যুৎ, ইন্টারনেট ও রক্ষণাবেক্ষণ ধরুন।",
+      "৬০ দিনের বেশি অবিক্রীত পণ্যের আনুমানিক মূল্য লিখুন।",
+      "যে একটি ব্যবসায়িক সমস্যা আপনি আগে উন্নত করতে চান সেটি বলুন।",
+    ],
+    convPlaceholders: [
+      "যেমন, 2,85,000",
+      "যেমন, 32",
+      "যেমন, 45,000",
+      "যেমন, 35,000",
+      "যেমন, সপ্তাহের দিনের বিক্রি কম",
+    ],
+    aboutQuestion: "এই প্রশ্ন সম্পর্কে",
     uploadBoxTitle: "ব্যবসায়িক নথি যোগ করুন (ঐচ্ছিক)",
     uploadBoxSubtitle: "CSV, XLSX, PDF বা ZIP নথি যোগ করুন।",
     loadSampleDataset: "নমুনা পোশাক দোকানের তথ্য লোড করুন",
@@ -398,10 +495,28 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "ভাড়া, বেতন, বিজ্ঞাপন",
       inventory: "পণ্য, পরিমাণ, তারিখ",
     },
-    qualityTitle: "স্বয়ংক্রিয় মান যাচাই · তথ্য ও যাচাই বিভাগ",
-    qualityEmpty: "প্রতিবেদন দেখতে নমুনা তথ্য লোড করুন বা নথি যোগ করুন।",
-    qualityOwnOnly: "আপনার নথি যুক্ত হয়েছে। স্বয়ংক্রিয় যাচাই এখন নমুনা তথ্যে চলে।",
-    step03Title: "ধাপ ০৩ তথ্যের মান ও যাচাইকরণ",
+    slotInfo: {
+      sales: "তারিখ ও পরিমাণসহ বিক্রয় সারাংশ, POS প্রতিবেদন, দৈনিক মোট বা চালান দিন।",
+      expenses: "ভাড়া, পরিষেবা, বেতন, বিজ্ঞাপন বা সরবরাহকারীর খরচের নথি দিন।",
+      inventory: "সম্ভব হলে পণ্যের নাম, পরিমাণ ও কেনার তারিখসহ বর্তমান মজুদের তালিকা দিন।",
+    },
+    qualityTitle: "নমুনা হিসাব পর্যালোচনা",
+    qualityEmpty: "উদাহরণ প্রতিবেদন দেখতে নমুনা তথ্য দিন। এখানে সংযুক্ত ফাইলের বিষয়বস্তু পর্যালোচনা হয় না।",
+    qualityOwnOnly:
+      "আপনার ফাইল সংযুক্ত আছে, তবে এই অংশে তার বিষয়বস্তু পর্যালোচনা হয় না। উদাহরণ দেখতে নমুনা তথ্য দিন।",
+    qualityFileName: "নমুনা বিক্রয় ফাইল",
+    qualityRowsUnit: "সারি",
+    qualityUsable: "ব্যবহারযোগ্য",
+    qualityValidRows: "ব্যবহারযোগ্য সারি",
+    qualityMissingValues: "অনুপস্থিত মান",
+    qualityDuplicates: "পুনরাবৃত্ত সারি",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${total}টির মধ্যে ${valid}টি ব্যবহারযোগ্য, ${missing}টি অসম্পূর্ণ এবং ${duplicates}টি পুনরাবৃত্ত সারি`,
+    qualityIssueSummary: (count) => `এই নমুনার ${count}টি বিষয় পর্যালোচনা করুন।`,
+    actionLabel: "পরের ধাপ:",
+    assumptionsTitle: "নমুনার অনুমানগুলো দেখুন",
+    assumptionsDescription: "নমুনা হিসাব ব্যবহারের আগে কোন অনুমানগুলো প্রযোজ্য তা নিশ্চিত করুন।",
+    step03Title: "আপনার ব্যবসার হিসাব পর্যালোচনা করুন",
     completenessLine: (pct, filled, total) =>
       `তথ্যের সম্পূর্ণতা: ${pct}% (${filled}/${total} মূল মান দেওয়া হয়েছে)`,
     consistencyEmpty: "সঙ্গতি যাচাই: বিক্রয় ও ব্যয় লিখুন অথবা নমুনা তথ্য নির্বাচন করুন।",
@@ -479,6 +594,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "६० दिवसांहून अधिक पडून असलेल्या मालात किती रक्कम अडकली आहे?",
       "सगळ्यात आधी कोणती समस्या सोडवायची आहे?",
     ],
+    convQuestionInfo: [
+      "खर्च वजा करण्यापूर्वी सामान्य महिन्याची एकूण विक्री सांगा. जवळचा अंदाज चालेल.",
+      "विक्रीतून विकलेल्या मालाची खरेदी किंमत वजा केल्यावर उरणारी रक्कम म्हणजे ढोबळ नफा.",
+      "दुकान किंवा गोदामाचे भाडे, वीज, इंटरनेट आणि देखभाल समाविष्ट करा.",
+      "६० दिवसांहून अधिक काळ न विकलेल्या मालाचे अंदाजित मूल्य सांगा.",
+      "तुम्हाला आधी सुधारायची असलेली एक व्यावसायिक समस्या सांगा.",
+    ],
+    convPlaceholders: [
+      "उदा., 2,85,000",
+      "उदा., 32",
+      "उदा., 45,000",
+      "उदा., 35,000",
+      "उदा., कामकाजाच्या दिवसांतील कमी विक्री",
+    ],
+    aboutQuestion: "या प्रश्नाबद्दल",
     uploadBoxTitle: "व्यावसायिक धारिका जोडा (ऐच्छिक)",
     uploadBoxSubtitle: "CSV, XLSX, PDF किंवा ZIP धारिका जोडा.",
     loadSampleDataset: "नमुना कपडे दुकान माहिती भरा",
@@ -495,10 +625,29 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "भाडे, पगार, जाहिरात",
       inventory: "वस्तू, संख्या, तारीख",
     },
-    qualityTitle: "स्वयंचलित दर्जा तपासणी · माहिती व तपासणी विभाग",
-    qualityEmpty: "अहवाल पाहण्यासाठी नमुना माहिती भरा किंवा धारिका जोडा.",
-    qualityOwnOnly: "तुमच्या धारिका जोडल्या आहेत. तपासणी सध्या नमुना माहितीवर चालते.",
-    step03Title: "टप्पा ०३ माहिती दर्जा व पडताळणी तपासणी",
+    slotInfo: {
+      sales: "दिनांक व रक्कम असलेले विक्री सारांश, POS अहवाल, दैनिक एकूण किंवा बिले जोडा.",
+      expenses: "भाडे, सेवा, पगार, जाहिरात किंवा पुरवठादार खर्चाच्या नोंदी जोडा.",
+      inventory: "शक्य असल्यास वस्तू, संख्या व खरेदी दिनांकासह सध्याची साठा यादी जोडा.",
+    },
+    qualityTitle: "नमुना आकड्यांचा आढावा",
+    qualityEmpty:
+      "उदाहरण अहवाल पाहण्यासाठी नमुना आकडे भरा. येथे जोडलेल्या फाइलमधील माहिती तपासली जात नाही.",
+    qualityOwnOnly:
+      "तुमच्या फाइल जोडल्या आहेत, पण या भागात त्यातील माहिती तपासली जात नाही. उदाहरण पाहण्यासाठी नमुना आकडे भरा.",
+    qualityFileName: "नमुना विक्री फाइल",
+    qualityRowsUnit: "ओळी",
+    qualityUsable: "वापरण्यायोग्य",
+    qualityValidRows: "वापरण्यायोग्य ओळी",
+    qualityMissingValues: "गहाळ मूल्ये",
+    qualityDuplicates: "पुनरावृत्तीच्या ओळी",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${total} पैकी ${valid} वापरण्यायोग्य, ${missing} अपूर्ण आणि ${duplicates} पुनरावृत्तीच्या ओळी`,
+    qualityIssueSummary: (count) => `या नमुन्यातील ${count} बाबी तपासा.`,
+    actionLabel: "पुढील पाऊल:",
+    assumptionsTitle: "नमुन्यातील गृहीतके तपासा",
+    assumptionsDescription: "नमुना आकडे वापरण्यापूर्वी लागू गृहीतकांची खात्री करा.",
+    step03Title: "तुमच्या व्यावसायिक आकड्यांचा आढावा घ्या",
     completenessLine: (pct, filled, total) =>
       `माहिती पूर्णता: ${pct}% (${filled}/${total} मुख्य आकडे नोंदवले)`,
     consistencyEmpty: "सुसंगती तपासणी: विक्री व खर्च भरा किंवा नमुना माहिती निवडा.",
@@ -576,6 +725,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "60 நாட்களுக்கு மேல் விற்காத இருப்பில் எவ்வளவு தொகை உள்ளது?",
       "முதலில் தீர்க்க விரும்பும் முக்கிய சிக்கல் எது?",
     ],
+    convQuestionInfo: [
+      "செலவுகளைக் கழிப்பதற்கு முன் ஒரு வழக்கமான மாதத்தின் மொத்த விற்பனையைச் சொல்லவும். தோராயமான மதிப்பும் போதும்.",
+      "விற்ற பொருட்களின் செலவைக் கழித்த பின் விற்பனையில் மீதமிருப்பதே மொத்த லாபம்.",
+      "கடை அல்லது கிடங்கு வாடகை, மின்சாரம், இணையம் மற்றும் பராமரிப்பைச் சேர்க்கவும்.",
+      "60 நாட்களுக்கும் மேலாக விற்காத பொருட்களின் மதிப்பை மதிப்பிடவும்.",
+      "முதலில் மேம்படுத்த விரும்பும் ஒரு வணிகச் சிக்கலைச் சொல்லவும்.",
+    ],
+    convPlaceholders: [
+      "எ.கா., 2,85,000",
+      "எ.கா., 32",
+      "எ.கா., 45,000",
+      "எ.கா., 35,000",
+      "எ.கா., வாரநாள் விற்பனை குறைவு",
+    ],
+    aboutQuestion: "இந்தக் கேள்வியைப் பற்றி",
     uploadBoxTitle: "வணிக கோப்புகள் சேர்க்க (விருப்பத்தேர்வு)",
     uploadBoxSubtitle: "CSV, XLSX, PDF அல்லது ZIP கோப்புகளை இணைக்கவும்.",
     loadSampleDataset: "மாதிரி ஆடைக் கடை தரவை ஏற்று",
@@ -592,10 +756,31 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "வாடகை, சம்பளம், விளம்பரம்",
       inventory: "பொருள், அளவு, தேதி",
     },
-    qualityTitle: "தானியங்கி தரச் சரிபார்ப்பு · தரவு மற்றும் சரிபார்ப்பு",
-    qualityEmpty: "அறிக்கையைப் பார்க்க மாதிரி தரவை ஏற்றவும்.",
-    qualityOwnOnly: "உங்கள் கோப்புகள் இணைக்கப்பட்டுள்ளன.",
-    step03Title: "படி 03 தரவு தரம் & சரிபார்ப்பு",
+    slotInfo: {
+      sales:
+        "தேதி மற்றும் தொகையுடன் விற்பனைச் சுருக்கம், POS அறிக்கை, தினசரி மொத்தம் அல்லது ரசீதுகளைச் சேர்க்கவும்.",
+      expenses: "வாடகை, சேவை, ஊதியம், விளம்பரம் அல்லது வழங்குநர் செலவுப் பதிவுகளைச் சேர்க்கவும்.",
+      inventory:
+        "முடிந்தால் பொருள் பெயர், அளவு மற்றும் வாங்கிய தேதியுடன் தற்போதைய இருப்புப் பட்டியலைச் சேர்க்கவும்.",
+    },
+    qualityTitle: "மாதிரி எண்களின் மதிப்பாய்வு",
+    qualityEmpty:
+      "எடுத்துக்காட்டு அறிக்கையைப் பார்க்க மாதிரி எண்களை ஏற்றவும். இணைத்த கோப்புகளின் உள்ளடக்கம் இங்கு மதிப்பாய்வு செய்யப்படாது.",
+    qualityOwnOnly:
+      "உங்கள் கோப்புகள் இணைக்கப்பட்டுள்ளன; ஆனால் அவற்றின் உள்ளடக்கம் இங்கு மதிப்பாய்வு செய்யப்படாது. எடுத்துக்காட்டைப் பார்க்க மாதிரி எண்களை ஏற்றவும்.",
+    qualityFileName: "மாதிரி விற்பனை கோப்பு",
+    qualityRowsUnit: "வரிசைகள்",
+    qualityUsable: "பயன்படுத்தத்தக்கது",
+    qualityValidRows: "பயன்படுத்தத்தக்க வரிசைகள்",
+    qualityMissingValues: "விடுபட்ட மதிப்புகள்",
+    qualityDuplicates: "மீண்டும் வரும் வரிசைகள்",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${total}-இல் ${valid} பயன்படுத்தத்தக்க, ${missing} விடுபட்ட மதிப்புகள் உள்ள, ${duplicates} மீண்டும் வரும் வரிசைகள்`,
+    qualityIssueSummary: (count) => `இந்த மாதிரியில் உள்ள ${count} அம்சங்களைச் சரிபார்க்கவும்.`,
+    actionLabel: "அடுத்த படி:",
+    assumptionsTitle: "மாதிரி கருதுகோள்களைச் சரிபார்க்கவும்",
+    assumptionsDescription: "மாதிரி எண்களைப் பயன்படுத்தும் முன் பொருந்தும் கருதுகோள்களை உறுதிப்படுத்தவும்.",
+    step03Title: "உங்கள் வணிக எண்களைப் பாருங்கள்",
     completenessLine: (pct, filled, total) => `தரவு முழுமை: ${pct}% (${filled}/${total} உள்ளீடு)`,
     consistencyEmpty: "ஒத்திசைவு: விற்பனை & செலவை உள்ளிடவும் அல்லது மாதிரி தரவைத் தேர்க.",
     consistencyOk: "ஒத்திசைவு: வருவாய் செலவை விட அதிகம்.",
@@ -672,6 +857,21 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       "60 రోజులకు పైగా ఉన్న సరుకులో ఎంత డబ్బు నిలిచిపోయింది?",
       "ముందుగా పరిష్కరించాల్సిన పెద్ద సమస్య ఏమిటి?",
     ],
+    convQuestionInfo: [
+      "ఖర్చులు తీసివేయకముందు సాధారణ నెల మొత్తం అమ్మకాలను చెప్పండి. దగ్గరి అంచనా సరిపోతుంది.",
+      "అమ్మిన వస్తువుల కొనుగోలు ఖర్చు తీసివేసిన తర్వాత మిగిలేది స్థూల లాభం.",
+      "దుకాణం లేదా గోదాం అద్దె, విద్యుత్, ఇంటర్నెట్, నిర్వహణ ఖర్చులు చేర్చండి.",
+      "60 రోజులకు పైగా అమ్ముడుపోని సరుకు విలువను అంచనా వేయండి.",
+      "ముందుగా మెరుగుపరచాలనుకునే ఒక వ్యాపార సమస్యను చెప్పండి.",
+    ],
+    convPlaceholders: [
+      "ఉదా., 2,85,000",
+      "ఉదా., 32",
+      "ఉదా., 45,000",
+      "ఉదా., 35,000",
+      "ఉదా., వారపు రోజుల అమ్మకాలు తగ్గడం",
+    ],
+    aboutQuestion: "ఈ ప్రశ్న గురించి",
     uploadBoxTitle: "వ్యాపార పత్రాలు జోడించండి (ఐచ్ఛికం)",
     uploadBoxSubtitle: "CSV, XLSX, PDF లేదా ZIP ఫైళ్లను జోడించండి.",
     loadSampleDataset: "నమూనా వస్త్ర దుకాణ డేటా లోడ్ చేయి",
@@ -688,10 +888,28 @@ export const UPLOAD_COPY: Record<LangCode, UploadCopy> = {
       expenses: "అద్దె, జీతాలు, ప్రకటనలు",
       inventory: "వస్తువులు, సంఖ్య, తేదీ",
     },
-    qualityTitle: "స్వయంచాలక నాణ్యత తనిఖీ · సమాచారం & తనిఖీ",
-    qualityEmpty: "నివేదిక చూడటానికి నమూనా సమాచారం లోడ్ చేయండి.",
-    qualityOwnOnly: "మీ ఫైళ్లు జోడించబడ్డాయి.",
-    step03Title: "దశ 03 సమాచార నాణ్యత & ధృవీకరణ",
+    slotInfo: {
+      sales: "తేదీలు, మొత్తాలతో అమ్మకాల సారాంశాలు, POS నివేదికలు, రోజువారీ మొత్తాలు లేదా రసీదులు జోడించండి.",
+      expenses: "అద్దె, సేవలు, జీతాలు, ప్రకటనలు లేదా సరఫరాదారుల ఖర్చుల రికార్డులు జోడించండి.",
+      inventory: "వీలైతే వస్తువుల పేర్లు, పరిమాణాలు, కొనుగోలు తేదీలతో ప్రస్తుత నిల్వ జాబితా జోడించండి.",
+    },
+    qualityTitle: "నమూనా అంకెల సమీక్ష",
+    qualityEmpty: "ఉదాహరణ నివేదిక చూడటానికి నమూనా అంకెలు లోడ్ చేయండి. జోడించిన ఫైళ్లలోని సమాచారం ఇక్కడ సమీక్షించబడదు.",
+    qualityOwnOnly:
+      "మీ ఫైళ్లు జోడించబడ్డాయి, కానీ వాటిలోని సమాచారం ఈ భాగంలో సమీక్షించబడదు. ఉదాహరణ చూడటానికి నమూనా అంకెలు లోడ్ చేయండి.",
+    qualityFileName: "నమూనా అమ్మకాల ఫైల్",
+    qualityRowsUnit: "వరుసలు",
+    qualityUsable: "ఉపయోగించదగినవి",
+    qualityValidRows: "ఉపయోగించదగిన వరుసలు",
+    qualityMissingValues: "లేని విలువలు",
+    qualityDuplicates: "పునరావృత వరుసలు",
+    qualityChartAria: (valid, missing, duplicates, total) =>
+      `${total}లో ${valid} ఉపయోగించదగిన, ${missing} విలువలు లేని, ${duplicates} పునరావృత వరుసలు`,
+    qualityIssueSummary: (count) => `ఈ నమూనాలోని ${count} అంశాలను సమీక్షించండి.`,
+    actionLabel: "తదుపరి చర్య:",
+    assumptionsTitle: "నమూనా అంచనాలను తనిఖీ చేయండి",
+    assumptionsDescription: "నమూనా అంకెలను ఉపయోగించే ముందు వర్తించే అంచనాలను నిర్ధారించండి.",
+    step03Title: "మీ వ్యాపార అంకెలను సమీక్షించండి",
     completenessLine: (pct, filled, total) => `సమాచార పూర్తిత: ${pct}% (${filled}/${total} నమోదు)`,
     consistencyEmpty: "స్థిరత్వ తనిఖీ: అమ్మకాలు & ఖర్చులు నమోదు చేయండి.",
     consistencyOk: "స్థిరత్వ తనిఖీ: ఆదాయం ఖర్చుల కంటే ఎక్కువగా ఉంది.",

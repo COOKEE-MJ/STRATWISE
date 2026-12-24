@@ -166,7 +166,7 @@ function RegisterPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <Label htmlFor="biz-industry">{t("setup.industry")}</Label>
-                  <InfoButton label="About Industry / Category" title={t("setup.industry")}>
+                  <InfoButton label={t("setup.industry")} title={t("setup.industry")}>
                     {t("setup.industryInfo")}
                   </InfoButton>
                 </div>

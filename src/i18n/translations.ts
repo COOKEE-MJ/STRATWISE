@@ -159,6 +159,33 @@ export const en = {
   "plan.whyDetail": "This step supports the plan's priority focus.",
   "plan.impactContribution": "Contributes to the estimated plan impact: {impact}",
   "plan.ownerEffortValue": "Owner / Store manager · 1-2 hours per week",
+  "info.source.sample": "Sample data",
+  "info.source.uploaded": "Attached files - contents not checked",
+  "info.source.owner": "Your entered figures",
+  "info.source.none": "No data yet",
+  "info.readiness.current":
+    "Current readiness: {score}% ({tier}). Active source: {source}. {completed} of {total} core figures are filled.",
+  "info.readiness.low":
+    "0-49% (Low): Core figures are missing or incomplete, so forecasts are rough. Fill in the required metrics before making major commitments.",
+  "info.readiness.medium":
+    "50-79% (Medium): Essential figures are covered, but sample data, estimates, or missing records limit confidence. Add actual records to strengthen the baseline.",
+  "info.readiness.high":
+    "80-100% (High): Core figures are complete and supported by consistent records. This is a strong planning baseline, but double-check one-off events.",
+  "info.confidence.current":
+    "Current confidence: {score}% ({tier}). Active source: {source}. {completed} of {total} core metrics are filled.",
+  "info.confidence.low":
+    "Low confidence: Missing key figures make forecasts rough. Add sales, cost, and stock details to improve the estimate.",
+  "info.confidence.medium":
+    "Medium confidence: Figures are sample, incomplete, or not checked against business records. They can suggest a direction but may miss local changes.",
+  "info.confidence.high":
+    "High confidence: Complete, consistent records give a stronger baseline. Check one-off events before acting.",
+  "info.confidence.learnMore": "What can improve this estimate",
+  "info.audit.market":
+    "Checks whether your category and location fit how customers buy. Better context helps separate normal off-peak weeks from a real sales problem.",
+  "info.audit.forecast":
+    "Shows whether 30/60/90-day estimates carry forward your current margin and are marked as estimates. Update costs that have recently changed before relying on the forecast.",
+  "info.audit.cash":
+    "Checks whether stock value, commitments, and owner approvals are visible in risk reviews. It can flag cash pressure early, but does not replace an accountant's review.",
 
   // Input Audit
   "audit.pageTitle": "Input Audit",
@@ -380,6 +407,33 @@ const hi: TranslationDict = {
   "plan.whyDetail": "यह कदम योजना की मुख्य प्राथमिकता पर काम करने में मदद करता है।",
   "plan.impactContribution": "अनुमानित योजना प्रभाव में योगदान: {impact}",
   "plan.ownerEffortValue": "मालिक / स्टोर प्रबंधक · प्रति सप्ताह 1-2 घंटे",
+  "info.source.sample": "नमूना आंकड़े",
+  "info.source.uploaded": "संलग्न फाइलें - सामग्री जांची नहीं गई",
+  "info.source.owner": "आपके दर्ज आंकड़े",
+  "info.source.none": "अभी कोई आंकड़ा नहीं",
+  "info.readiness.current":
+    "वर्तमान तैयारी: {score}% ({tier})। सक्रिय स्रोत: {source}। {total} में से {completed} मुख्य आंकड़े भरे हैं।",
+  "info.readiness.low":
+    "0-49% (कम): मुख्य आंकड़े गायब या अधूरे हैं, इसलिए अनुमान मोटे हैं। बड़े फैसले लेने से पहले जरूरी आंकड़े भरें।",
+  "info.readiness.medium":
+    "50-79% (मध्यम): जरूरी आंकड़े मौजूद हैं, लेकिन नमूना आंकड़े, अनुमान या अधूरे रिकॉर्ड भरोसा सीमित करते हैं। आधार मजबूत करने के लिए वास्तविक रिकॉर्ड जोड़ें।",
+  "info.readiness.high":
+    "80-100% (उच्च): मुख्य आंकड़े पूरे हैं और संगत रिकॉर्ड से समर्थित हैं। यह योजना का मजबूत आधार है, फिर भी एकबारगी घटनाओं की जांच करें।",
+  "info.confidence.current":
+    "वर्तमान विश्वसनीयता: {score}% ({tier})। सक्रिय स्रोत: {source}। {total} में से {completed} मुख्य आंकड़े भरे हैं।",
+  "info.confidence.low":
+    "कम भरोसा: जरूरी आंकड़ों की कमी से अनुमान मोटे हैं। अनुमान बेहतर करने के लिए बिक्री, लागत और भंडार का विवरण भरें।",
+  "info.confidence.medium":
+    "मध्यम भरोसा: नमूना, अधूरे या व्यावसायिक रिकॉर्ड से न मिलाए गए आंकड़े दिशा दिखाते हैं, लेकिन स्थानीय बदलाव छूट सकते हैं।",
+  "info.confidence.high":
+    "अच्छा भरोसा: पूरे और संगत रिकॉर्ड मजबूत आधार देते हैं। कदम उठाने से पहले एकबारगी घटनाओं की जांच करें।",
+  "info.confidence.learnMore": "इस अनुमान को क्या बेहतर कर सकता है",
+  "info.audit.market":
+    "देखता है कि आपकी श्रेणी और स्थान ग्राहकों के खरीदने के तरीके से मेल खाते हैं या नहीं। इससे सामान्य धीमे हफ्तों और बिक्री की असली समस्या में फर्क समझने में मदद मिलती है।",
+  "info.audit.forecast":
+    "जांचता है कि 30/60/90-दिन के अनुमान में मौजूदा लाभ दर शामिल है और अनुमान स्पष्ट रूप से चिह्नित हैं। भरोसा करने से पहले हाल में बदली लागतें अपडेट करें।",
+  "info.audit.cash":
+    "जांचता है कि जोखिम समीक्षा में भंडार मूल्य, प्रतिबद्धताएं और मालिक की मंजूरी दिखती है या नहीं। यह नकदी दबाव जल्दी बता सकता है, पर लेखाकार की समीक्षा का विकल्प नहीं है।",
 
   "audit.pageTitle": "आगत जांच",
   "audit.emptyTitle": "आपके व्यावसायिक आंकड़ों की प्रतीक्षा",
@@ -581,6 +635,33 @@ const bn: TranslationDict = {
   "plan.whyDetail": "এই পদক্ষেপটি পরিকল্পনার প্রধান অগ্রাধিকারে সহায়তা করে।",
   "plan.impactContribution": "আনুমানিক পরিকল্পনার প্রভাবে অবদান: {impact}",
   "plan.ownerEffortValue": "মালিক / স্টোর ম্যানেজার · সপ্তাহে 1-2 ঘণ্টা",
+  "info.source.sample": "নমুনা তথ্য",
+  "info.source.uploaded": "সংযুক্ত ফাইল - ভেতরের তথ্য যাচাই করা হয়নি",
+  "info.source.owner": "আপনার দেওয়া হিসাব",
+  "info.source.none": "এখনও কোনো তথ্য নেই",
+  "info.readiness.current":
+    "বর্তমান প্রস্তুতি: {score}% ({tier})। সক্রিয় উৎস: {source}। {total}টির মধ্যে {completed}টি মূল হিসাব পূরণ হয়েছে।",
+  "info.readiness.low":
+    "0-49% (কম): মূল হিসাব অনুপস্থিত বা অসম্পূর্ণ, তাই পূর্বাভাস মোটামুটি। বড় সিদ্ধান্তের আগে প্রয়োজনীয় হিসাব পূরণ করুন।",
+  "info.readiness.medium":
+    "50-79% (মাঝারি): জরুরি হিসাব আছে, তবে নমুনা তথ্য, অনুমান বা অসম্পূর্ণ নথি নির্ভরযোগ্যতা কমায়। ভিত্তি মজবুত করতে প্রকৃত নথি যোগ করুন।",
+  "info.readiness.high":
+    "80-100% (উচ্চ): মূল হিসাব সম্পূর্ণ এবং সামঞ্জস্যপূর্ণ নথি দিয়ে সমর্থিত। এটি পরিকল্পনার শক্ত ভিত্তি, তবে এককালীন ঘটনা যাচাই করুন।",
+  "info.confidence.current":
+    "বর্তমান নির্ভরযোগ্যতা: {score}% ({tier})। সক্রিয় উৎস: {source}। {total}টির মধ্যে {completed}টি মূল হিসাব পূরণ হয়েছে।",
+  "info.confidence.low":
+    "কম নির্ভরযোগ্যতা: জরুরি হিসাব না থাকায় পূর্বাভাস মোটামুটি। বিক্রি, খরচ ও মজুদের বিবরণ যোগ করুন।",
+  "info.confidence.medium":
+    "মাঝারি নির্ভরযোগ্যতা: নমুনা, অসম্পূর্ণ বা ব্যবসার নথির সঙ্গে না মেলানো হিসাব দিক দেখায়, তবে স্থানীয় পরিবর্তন বাদ পড়তে পারে।",
+  "info.confidence.high":
+    "উচ্চ নির্ভরযোগ্যতা: সম্পূর্ণ ও সামঞ্জস্যপূর্ণ নথি শক্ত ভিত্তি দেয়। পদক্ষেপের আগে এককালীন ঘটনা যাচাই করুন।",
+  "info.confidence.learnMore": "এই অনুমান কীভাবে উন্নত হবে",
+  "info.audit.market":
+    "আপনার পণ্য বিভাগ ও অবস্থান গ্রাহকের কেনাকাটার ধরন মেলে কি না দেখে। এতে স্বাভাবিক ধীর সময় ও প্রকৃত বিক্রির সমস্যার পার্থক্য বোঝা যায়।",
+  "info.audit.forecast":
+    "30/60/90 দিনের পূর্বাভাসে বর্তমান মুনাফার হার রাখা হয়েছে এবং অনুমানগুলো চিহ্নিত আছে কি না দেখে। সাম্প্রতিক খরচ বদলালে আগে হিসাব হালনাগাদ করুন।",
+  "info.audit.cash":
+    "ঝুঁকি পর্যালোচনায় মজুদের মূল্য, অঙ্গীকার ও মালিকের অনুমোদন দেখা যাচ্ছে কি না যাচাই করে। নগদের চাপ আগে জানায়, তবে হিসাবরক্ষকের পর্যালোচনার বিকল্প নয়।",
 
   "audit.pageTitle": "প্রদত্ত তথ্য যাচাই",
   "audit.emptyTitle": "আপনার ব্যবসায়িক তথ্যের অপেক্ষায়",
@@ -780,6 +861,33 @@ const mr: TranslationDict = {
   "plan.whyDetail": "ही कृती योजनेच्या मुख्य प्राधान्याला पूरक आहे.",
   "plan.impactContribution": "अंदाजित योजनेच्या परिणामात योगदान: {impact}",
   "plan.ownerEffortValue": "मालक / स्टोअर व्यवस्थापक · दर आठवड्याला 1-2 तास",
+  "info.source.sample": "नमुना माहिती",
+  "info.source.uploaded": "जोडलेल्या फाइल - त्यातील माहिती तपासलेली नाही",
+  "info.source.owner": "तुम्ही नोंदवलेले आकडे",
+  "info.source.none": "अद्याप माहिती नाही",
+  "info.readiness.current":
+    "सध्याची तयारी: {score}% ({tier}). सक्रिय स्रोत: {source}. {total} पैकी {completed} मुख्य आकडे भरले आहेत.",
+  "info.readiness.low":
+    "0-49% (कमी): मुख्य आकडे नाहीत किंवा अपूर्ण आहेत, त्यामुळे अंदाज साधारण आहेत. मोठे निर्णय घेण्यापूर्वी आवश्यक आकडे भरा.",
+  "info.readiness.medium":
+    "50-79% (मध्यम): आवश्यक आकडे आहेत, पण नमुना माहिती, अंदाज किंवा अपूर्ण नोंदी विश्वास मर्यादित करतात. आधार मजबूत करण्यासाठी प्रत्यक्ष नोंदी जोडा.",
+  "info.readiness.high":
+    "80-100% (उच्च): मुख्य आकडे पूर्ण असून सुसंगत नोंदींनी समर्थित आहेत. हा नियोजनाचा भक्कम आधार आहे, तरी एकदाच घडलेल्या घटनांची तपासणी करा.",
+  "info.confidence.current":
+    "सध्याचा विश्वास: {score}% ({tier}). सक्रिय स्रोत: {source}. {total} पैकी {completed} मुख्य आकडे भरले आहेत.",
+  "info.confidence.low":
+    "कमी विश्वास: मुख्य आकड्यांच्या अभावामुळे अंदाज साधारण आहेत. अंदाज सुधारण्यासाठी विक्री, खर्च आणि साठ्याची माहिती भरा.",
+  "info.confidence.medium":
+    "मध्यम विश्वास: नमुना, अपूर्ण किंवा व्यावसायिक नोंदींशी न पडताळलेले आकडे दिशा दाखवतात, पण स्थानिक बदल सुटू शकतात.",
+  "info.confidence.high":
+    "उच्च विश्वास: पूर्ण आणि सुसंगत नोंदी अधिक मजबूत आधार देतात. कृतीपूर्वी एकदाच घडलेल्या घटनांची तपासणी करा.",
+  "info.confidence.learnMore": "हा अंदाज कसा सुधारेल",
+  "info.audit.market":
+    "तुमचा व्यवसाय प्रकार आणि ठिकाण ग्राहकांच्या खरेदीच्या सवयींशी जुळते का ते तपासते. त्यामुळे नेहमीचा मंद काळ आणि खरी विक्रीची अडचण वेगळी ओळखता येते.",
+  "info.audit.forecast":
+    "30/60/90 दिवसांच्या अंदाजात सध्याचा नफा दर धरला आहे आणि अंदाज स्पष्ट चिन्हांकित आहेत का ते तपासते. अलीकडे बदललेले खर्च आधी अद्ययावत करा.",
+  "info.audit.cash":
+    "जोखीम आढाव्यात साठ्याचे मूल्य, बांधिलकी आणि मालकाची मंजुरी दिसते का ते तपासते. रोकड ताण लवकर दाखवते, पण लेखापालाच्या तपासणीची जागा घेत नाही.",
 
   "audit.pageTitle": "आगत तपासणी",
   "audit.emptyTitle": "तुमच्या व्यावसायिक आकडेवारीची प्रतीक्षा",
@@ -979,6 +1087,33 @@ const ta: TranslationDict = {
   "plan.whyDetail": "இந்தப் படி திட்டத்தின் முக்கிய முன்னுரிமைக்கு உதவுகிறது.",
   "plan.impactContribution": "மதிப்பிடப்பட்ட திட்டத் தாக்கத்திற்கு பங்களிப்பு: {impact}",
   "plan.ownerEffortValue": "உரிமையாளர் / கடை மேலாளர் · வாரத்திற்கு 1-2 மணி",
+  "info.source.sample": "மாதிரி தரவு",
+  "info.source.uploaded": "இணைத்த கோப்புகள் - உள்ளடக்கம் சரிபார்க்கப்படவில்லை",
+  "info.source.owner": "நீங்கள் உள்ளிட்ட எண்கள்",
+  "info.source.none": "தரவு இல்லை",
+  "info.readiness.current":
+    "தற்போதைய தயார்நிலை: {score}% ({tier}). செயலில் உள்ள மூலம்: {source}. {total}-இல் {completed} முக்கிய எண்கள் நிரப்பப்பட்டுள்ளன.",
+  "info.readiness.low":
+    "0-49% (குறைவு): முக்கிய எண்கள் விடுபட்டுள்ளன அல்லது முழுமையில்லை; எனவே கணிப்புகள் தோராயமானவை. பெரிய முடிவுகளுக்கு முன் தேவையான எண்களை நிரப்பவும்.",
+  "info.readiness.medium":
+    "50-79% (மிதமானது): அடிப்படை எண்கள் உள்ளன, ஆனால் மாதிரி தரவு, மதிப்பீடுகள் அல்லது விடுபட்ட பதிவுகள் நம்பகத்தன்மையைக் குறைக்கின்றன. உண்மையான பதிவுகளைச் சேர்க்கவும்.",
+  "info.readiness.high":
+    "80-100% (உயர்): முக்கிய எண்கள் முழுமையாகவும் ஒத்திசைவான பதிவுகளாலும் ஆதரிக்கப்படுகின்றன. இது வலுவான திட்ட அடிப்படை; ஒருமுறை நிகழ்ந்த மாற்றங்களைச் சரிபார்க்கவும்.",
+  "info.confidence.current":
+    "தற்போதைய நம்பகத்தன்மை: {score}% ({tier}). செயலில் உள்ள மூலம்: {source}. {total}-இல் {completed} முக்கிய அளவீடுகள் நிரப்பப்பட்டுள்ளன.",
+  "info.confidence.low":
+    "குறைந்த நம்பகத்தன்மை: முக்கிய எண்கள் இல்லாததால் கணிப்புகள் தோராயமானவை. விற்பனை, செலவு மற்றும் இருப்பு விவரங்களைச் சேர்க்கவும்.",
+  "info.confidence.medium":
+    "மிதமான நம்பகத்தன்மை: மாதிரி, முழுமையற்ற அல்லது வணிகப் பதிவுகளுடன் ஒப்பிடாத எண்கள் ஒரு போக்கைக் காட்டலாம்; உள்ளூர் மாற்றங்கள் விடுபடலாம்.",
+  "info.confidence.high":
+    "உயர் நம்பகத்தன்மை: முழுமையான, ஒத்திசைவான பதிவுகள் வலுவான அடிப்படையைத் தரும். செயலுக்கு முன் ஒருமுறை நிகழ்ந்த மாற்றங்களைச் சரிபார்க்கவும்.",
+  "info.confidence.learnMore": "இந்த மதிப்பீட்டை மேம்படுத்துவது எப்படி",
+  "info.audit.market":
+    "உங்கள் வணிக வகையும் இடமும் வாடிக்கையாளர்கள் வாங்கும் முறையுடன் பொருந்துகிறதா எனச் சரிபார்க்கிறது. வழக்கமான மந்த வாரங்களையும் உண்மையான விற்பனைச் சிக்கலையும் வேறுபடுத்த உதவும்.",
+  "info.audit.forecast":
+    "30/60/90 நாள் கணிப்புகள் தற்போதைய லாப விகிதத்தைப் பயன்படுத்தி மதிப்பீடுகளாகக் குறிக்கப்பட்டுள்ளனவா எனச் சரிபார்க்கிறது. சமீபத்தில் மாறிய செலவுகளை நம்புவதற்கு முன் புதுப்பிக்கவும்.",
+  "info.audit.cash":
+    "இடர் மதிப்பாய்வில் இருப்பு மதிப்பு, ஒப்பந்தங்கள் மற்றும் உரிமையாளர் ஒப்புதல் தெளிவாக உள்ளதா எனப் பார்க்கிறது. பண நெருக்கடியை முன்கூட்டியே காட்டும், ஆனால் கணக்காளர் மதிப்பாய்வுக்கு மாற்றல்ல.",
 
   "audit.pageTitle": "உள்ளீட்டு ஆய்வு",
   "audit.emptyTitle": "உங்கள் வணிக எண்களுக்காகக் காத்திருக்கிறது",
@@ -1178,6 +1313,33 @@ const te: TranslationDict = {
   "plan.whyDetail": "ఈ దశ ప్రణాళికలోని ప్రధాన ప్రాధాన్యతకు తోడ్పడుతుంది.",
   "plan.impactContribution": "అంచనా ప్రణాళిక ప్రభావానికి తోడ్పాటు: {impact}",
   "plan.ownerEffortValue": "యజమాని / స్టోర్ మేనేజర్ · వారానికి 1-2 గంటలు",
+  "info.source.sample": "నమూనా సమాచారం",
+  "info.source.uploaded": "జోడించిన ఫైళ్లు - లోపలి సమాచారం తనిఖీ చేయలేదు",
+  "info.source.owner": "మీరు నమోదు చేసిన అంకెలు",
+  "info.source.none": "ఇంకా సమాచారం లేదు",
+  "info.readiness.current":
+    "ప్రస్తుత సిద్ధత: {score}% ({tier}). క్రియాశీల మూలం: {source}. {total}లో {completed} ముఖ్య అంకెలు నింపబడ్డాయి.",
+  "info.readiness.low":
+    "0-49% (తక్కువ): ముఖ్య అంకెలు లేవు లేదా అసంపూర్ణంగా ఉన్నాయి, కాబట్టి అంచనాలు సుమారుగా ఉంటాయి. పెద్ద నిర్ణయాలకు ముందు అవసరమైన అంకెలు నింపండి.",
+  "info.readiness.medium":
+    "50-79% (మధ్యస్థం): అవసరమైన అంకెలు ఉన్నాయి, కానీ నమూనా సమాచారం, అంచనాలు లేదా అసంపూర్ణ రికార్డులు నమ్మకాన్ని తగ్గిస్తాయి. వాస్తవ రికార్డులు జోడించండి.",
+  "info.readiness.high":
+    "80-100% (అధికం): ముఖ్య అంకెలు పూర్తిగా ఉండి, సరిపోలే రికార్డులతో మద్దతు పొందాయి. ఇది బలమైన ప్రణాళిక ఆధారం, అయినా ఒక్కసారిగా జరిగిన మార్పులను తనిఖీ చేయండి.",
+  "info.confidence.current":
+    "ప్రస్తుత నమ్మకం: {score}% ({tier}). క్రియాశీల మూలం: {source}. {total}లో {completed} ముఖ్య కొలమానాలు నింపబడ్డాయి.",
+  "info.confidence.low":
+    "తక్కువ నమ్మకం: ముఖ్య అంకెలు లేకపోవడంతో అంచనాలు సుమారుగా ఉంటాయి. అమ్మకాలు, ఖర్చులు, నిల్వ వివరాలు జోడించండి.",
+  "info.confidence.medium":
+    "మధ్యస్థ నమ్మకం: నమూనా, అసంపూర్ణ లేదా వ్యాపార రికార్డులతో పోల్చని అంకెలు దిశను చూపవచ్చు, కానీ స్థానిక మార్పులు మిస్సవవచ్చు.",
+  "info.confidence.high":
+    "అధిక నమ్మకం: పూర్తి, సరిపోలే రికార్డులు బలమైన ఆధారం ఇస్తాయి. చర్యకు ముందు ఒక్కసారిగా జరిగిన మార్పులను తనిఖీ చేయండి.",
+  "info.confidence.learnMore": "ఈ అంచనాను ఎలా మెరుగుపరచవచ్చు",
+  "info.audit.market":
+    "మీ వ్యాపార వర్గం, ప్రాంతం కస్టమర్లు కొనుగోలు చేసే విధానానికి సరిపోతాయా చూస్తుంది. సాధారణంగా నెమ్మదైన వారాలు, నిజమైన అమ్మకాల సమస్య మధ్య తేడాను గుర్తించడంలో సహాయపడుతుంది.",
+  "info.audit.forecast":
+    "30/60/90 రోజుల అంచనాలు ప్రస్తుత లాభ శాతాన్ని కొనసాగిస్తున్నాయా, అంచనాలుగా గుర్తించబడ్డాయా చూస్తుంది. ఇటీవల మారిన ఖర్చులను నమ్మే ముందు సవరించండి.",
+  "info.audit.cash":
+    "ప్రమాద సమీక్షలో నిల్వ విలువ, బాధ్యతలు, యజమాని ఆమోదం కనిపిస్తున్నాయా చూస్తుంది. నగదు ఒత్తిడిని ముందుగా సూచిస్తుంది, కానీ అకౌంటెంట్ సమీక్షకు బదులు కాదు.",
 
   "audit.pageTitle": "ఇచ్చిన సమాచార తనిఖీ",
   "audit.emptyTitle": "మీ వ్యాపార వివరాల కోసం ఎదురుచూస్తున్నాము",

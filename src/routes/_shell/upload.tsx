@@ -89,26 +89,17 @@ const INTAKE_TABS: {
   },
 ];
 
-const SLOTS: { id: SlotId; title: string; hint: string; info: string; Icon: typeof FileText }[] = [
+const SLOTS: { id: SlotId; Icon: typeof FileText }[] = [
   {
     id: "sales",
-    title: "Sales Reports",
-    hint: "Invoices or daily sales",
-    info: "Upload POS summaries, daily sales sheets, or invoices.",
     Icon: FileText,
   },
   {
     id: "expenses",
-    title: "Expenses & Financials",
-    hint: "Rent, salaries, ads, supplies",
-    info: "Upload rent, utility, payroll, or ad bills/spreadsheets.",
     Icon: FileSpreadsheet,
   },
   {
     id: "inventory",
-    title: "Stock & Inventory",
-    hint: "Items, quantities, purchase dates",
-    info: "Upload current stock ledger, SKU lists, or purchase invoices.",
     Icon: Package,
   },
 ];
@@ -206,8 +197,8 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
       >
         <slot.Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="truncate">{uc.slotTitles[slot.id]}</span>
-        <InfoButton label={`About ${uc.slotTitles[slot.id]}`} title={uc.slotTitles[slot.id]}>
-          {slot.info}
+        <InfoButton label={uc.slotTitles[slot.id]} title={uc.slotTitles[slot.id]}>
+          {uc.slotInfo[slot.id]}
         </InfoButton>
       </h2>
 
@@ -600,14 +591,13 @@ function UploadPage() {
                     {ip.uploadQuality.body}
                   </InfoButton>
                 </div>
-                {sampleLoaded ? <Pill tone="warning">Sample / Illustrative Data</Pill> : null}
+                {sampleLoaded ? <Pill tone="warning">{uc.sampleDataBadge}</Pill> : null}
               </div>
               {sampleLoaded ? (
                 <div className="space-y-4">
                   <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-foreground">
                     <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    {issues} issues identified requiring your confirmation before running strategy
-                    analysis.
+                    {uc.qualityIssueSummary(issues)}
                   </p>
                   <div className="rounded-lg border bg-background p-4">
                     <QualityBar quality={SAMPLE_QUALITY} />
@@ -638,7 +628,9 @@ function UploadPage() {
                           <span className="text-muted-foreground">
                             {copy.action ? (
                               <>
-                                <span className="font-medium text-foreground">Action:</span>{" "}
+                                <span className="font-medium text-foreground">
+                                  {uc.actionLabel}
+                                </span>{" "}
                                 {copy.action}
                               </>
                             ) : null}
@@ -656,10 +648,9 @@ function UploadPage() {
             </section>
 
             {sampleLoaded && (
-              <Panel title="Assumptions to Confirm Before Analysis">
+              <Panel title={uc.assumptionsTitle}>
                 <p className="-mt-3 mb-4 text-sm text-muted-foreground">
-                  Our AI agents will use these parameters to synthesize your strategy
-                  recommendations.
+                  {uc.assumptionsDescription}
                 </p>
                 <div className="space-y-3">
                   {ac.uploadAssumptions.map((text, i) => {

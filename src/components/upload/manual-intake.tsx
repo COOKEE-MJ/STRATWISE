@@ -66,7 +66,7 @@ function MetricRow({
             {label}
           </Label>
           {info ? (
-            <InfoButton label={`About ${label}`} title={label}>
+            <InfoButton label={label} title={label}>
               {info}
             </InfoButton>
           ) : null}
@@ -225,7 +225,7 @@ export function QuickManualEntry({
                     <Label htmlFor="intake-priority" className="text-sm font-normal text-[#1C1917]">
                       {uc.lblTopPriority}
                     </Label>
-                    <InfoButton label={`About ${uc.lblTopPriority}`} title={uc.lblTopPriority}>
+                    <InfoButton label={uc.lblTopPriority} title={uc.lblTopPriority}>
                       {uc.infoTopPriority}
                     </InfoButton>
                   </div>
@@ -281,7 +281,7 @@ export function QuickManualEntry({
               <Label htmlFor="ctx-avg-spend" className="text-sm font-medium text-[#1C1917]">
                 {uc.lblAvgSpend}
               </Label>
-              <InfoButton label={`About ${uc.lblAvgSpend}`} title={uc.lblAvgSpend}>
+              <InfoButton label={uc.lblAvgSpend} title={uc.lblAvgSpend}>
                 {uc.infoAvgSpend}
               </InfoButton>
             </div>
@@ -326,7 +326,7 @@ export function QuickManualEntry({
               <Label htmlFor="ctx-goal" className="text-sm font-medium text-[#1C1917]">
                 {uc.lblCurrentGoal}
               </Label>
-              <InfoButton label={`About ${uc.lblCurrentGoal}`} title={uc.lblCurrentGoal}>
+              <InfoButton label={uc.lblCurrentGoal} title={uc.lblCurrentGoal}>
                 {uc.infoCurrentGoal}
               </InfoButton>
             </div>
@@ -358,38 +358,26 @@ export function QuickManualEntry({
 const CONVERSATIONAL_QUESTIONS: {
   id: keyof ManualIntakeValues;
   question: string;
-  placeholder: string;
-  info: string;
 }[] = [
   {
     id: "monthlySales",
     question: "Roughly how much does your business sell in an average month (in ₹)?",
-    placeholder: "e.g., 2,85,000",
-    info: "Total revenue from customer purchases before deducting expenses, rent, or taxes.",
   },
   {
     id: "grossMargin",
     question: "What is your typical gross margin percentage after product cost?",
-    placeholder: "e.g., 32",
-    info: "Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%.",
   },
   {
     id: "rentUtilities",
     question: "What do rent and utilities cost you each month (in ₹)?",
-    placeholder: "e.g., 45,000",
-    info: "Include monthly shop/warehouse rent, electricity, internet, and maintenance fees.",
   },
   {
     id: "slowMovingStock",
     question: "About how much money is currently tied up in slow-moving stock (>60 days)?",
-    placeholder: "e.g., 35,000",
-    info: "Value of items sitting on shelves for >60 days without selling. Important for finding dead cash.",
   },
   {
     id: "topPriority",
     question: "What feels like the single biggest challenge you want to solve first?",
-    placeholder: "e.g., Falling footfall & slow inventory turnover",
-    info: "The primary urgent issue you want AI to help you solve right now.",
   },
 ];
 
@@ -452,8 +440,8 @@ export function ConversationalIntake({
           <div key={q.id} className="space-y-2">
             <div className="flex w-fit max-w-xl items-start gap-2 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
               <span>{uc.convQuestions[idx] ?? q.question}</span>
-              <InfoButton label="About this question" className="mt-0.5">
-                {q.info}
+              <InfoButton label={uc.aboutQuestion} className="mt-0.5">
+                {uc.convQuestionInfo[idx]}
               </InfoButton>
             </div>
             <div className="flex w-full justify-end">
@@ -489,15 +477,15 @@ export function ConversationalIntake({
           <div className="space-y-3 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-4">
             <div className="flex items-start gap-2">
               <p className="text-sm font-medium text-[#1C1917]">{currentQuestionText}</p>
-              <InfoButton label="About this question" className="mt-0.5">
-                {current.info}
+              <InfoButton label={uc.aboutQuestion} className="mt-0.5">
+                {uc.convQuestionInfo[currentIndex]}
               </InfoButton>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={current.placeholder}
+                placeholder={uc.convPlaceholders[currentIndex]}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();

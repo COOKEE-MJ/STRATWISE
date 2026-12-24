@@ -17,6 +17,7 @@ import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
 import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
+import { getConfidenceSnapshot } from "@/lib/confidence";
 import { inr, SCENARIO_IDS, simulate, type RiskLabel, type ScenarioId } from "@/lib/simulator";
 import { IMPACT, KPIS, RECOMMENDATIONS, SWOT } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
@@ -71,13 +72,13 @@ function DashboardPage() {
   const kpiInfoMap: Record<string, { title: string; body: string }> = {
     "Gross Margin": ip.dashGrossMargin,
     "Slow-Moving Stock": ip.dashSlowStock,
-    "Forecast Confidence": ip.dashConfidence,
   };
   const {
     business,
     hasIntakeData,
     intakeSource,
     completeness,
+    manualIntake,
     toggleEvidence,
     simInputs,
     followUpApplied,
@@ -85,6 +86,29 @@ function DashboardPage() {
   const [scenario, setScenario] = useState<ScenarioId>("expected");
   const sim = simulate(simInputs);
   const isPartial = hasIntakeData && completeness.pct < 100 && intakeSource !== "sample";
+  const confidenceSnapshot = getConfidenceSnapshot({
+    hasIntakeData,
+    intakeSource,
+    manualIntake,
+  });
+  const confidenceTier =
+    confidenceSnapshot.tier === "High"
+      ? ac.badges.high
+      : confidenceSnapshot.tier === "Medium"
+        ? ac.badges.medium
+        : ac.badges.low;
+  const confidenceSource = {
+    none: t("info.source.none"),
+    sample: t("info.source.sample"),
+    uploaded: t("info.source.uploaded"),
+    owner: t("info.source.owner"),
+  }[confidenceSnapshot.source];
+  const confidenceDetail =
+    confidenceSnapshot.tier === "High"
+      ? t("info.confidence.high")
+      : confidenceSnapshot.tier === "Medium"
+        ? t("info.confidence.medium")
+        : t("info.confidence.low");
 
   return (
     <>
@@ -147,7 +171,7 @@ function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             {KPIS.map((kpi, kpiIndex) => {
               const kpiCopy = ac.kpis[kpiIndex] ?? ac.kpis[0]!;
-              const confidence = kpi.label === "Forecast Confidence" && followUpApplied;
+              const isConfidence = kpi.label === "Forecast Confidence";
               return (
                 <div
                   key={kpi.label}
@@ -158,11 +182,23 @@ function DashboardPage() {
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                       <span>{kpiCopy.label}</span>
                       {kpiInfoMap[kpi.label] ? (
-                        <InfoButton
-                          label={kpiInfoMap[kpi.label]!.title}
-                          title={kpiInfoMap[kpi.label]!.title}
-                        >
-                          {kpiInfoMap[kpi.label]!.body}
+                        <InfoButton label={kpiCopy.label} title={kpiCopy.label}>
+                          {isConfidence ? (
+                            <div className="space-y-2">
+                              <p>
+                                {t("info.confidence.current", {
+                                  score: confidenceSnapshot.score,
+                                  tier: confidenceTier,
+                                  source: confidenceSource,
+                                  completed: confidenceSnapshot.filled,
+                                  total: confidenceSnapshot.total,
+                                })}
+                              </p>
+                              <p>{confidenceDetail}</p>
+                            </div>
+                          ) : (
+                            kpiInfoMap[kpi.label]!.body
+                          )}
                         </InfoButton>
                       ) : null}
                     </span>
@@ -171,7 +207,9 @@ function DashboardPage() {
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-3">
                     <div>
                       <div className="text-2xl font-semibold tracking-tight">
-                        {confidence ? "Medium (76%)" : kpi.value}
+                        {isConfidence
+                          ? `${confidenceSnapshot.score}% (${confidenceTier})`
+                          : kpi.value}
                       </div>
                       <div
                         className={cn(
@@ -182,7 +220,7 @@ function DashboardPage() {
                         {kpi.noteTone === "warning" && (
                           <TriangleAlert className="size-3" aria-hidden="true" />
                         )}
-                        {confidence ? "Recalibrated with post-action results" : kpiCopy.note}
+                        {isConfidence ? confidenceSource : kpiCopy.note}
                       </div>
                     </div>
                   </div>
@@ -195,7 +233,7 @@ function DashboardPage() {
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
                 <h2 className="font-semibold">{dc.forecastHeading}</h2>
-                <InfoButton label={ip.dashForecast.title} title={ip.dashForecast.title}>
+                <InfoButton label={dc.forecastHeading} title={dc.forecastHeading}>
                   {ip.dashForecast.body}
                 </InfoButton>
               </div>
@@ -265,7 +303,7 @@ function DashboardPage() {
                     {dc.swotTitle}
                   </h2>
                   <InfoButton label={dc.swotTitle} title={dc.swotTitle}>
-                    {dc.swotSubtitle}
+                    {ip.dashSwot.body}
                   </InfoButton>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">{dc.swotSubtitle}</p>
@@ -313,7 +351,7 @@ function DashboardPage() {
           >
             <div className="mb-4 flex items-center gap-1.5">
               <h2 className="font-semibold">{t("dashboard.rankedRecs")}</h2>
-              <InfoButton label={ip.dashRecs.title} title={ip.dashRecs.title}>
+              <InfoButton label={t("dashboard.rankedRecs")} title={t("dashboard.rankedRecs")}>
                 {ip.dashRecs.body}
               </InfoButton>
             </div>
@@ -343,10 +381,7 @@ function DashboardPage() {
                             : {recCopy.levels[b.label] ?? b.level}
                           </span>
                           {b.label === "Impact" ? (
-                            <InfoButton
-                              label={ip.dashImpactRating.title}
-                              title={ip.dashImpactRating.title}
-                            >
+                            <InfoButton label={ac.badges.impact} title={ac.badges.impact}>
                               {ip.dashImpactRating.body}
                             </InfoButton>
                           ) : null}
@@ -373,7 +408,10 @@ function DashboardPage() {
                 <h2 className="text-base font-semibold tracking-tight text-foreground">
                   {t("dashboard.kpiComparison")}
                 </h2>
-                <InfoButton label={ip.dashKpiComp.title} title={ip.dashKpiComp.title}>
+                <InfoButton
+                  label={t("dashboard.kpiComparison")}
+                  title={t("dashboard.kpiComparison")}
+                >
                   {ip.dashKpiComp.body}
                 </InfoButton>
               </div>

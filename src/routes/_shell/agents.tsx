@@ -17,9 +17,11 @@ import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { ADVISORY_COPY } from "@/i18n/advisory-data";
 import { AUDIT_COPY } from "@/i18n/audit-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
+import { getConfidenceSnapshot } from "@/lib/confidence";
 import { parseInrNumber } from "@/lib/manual-intake";
 import { cn } from "@/lib/utils";
 
@@ -52,12 +54,12 @@ type AuditCard = {
   status: "Checked" | "Needs attention";
   summary: string;
   impact: string;
-  info?: string;
 };
 
 function InputAuditPage() {
   const { lang, t } = useLanguage();
   const ac = AUDIT_COPY[lang];
+  const badges = ADVISORY_COPY[lang].badges;
   const {
     hasIntakeData,
     intakeSource,
@@ -73,6 +75,11 @@ function InputAuditPage() {
   const isSample = sampleLoaded || sampleIntakeLoaded || intakeSource === "sample";
   const missingKeys = new Set(missingFields.map((f) => f.key));
   const hasMissing = missingFields.length > 0;
+  const confidence = getConfidenceSnapshot({
+    hasIntakeData,
+    intakeSource: isSample ? "sample" : intakeSource,
+    manualIntake,
+  });
 
   const monthlySales = parseInrNumber(manualIntake.monthlySales);
   const totalCosts =
@@ -88,27 +95,36 @@ function InputAuditPage() {
     manualIntake.currentGoal.trim() || manualIntake.topPriority.trim() || business.priority,
   );
 
-  const readinessScore = !hasIntakeData
-    ? 0
-    : isSample || intakeSource === "file"
-      ? 72
-      : Math.max(20, Math.min(92, Math.round(completeness.pct * 0.9)));
-
+  const readinessScore = confidence.score;
   const readinessLabel =
-    readinessScore >= 80
+    confidence.tier === "High"
       ? ac.levelHigh
-      : readinessScore >= 55
+      : confidence.tier === "Medium"
         ? ac.levelMedium
         : ac.levelNeedsInput;
 
   const sourceLabel =
-    intakeSource === "sample"
+    confidence.source === "sample"
       ? ac.sampleSource
-      : intakeSource === "file"
-        ? `${uploadedFileCount}`
-        : intakeSource === "conversational"
+      : confidence.source === "uploaded"
+        ? `${t("info.source.uploaded")} (${uploadedFileCount})`
+        : confidence.source === "owner" && intakeSource === "conversational"
           ? ac.convSource
-          : ac.manualSource;
+          : confidence.source === "owner"
+            ? ac.manualSource
+            : t("info.source.none");
+  const confidenceSource = {
+    none: t("info.source.none"),
+    sample: t("info.source.sample"),
+    uploaded: t("info.source.uploaded"),
+    owner: t("info.source.owner"),
+  }[confidence.source];
+  const confidenceTier =
+    confidence.tier === "High"
+      ? badges.high
+      : confidence.tier === "Medium"
+        ? badges.medium
+        : badges.low;
 
   const auditCards: AuditCard[] = [
     {
@@ -132,7 +148,6 @@ function InputAuditPage() {
           ? ac.cards.marketSampleSum
           : ac.cards.marketDefaultSum,
       impact: ac.cards.marketImp,
-      info: ac.cards.marketImp,
     },
     {
       id: "cost-margin",
@@ -158,7 +173,6 @@ function InputAuditPage() {
       status: hasMissing ? "Needs attention" : "Checked",
       summary: hasMissing ? ac.cards.forecastMissingSum : ac.cards.forecastOkSum,
       impact: ac.cards.forecastImp,
-      info: ac.cards.forecastImp,
     },
     {
       id: "priority",
@@ -180,7 +194,6 @@ function InputAuditPage() {
           ? ac.cards.cashOkSum
           : ac.cards.cashMissingSum,
       impact: ac.cards.cashImp,
-      info: ac.cards.cashImp,
     },
   ];
 
@@ -209,7 +222,7 @@ function InputAuditPage() {
             className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
           >
             <Link to="/upload">
-              Go to Data Upload <ArrowRight className="size-4" aria-hidden="true" />
+              {t("audit.goToUpload")} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
         )}
@@ -253,10 +266,23 @@ function InputAuditPage() {
                       {ac.overallReadiness(readinessLabel, readinessScore)}
                     </h2>
                     <InfoButton
-                      label="About Overall Readiness"
+                      label={ac.overallReadiness(readinessLabel, readinessScore)}
                       title={ac.overallReadiness(readinessLabel, readinessScore)}
                     >
-                      {ac.subtitle}
+                      <div className="space-y-2">
+                        <p>
+                          {t("info.readiness.current", {
+                            score: readinessScore,
+                            tier: confidenceTier,
+                            source: confidenceSource,
+                            completed: confidence.filled,
+                            total: confidence.total,
+                          })}
+                        </p>
+                        <p>{t("info.readiness.low")}</p>
+                        <p>{t("info.readiness.medium")}</p>
+                        <p>{t("info.readiness.high")}</p>
+                      </div>
                     </InfoButton>
                   </div>
                   <p className="mt-1 text-sm text-[#57534E]">
@@ -275,7 +301,7 @@ function InputAuditPage() {
                     "h-full rounded-full transition-all",
                     readinessScore >= 80
                       ? "bg-[#15803D]"
-                      : readinessScore >= 55
+                      : readinessScore >= 50
                         ? "bg-[#B45309]"
                         : "bg-[#D97706]",
                   )}
@@ -315,9 +341,17 @@ function InputAuditPage() {
                       <h3 className="text-sm leading-snug font-semibold text-[#1C1917]">
                         {card.title}
                       </h3>
-                      {card.info ? (
-                        <InfoButton label={`About ${card.title}`} title={card.title}>
-                          {card.info}
+                      {card.id === "market" ||
+                      card.id === "forecast" ||
+                      card.id === "cash-safety" ? (
+                        <InfoButton label={card.title} title={card.title}>
+                          {t(
+                            card.id === "market"
+                              ? "info.audit.market"
+                              : card.id === "forecast"
+                                ? "info.audit.forecast"
+                                : "info.audit.cash",
+                          )}
                         </InfoButton>
                       ) : null}
                     </div>

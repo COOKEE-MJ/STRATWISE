@@ -35,7 +35,7 @@ export function InfoButton({
         align={align}
         sideOffset={6}
         collisionPadding={12}
-        className="z-50 w-72 max-w-[calc(100vw-24px)] rounded-xl border border-[#E5E2DC] bg-white p-3.5 text-sm leading-relaxed text-[#1C1917] shadow-lg"
+        className="z-50 w-80 max-w-[calc(100vw-24px)] max-h-[min(70vh,28rem)] overflow-y-auto break-words whitespace-normal rounded-xl border border-[#E5E2DC] bg-white p-3.5 text-sm leading-relaxed text-[#1C1917] shadow-lg"
       >
         {title ? <p className="mb-1.5 text-xs font-semibold text-[#1C1917]">{title}</p> : null}
         <div className="text-xs leading-relaxed text-[#44403C]">{children}</div>

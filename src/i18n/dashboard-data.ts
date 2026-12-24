@@ -46,7 +46,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "Risk",
     adjustSimulatorLink: "Adjust assumptions in the simulator →",
     swotTitle: "SWOT Analysis · Root Cause Diagnosis",
-    swotSubtitle: "AI-synthesized from uploaded transaction & inventory data",
+    swotSubtitle: "A simple view of business strengths, challenges, opportunities, and risks",
     swotQuadrants: {
       Strengths: "Strengths",
       Weaknesses: "Weaknesses",
@@ -187,7 +187,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "जोखिम",
     adjustSimulatorLink: "जोखिम परीक्षक में मान्यताएं बदलें →",
     swotTitle: "स्थिति विश्लेषण · मूल कारण निदान",
-    swotSubtitle: "दर्ज लेनदेन व भंडार आंकड़ों से संश्लेषित",
+    swotSubtitle: "व्यवसाय की ताकत, चुनौतियों, अवसरों और जोखिमों का सरल सार",
     swotQuadrants: {
       Strengths: "शक्तियां",
       Weaknesses: "कमजोरियां",
@@ -316,7 +316,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "ঝুঁকি",
     adjustSimulatorLink: "পরীক্ষকে অনুমান পরিবর্তন করুন →",
     swotTitle: "অবস্থা বিশ্লেষণ · মূল কারণ নির্ণয়",
-    swotSubtitle: "লেনদেন ও মজুদের তথ্য থেকে প্রস্তুত",
+    swotSubtitle: "ব্যবসার শক্তি, চ্যালেঞ্জ, সুযোগ ও ঝুঁকির সহজ সারাংশ",
     swotQuadrants: {
       Strengths: "শক্তি",
       Weaknesses: "দুর্বলতা",
@@ -434,7 +434,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "जोखीम",
     adjustSimulatorLink: "परीक्षकात गृहीतके बदला →",
     swotTitle: "स्थिती विश्लेषण · मूळ कारण निदान",
-    swotSubtitle: "नोंदवलेल्या माहितीतून संकलित",
+    swotSubtitle: "व्यवसायातील ताकद, अडचणी, संधी व जोखमी यांचा सोपा आढावा",
     swotQuadrants: {
       Strengths: "शक्ती",
       Weaknesses: "कमकुवतपणा",
@@ -558,7 +558,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "இடர்",
     adjustSimulatorLink: "ஆய்வியில் அனுமானங்களை மாற்று →",
     swotTitle: "நிலை ஆய்வு · மூல காரண கண்டறிதல்",
-    swotSubtitle: "தகவல்களிலிருந்து தொகுக்கப்பட்டது",
+    swotSubtitle: "வணிகத்தின் பலம், சவால்கள், வாய்ப்புகள் மற்றும் இடர்களின் எளிய சுருக்கம்",
     swotQuadrants: {
       Strengths: "பலங்கள்",
       Weaknesses: "பலவீனங்கள்",
@@ -675,7 +675,7 @@ export const DASHBOARD_COPY: Record<LangCode, DashboardCopy> = {
     riskLabel: "ప్రమాదం",
     adjustSimulatorLink: "పరీక్షకుడిలో ఊహలను మార్చండి →",
     swotTitle: "స్థితి విశ్లేషణ · మూల కారణ నిర్ధారణ",
-    swotSubtitle: "నమోదు చేసిన వివరాల నుండి సంకలనం",
+    swotSubtitle: "వ్యాపార బలాలు, సవాళ్లు, అవకాశాలు, ప్రమాదాల సరళమైన సారాంశం",
     swotQuadrants: {
       Strengths: "బలాలు",
       Weaknesses: "బలహీనతలు",

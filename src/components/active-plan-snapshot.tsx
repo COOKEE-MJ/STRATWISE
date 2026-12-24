@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
+import { InfoButton } from "@/components/InfoButton";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { ROADMAP } from "@/lib/workspace-data";
@@ -12,6 +14,7 @@ export function ActivePlanSnapshot() {
   const { activeRoadmapId, roadmapDone } = useAppState();
   const phase = ROADMAP.find((item) => item.id === activeRoadmapId) ?? ROADMAP[0]!;
   const phaseCopy = DASHBOARD_COPY[lang].phases[phase.id];
+  const planInfo = INFO_POPOVERS[lang].roadmapImpact;
   const completed = phase.tasks.filter((_, index) => roadmapDone[`${phase.id}-${index}`]).length;
   const total = phase.tasks.length;
   const progress = total ? Math.round((completed / total) * 100) : 0;
@@ -25,7 +28,12 @@ export function ActivePlanSnapshot() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h2 className="text-sm font-semibold text-[#57534E]">{t("plan.activeSnapshot")}</h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold text-[#57534E]">{t("plan.activeSnapshot")}</h2>
+              <InfoButton label={planInfo.title} title={planInfo.title}>
+                {planInfo.body}
+              </InfoButton>
+            </div>
             <span className="text-xs tabular-nums text-[#78716C]">
               {t("plan.stepsDone", { done: completed, total })}
             </span>

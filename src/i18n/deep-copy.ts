@@ -56,11 +56,11 @@ export const deepEn = {
     "e.g., We have declining sales on winter stock, weekday footfall is down 18%, and advertising spend has increased without conversion.",
   "setup.nameError": "Please enter your business name to unlock the workspace.",
   "setup.industryInfo":
-    "Helps our AI compare your margins, costs, and trends against similar businesses in your sector.",
+    "Adds useful context when comparing your margins, costs, and business trends with similar businesses.",
   "setup.priorityInfo":
-    "Choose the single outcome that matters most right now so recommendations are ranked accordingly (Growth: more customers, Profit: better margins, Sales: moving stock, Expansion: new products/locations).",
+    "Choose the one result that matters most right now: attract more customers, improve margins, sell existing stock, or expand.",
   "setup.challengeInfo":
-    "Describe 1-2 current problems. E.g., declining weekend footfall, high inventory storage costs, or clearing slow-moving stock. Be as specific as possible.",
+    "Describe one or two current problems, such as fewer weekday customers, high storage costs, or stock that is taking too long to sell.",
 } as const;
 
 export type DeepCopyKey = keyof typeof deepEn;
@@ -116,11 +116,12 @@ const deepHi: DeepCopyDict = {
   "setup.challengePlaceholder":
     "जैसे: सर्दियों के स्टॉक की बिक्री घट रही है, कार्यदिवस ग्राहक संख्या कम है और विज्ञापन खर्च बढ़ रहा है।",
   "setup.nameError": "कार्यक्षेत्र खोलने के लिए कृपया अपने व्यवसाय का नाम दर्ज करें।",
-  "setup.industryInfo": "आपके क्षेत्र के समान व्यवसायों के लाभ, खर्च और रुझानों से तुलना करने में सहायक।",
+  "setup.industryInfo":
+    "लाभ, खर्च और व्यावसायिक रुझानों की समान व्यवसायों से तुलना के लिए उपयोगी संदर्भ देता है।",
   "setup.priorityInfo":
-    "अभी सबसे महत्वपूर्ण परिणाम चुनें ताकि सुझाव उसी के अनुसार क्रम में रहें (विकास, लाभ, बिक्री या विस्तार)।",
+    "अभी सबसे महत्वपूर्ण परिणाम चुनें: अधिक ग्राहक पाएं, लाभ दर सुधारें, मौजूदा स्टॉक बेचें या विस्तार करें।",
   "setup.challengeInfo":
-    "1-2 मौजूदा समस्याएं स्पष्ट रूप से लिखें, जैसे कम ग्राहक आवक, अधिक भंडारण खर्च या धीमी बिक्री वाला स्टॉक।",
+    "एक या दो मौजूदा समस्याएं लिखें, जैसे सप्ताह के दिनों में कम ग्राहक, अधिक भंडारण खर्च या देर से बिकने वाला स्टॉक।",
 };
 
 const deepBn: DeepCopyDict = {
@@ -169,9 +170,11 @@ const deepBn: DeepCopyDict = {
   "setup.cityPlaceholder": "যেমন: কলকাতা, পশ্চিমবঙ্গ",
   "setup.challengePlaceholder": "যেমন: শীতের মজুদের বিক্রয় কমছে এবং বিজ্ঞাপনের ব্যয় বাড়ছে।",
   "setup.nameError": "কর্মক্ষেত্র খুলতে ব্যবসার নাম লিখুন।",
-  "setup.industryInfo": "আপনার খাতের সমমানের ব্যবসার সাথে মুনাফা ও ব্যয়ের তুলনা করতে সাহায্য করে।",
+  "setup.industryInfo":
+    "সমজাতীয় ব্যবসার সঙ্গে মুনাফা, ব্যয় ও ব্যবসার প্রবণতা তুলনার জন্য প্রাসঙ্গিক তথ্য দেয়।",
   "setup.priorityInfo": "বর্তমানে সবচেয়ে জরুরি লক্ষ্য বেছে নিন (বৃদ্ধি, মুনাফা, বিক্রয় বা সম্প্রসারণ)।",
-  "setup.challengeInfo": "১-২টি বর্তমান সমস্যা স্পষ্টভাবে লিখুন।",
+  "setup.challengeInfo":
+    "এক বা দুটি বর্তমান সমস্যা লিখুন, যেমন কর্মদিবসে কম ক্রেতা, বেশি গুদাম খরচ বা ধীরে বিক্রি হওয়া মজুদ।",
 };
 
 const deepMr: DeepCopyDict = {
@@ -217,9 +220,10 @@ const deepMr: DeepCopyDict = {
   "setup.cityPlaceholder": "उदा. पुणे, महाराष्ट्र",
   "setup.challengePlaceholder": "उदा. थंडीतील साठ्याची विक्री कमी झाली असून जाहिरात खर्च वाढला आहे.",
   "setup.nameError": "कार्यक्षेत्र उघडण्यासाठी व्यवसायाचे नाव भरा.",
-  "setup.industryInfo": "तुमच्या क्षेत्रातील समान व्यवसायांशी नफा व खर्चाची तुलना करण्यास उपयुक्त.",
+  "setup.industryInfo": "समान व्यवसायांशी नफा, खर्च व व्यवसायातील बदलांची तुलना करण्यासाठी संदर्भ देते.",
   "setup.priorityInfo": "सध्याचे मुख्य उद्दिष्ट निवडा (वाढ, नफा, विक्री किंवा विस्तार).",
-  "setup.challengeInfo": "१-२ सध्याच्या अडचणी स्पष्टपणे लिहा.",
+  "setup.challengeInfo":
+    "एक किंवा दोन सध्याच्या अडचणी लिहा, उदा. कामकाजाच्या दिवशी कमी ग्राहक, जास्त साठवण खर्च किंवा उशिरा विकला जाणारा माल.",
 };
 
 const deepTa: DeepCopyDict = {
@@ -265,9 +269,11 @@ const deepTa: DeepCopyDict = {
   "setup.cityPlaceholder": "எ.கா. சென்னை, தமிழ்நாடு",
   "setup.challengePlaceholder": "எ.கா. விற்பனை குறைந்துள்ளது, விளம்பர செலவு அதிகரித்துள்ளது.",
   "setup.nameError": "பணித்தளத்தைத் திறக்க வணிகப் பெயரை உள்ளிடவும்.",
-  "setup.industryInfo": "ஒத்த வணிகங்களுடன் லாபம் மற்றும் செலவை ஒப்பிட உதவும்.",
+  "setup.industryInfo":
+    "ஒத்த வணிகங்களுடன் லாபம், செலவு மற்றும் வணிகப் போக்குகளை ஒப்பிட உதவும் தகவலை வழங்குகிறது.",
   "setup.priorityInfo": "தற்போது முக்கியமான இலக்கைத் தேர்ந்தெடுக்கவும் (வளர்ச்சி, லாபம், விற்பனை, விரிவாக்கம்).",
-  "setup.challengeInfo": "தற்போதைய 1-2 சிக்கல்களைத் தெளிவாக எழுதுங்கள்.",
+  "setup.challengeInfo":
+    "வாரநாள் வாடிக்கையாளர் வருகை குறைவு, சேமிப்புச் செலவு அதிகம் அல்லது மெதுவாக விற்கும் இருப்பு போன்ற ஒன்று அல்லது இரண்டு சிக்கல்களை எழுதவும்.",
 };
 
 const deepTe: DeepCopyDict = {
@@ -311,9 +317,10 @@ const deepTe: DeepCopyDict = {
   "setup.cityPlaceholder": "ఉదా: హైదరాబాద్, తెలంగాణ",
   "setup.challengePlaceholder": "ఉదా: అమ్మకాలు తగ్గాయి మరియు ప్రకటనల ఖర్చు పెరిగింది.",
   "setup.nameError": "కార్యక్షేత్రాన్ని తెరవడానికి వ్యాపార పేరును నమోదు చేయండి.",
-  "setup.industryInfo": "మీ రంగంలోని ఇతర వ్యాపారాలతో లాభాలు మరియు ఖర్చులను పోల్చడానికి సహాయపడుతుంది.",
+  "setup.industryInfo": "ఇలాంటి వ్యాపారాలతో లాభం, ఖర్చులు, వ్యాపార ధోరణులను పోల్చడానికి అవసరమైన సందర్భాన్ని ఇస్తుంది.",
   "setup.priorityInfo": "ప్రస్తుతం ముఖ్యమైన లక్ష్యాన్ని ఎంచుకోండి (అభివృద్ధి, లాభం, అమ్మకాలు, విస్తరణ).",
-  "setup.challengeInfo": "ప్రస్తుత 1-2 సమస్యలను స్పష్టంగా రాయండి.",
+  "setup.challengeInfo":
+    "వారపు రోజులలో కస్టమర్లు తగ్గడం, నిల్వ ఖర్చు పెరగడం లేదా నెమ్మదిగా అమ్ముడయ్యే సరుకు వంటి ఒకటి లేదా రెండు సమస్యలు రాయండి.",
 };
 
 export const DEEP_TRANSLATIONS: Record<LangCode, DeepCopyDict> = {

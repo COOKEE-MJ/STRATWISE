@@ -122,9 +122,9 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       retailFootnote: "Illustrative retail figures loaded via Sample Data for preview only.",
       missingField: "Missing field",
       uploadedFiles:
-        "Uploaded files are attached in this browser session and have not been server-parsed for invoice duplicates or row-level audits.",
+        "Files are attached to this browser session, but their contents have not been checked here.",
       ownerProvided:
-        "All essential metrics were supplied directly by you; figures are treated as owner-provided estimates.",
+        "Figures you entered are estimates until you compare them with your business records.",
     },
     quality: [
       {
@@ -272,9 +272,8 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       avgSpend: "औसत खर्च",
       retailFootnote: "केवल पूर्वावलोकन के लिए नमूना खुदरा आंकड़े दिए गए हैं।",
       missingField: "गुम जानकारी",
-      uploadedFiles:
-        "अपलोड की गई संचिकाएं इसी ब्राउज़र सत्र से जुड़ी हैं; सर्वर ने उनका स्तरवार मिलान नहीं किया है।",
-      ownerProvided: "सभी मुख्य मान सीधे आपके द्वारा दिए गए थे; उन्हें मालिक-स्रोत अनुमान माना जाता है।",
+      uploadedFiles: "अपलोड की गई फाइलें इस ब्राउज़र सत्र में जुड़ी हैं, लेकिन उनकी सामग्री यहां जांची नहीं गई है।",
+      ownerProvided: "आपके दर्ज आंकड़े तब तक अनुमान हैं, जब तक आप उन्हें अपने व्यावसायिक रिकॉर्ड से न मिलाएं।",
     },
     quality: [
       {
@@ -420,8 +419,9 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       avgSpend: "গড় ব্যয়",
       retailFootnote: "শুধু প্রিভিউয়ের জন্য নমুনা খুচরা তথ্য দেওয়া হয়েছে।",
       missingField: "অনুপস্থিত তথ্য",
-      uploadedFiles: "আপলোড করা ফাইল এই ব্রাউজার সেশনে যুক্ত আছে; সার্ভারে প্যার্স করা হয়নি।",
-      ownerProvided: "সব মূল মান সরাসরি আপনাকে দেওয়া হয়েছিল; মালিক প্রদত্ত অনুমান হিসেবে গণ্য হবে।",
+      uploadedFiles:
+        "আপলোড করা ফাইল এই ব্রাউজার সেশনে যুক্ত আছে, তবে সেগুলোর বিষয়বস্তু এখানে পরীক্ষা করা হয়নি।",
+      ownerProvided: "আপনার দেওয়া হিসাব ব্যবসার নথির সঙ্গে না মেলানো পর্যন্ত অনুমান হিসেবে ধরা হয়।",
     },
     quality: [
       {
@@ -562,8 +562,8 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       retailFootnote: "फक्त पूर्वावलोकनासाठी नमुना किरकोळ डेटा.",
       missingField: "नसलेली माहिती",
       uploadedFiles:
-        "अपलोड केलेल्या संचिका या ब्राउझर सत्रात जोडल्या आहेत; सर्व्हरने त्यांचे पातळीवार विश्लेषण केले नाही.",
-      ownerProvided: "सर्व मुख्य मान तुम्हीच दिले आहेत; त्यांना मालक-स्रोत अंदाज मानले जाईल.",
+        "अपलोड केलेल्या फाइल या ब्राउझर सत्रात जोडल्या आहेत, पण त्यातील माहिती येथे तपासलेली नाही.",
+      ownerProvided: "तुम्ही नोंदवलेले आकडे व्यावसायिक नोंदींशी जुळेपर्यंत अंदाज मानले जातात.",
     },
     quality: [
       {
@@ -710,9 +710,8 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       retailFootnote: "மாதிரி சில்லறை தரவு முன்னோட்டத்திற்காக மட்டும்.",
       missingField: "விடுபட்ட தகவல்",
       uploadedFiles:
-        "பதிவேற்றிய கோப்புகள் இந்த உலாவி அமர்வில் இணைக்கப்பட்டுள்ளன; சேவையகத்தில் வரிசை ஆய்வு செய்யப்படவில்லை.",
-      ownerProvided:
-        "அனைத்து முக்கிய அளவுகளும் நேரடியாக நீங்கள் வழங்கியவை; உரிமையாளர் அளிப்புகள் எனக் கருதப்படும்.",
+        "பதிவேற்றிய கோப்புகள் இந்த உலாவி அமர்வில் இணைக்கப்பட்டுள்ளன; அவற்றின் உள்ளடக்கம் இங்கு சரிபார்க்கப்படவில்லை.",
+      ownerProvided: "நீங்கள் உள்ளிட்ட எண்களை வணிகப் பதிவுகளுடன் ஒப்பிடும் வரை அவை மதிப்பீடுகளாகக் கருதப்படும்.",
     },
     quality: [
       {
@@ -855,8 +854,8 @@ export const ADVISORY_COPY: Record<LangCode, AdvisoryCopy> = {
       avgSpend: "సగటు ఖర్చు",
       retailFootnote: "ప్రివ్యూకు మాత్రమే రిటైల్ మాదిరి వివరాలు.",
       missingField: "లేని సమాచారం",
-      uploadedFiles: "అప్‌లోడ్ చేసిన ఫైల్లు ఈ బ్రౌజర్ సెషన్లో ఉన్నాయి; సర్వర్ వరుస-స్థాయి పరీక్ష చేయలేదు.",
-      ownerProvided: "ముఖ్య గణాంకాలు నేరుగా మీరు ఇచ్చారు; యజమాని అందించిన అంచనాలుగా పరిగణిస్తాము.",
+      uploadedFiles: "అప్‌లోడ్ చేసిన ఫైళ్లు ఈ బ్రౌజర్ సెషన్‌లో జోడించబడ్డాయి, కానీ వాటిలోని సమాచారం ఇక్కడ తనిఖీ చేయబడలేదు.",
+      ownerProvided: "మీరు నమోదు చేసిన అంకెలను వ్యాపార రికార్డులతో పోల్చే వరకు అవి అంచనాలుగా పరిగణించబడతాయి.",
     },
     quality: [
       {

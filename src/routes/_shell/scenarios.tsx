@@ -110,7 +110,7 @@ function SliderRow({
         <div className="flex items-center gap-1.5 text-sm font-medium">
           <span>{label}</span>
           {info ? (
-            <InfoButton label={`About ${label}`} title={label}>
+            <InfoButton label={label} title={label}>
               {info}
             </InfoButton>
           ) : null}

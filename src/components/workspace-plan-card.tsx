@@ -2,9 +2,11 @@ import { Copy, Download } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
 
+import { InfoButton } from "@/components/InfoButton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { ROADMAP } from "@/lib/workspace-data";
@@ -14,6 +16,7 @@ import { exportRoadmapPlanPdf, type RoadmapPlanPrintPayload } from "@/utils/expo
 export function WorkspacePlanCard() {
   const { lang, t } = useLanguage();
   const copy = DASHBOARD_COPY[lang];
+  const planInfo = INFO_POPOVERS[lang].planCard;
   const { activeRoadmapId, setActiveRoadmapId, roadmapDone, toggleRoadmap } = useAppState();
   const phase = ROADMAP.find((item) => item.id === activeRoadmapId) ?? ROADMAP[0]!;
   const phaseCopy = copy.phases[phase.id];
@@ -154,6 +157,9 @@ export function WorkspacePlanCard() {
             <h2 className="text-lg font-semibold tracking-tight text-[#1C1917] sm:text-xl">
               {phaseCopy.planTitle}
             </h2>
+            <InfoButton label={planInfo.title} title={planInfo.title}>
+              {planInfo.body}
+            </InfoButton>
             <span className="rounded-full border border-[#B45309]/30 bg-[#FEF3C7] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-[#92400E]">
               {badge}
             </span>

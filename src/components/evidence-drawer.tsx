@@ -14,6 +14,7 @@ import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState } from "@/lib/app-state";
 import { buildEvidenceItems, type IntakeCardData } from "@/lib/evidence";
 import { ADVISORY_COPY } from "@/i18n/advisory-data";
+import { getConfidenceSnapshot } from "@/lib/confidence";
 
 export function useEvidenceCount() {
   const { lang } = useLanguage();
@@ -90,7 +91,7 @@ function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
 }
 
 function EvidenceBody() {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const wc = WORKSPACE_COPY[lang];
   const ac = ADVISORY_COPY[lang];
   const state = useAppState();
@@ -110,13 +111,32 @@ function EvidenceBody() {
     lang,
   );
 
+  const confidence = getConfidenceSnapshot({
+    hasIntakeData: state.hasIntakeData,
+    intakeSource: state.intakeSource,
+    manualIntake: state.manualIntake,
+  });
+  const confidenceTier =
+    confidence.tier === "High"
+      ? ac.badges.high
+      : confidence.tier === "Medium"
+        ? ac.badges.medium
+        : ac.badges.low;
+  const confidenceSource = {
+    none: t("info.source.none"),
+    sample: t("info.source.sample"),
+    uploaded: t("info.source.uploaded"),
+    owner: t("info.source.owner"),
+  }[confidence.source];
   const confidenceLabel = !state.hasIntakeData
     ? wc.awaitingData
-    : state.missingFields.length > 0
-      ? `${Math.max(25, Math.round(state.completeness.pct * 0.7))}%`
-      : state.followUpApplied
-        ? "76%"
-        : "72%";
+    : `${confidence.score}% (${confidenceTier})`;
+  const confidenceDetail =
+    confidence.tier === "High"
+      ? t("info.confidence.high")
+      : confidence.tier === "Medium"
+        ? t("info.confidence.medium")
+        : t("info.confidence.low");
 
   const intakeCards = sources.filter((s) => Boolean(s.intakeCard));
   const fileSources = sources.filter((s) => !s.intakeCard);
@@ -129,7 +149,7 @@ function EvidenceBody() {
           <div className="rounded-lg border border-copper/25 bg-copper-soft p-3 text-sm">
             <div className="font-medium">{ac.followUp.title}</div>
             <p className="mt-1 text-muted-foreground">{ac.followUp.text}</p>
-            <TrustTag level="verified" className="mt-2" />
+            <TrustTag level="estimate" className="mt-2" />
           </div>
         </section>
       )}
@@ -212,6 +232,20 @@ function EvidenceBody() {
           {wc.forecastConfidence}: {confidenceLabel}
         </Pill>
         <InfoButton label={wc.forecastConfidence} title={wc.forecastConfidence}>
+          <div className="space-y-2">
+            <p>
+              {t("info.confidence.current", {
+                score: confidence.score,
+                tier: confidenceTier,
+                source: confidenceSource,
+                completed: confidence.filled,
+                total: confidence.total,
+              })}
+            </p>
+            <p>{confidenceDetail}</p>
+          </div>
+        </InfoButton>
+        <InfoButton label={t("info.confidence.learnMore")} title={t("info.confidence.learnMore")}>
           {wc.forecastConfidenceInfo}
         </InfoButton>
       </div>

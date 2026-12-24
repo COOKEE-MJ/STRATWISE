@@ -153,7 +153,7 @@ export function buildEvidenceItems(
       name: file.fileName,
       note: file.meta || file.size,
       badge: file.sample ? ac.badges.sample : ac.badges.userProvided,
-      tone: file.sample ? "warning" : "positive",
+      tone: "warning",
     });
   }
   for (const extra of input.extraFiles) {
@@ -162,7 +162,7 @@ export function buildEvidenceItems(
       name: extra.fileName,
       note: extra.meta || extra.size,
       badge: ac.badges.userProvided,
-      tone: "positive",
+      tone: "warning",
     });
   }
 
@@ -243,13 +243,12 @@ export function buildEvidenceItems(
         tone: "warning",
       });
     }
-    if (filledTotal > 0 && input.missingFields.length === 0) {
+    if (filledTotal > 0 && input.intakeSource !== "sample" && input.intakeSource !== "file") {
       assumptions.push({
-        id: "manual-complete-note",
+        id: "owner-provided-note",
         text: ac.evidence.ownerProvided,
-        badge: ac.badges.userProvided,
-        tone: "positive",
-        verified: true,
+        badge: ac.badges.estimate,
+        tone: "warning",
       });
     }
   }
