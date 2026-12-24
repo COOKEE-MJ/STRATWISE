@@ -16,24 +16,34 @@ export const Route = createFileRoute("/_shell")({
 function ShellLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const { hydrated, isRegistered, hasIntakeData } = useAppState();
+  const { hydrated, isAuthenticated, isRegistered, hasIntakeData } = useAppState();
   const blocked = isRouteLocked(pathname, isRegistered);
   const hasEvidence =
-    (pathname === "/chat" || pathname === "/dashboard") && isRegistered && hasIntakeData;
+    (pathname === "/chat" || pathname === "/dashboard") &&
+    isAuthenticated &&
+    isRegistered &&
+    hasIntakeData;
 
   useEffect(() => {
-    if (hydrated && blocked) {
+    if (!hydrated) return;
+    if (!isAuthenticated) {
+      navigate({ to: "/auth", replace: true });
+      return;
+    }
+    if (blocked) {
       navigate({ to: "/register", replace: true });
     }
-  }, [hydrated, blocked, navigate]);
+  }, [hydrated, isAuthenticated, blocked, navigate]);
+
+  if (!hydrated || !isAuthenticated) {
+    return null;
+  }
 
   return (
     <SidebarProvider style={{ "--sidebar-width": "240px" } as CSSProperties}>
       <div className="flex min-h-screen w-full">
         <AppSidebar />
-        <main className="min-w-0 flex-1">
-          {blocked ? hydrated ? <RegistrationGateCard /> : null : <Outlet />}
-        </main>
+        <main className="min-w-0 flex-1">{blocked ? <RegistrationGateCard /> : <Outlet />}</main>
         <EvidenceDrawer inline={hasEvidence} />
       </div>
       <LunaGuide />

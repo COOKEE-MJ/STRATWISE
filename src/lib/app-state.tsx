@@ -9,6 +9,12 @@ import {
 } from "react";
 
 import {
+  clearDemoSession,
+  createDemoSession,
+  readDemoSession,
+  type DemoSession,
+} from "@/lib/demoAuth";
+import {
   computeIntakeReadiness,
   EMPTY_MANUAL_INTAKE,
   hasAnyManualIntakeValue,
@@ -122,6 +128,14 @@ const formatSize = (bytes: number) =>
 
 type AppState = {
   hydrated: boolean;
+  demoSession: DemoSession | null;
+  isAuthenticated: boolean;
+  signInDemoAccount: (args: {
+    email: string;
+    ownerName?: string;
+    remember: boolean;
+  }) => DemoSession;
+  signOutDemoAccount: () => void;
   business: Business;
   businessProfile: BusinessProfile | null;
   isRegistered: boolean;
@@ -176,6 +190,7 @@ const Ctx = createContext<AppState | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
+  const [demoSession, setDemoSession] = useState<DemoSession | null>(null);
   const [business, setBusiness] = useState<Business>(DEFAULT_BUSINESS);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const [uploads, setUploads] = useState<Record<SlotId, Upload | null>>(EMPTY_UPLOADS);
@@ -194,6 +209,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   // Hydrate persisted workflow state after mount to stay SSR-safe.
   useEffect(() => {
+    const existingSession = readDemoSession();
+    if (existingSession) {
+      setDemoSession(existingSession);
+    }
     const saved = readWorkflowState();
     if (saved) {
       if (saved.businessProfile && saved.businessProfile.name) {
@@ -344,8 +363,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     ],
   );
 
+  const signInDemoAccount = useCallback(
+    (args: { email: string; ownerName?: string; remember: boolean }): DemoSession => {
+      const session = createDemoSession(args);
+      setDemoSession(session);
+      return session;
+    },
+    [],
+  );
+
+  const signOutDemoAccount = useCallback(() => {
+    clearDemoSession();
+    setDemoSession(null);
+  }, []);
+
   const signOutBusiness = useCallback(() => {
     clearWorkflowState();
+    clearDemoSession();
+    setDemoSession(null);
     setBusiness(DEFAULT_BUSINESS);
     setBusinessProfile(null);
     setUploads(EMPTY_UPLOADS);
@@ -454,6 +489,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     const activePriority = businessProfile?.priority ?? business.priority;
     return {
       hydrated,
+      demoSession,
+      isAuthenticated: Boolean(demoSession?.signedIn),
+      signInDemoAccount,
+      signOutDemoAccount,
       business,
       businessProfile,
       isRegistered,
@@ -503,6 +542,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     };
   }, [
     hydrated,
+    demoSession,
+    signInDemoAccount,
+    signOutDemoAccount,
     business,
     businessProfile,
     updateBusiness,

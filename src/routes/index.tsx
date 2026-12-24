@@ -167,7 +167,7 @@ function Landing() {
             asChild
             className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
           >
-            <Link to="/register">Launch Workspace</Link>
+            <Link to="/auth">Launch Workspace</Link>
           </Button>
         </div>
       </header>
@@ -193,7 +193,7 @@ function Landing() {
               </p>
               <div className="mb-4 flex flex-wrap items-center gap-4">
                 <Link
-                  to="/register"
+                  to="/auth"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
                 >
                   Register Your Business
