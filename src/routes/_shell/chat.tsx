@@ -248,7 +248,7 @@ function StrategyCard() {
       </div>
       <div className="flex flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
         <Button asChild variant="outline" size="sm">
-          <Link to="/agents">View Agent Flow</Link>
+          <Link to="/agents">View Input Audit</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
           <Link to="/scenarios">Open Scenario Simulator</Link>
@@ -530,7 +530,7 @@ function ChatPage() {
               <EmptyDataCard
                 testId="chat-empty-data"
                 title="Add your business data first"
-                description="Enter key numbers in Quick Manual Entry, answer Conversational Intake questions, upload files, or load sample data to start a cited multi-agent consultation."
+                description="Enter key numbers in Quick Manual Entry, answer Conversational Intake questions, upload files, or load sample data to start a cited strategy consultation."
                 ctaLabel="Go to Data Upload"
               />
             </div>

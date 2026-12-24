@@ -93,7 +93,7 @@ export function AgentMeshSection() {
         {/* Section header row */}
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#B45309] uppercase">
-            THE STRATWISE MULTI-AGENT MESH
+            THE STRATWISE SPECIALIST TEAM
           </p>
           <h2 className="font-heading mt-2 text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
             Six specialist agents, one orchestrator
