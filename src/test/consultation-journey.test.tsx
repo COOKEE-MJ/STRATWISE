@@ -26,7 +26,7 @@ describe("ConsultationJourney", () => {
     expect(screen.getByRole("heading", { name: "01. Understand Business" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     expect(screen.queryByTestId("journey-dropzone")).not.toBeInTheDocument();
-    expect(screen.getByText("Next: 02. Collect Data")).toBeInTheDocument();
+    expect(screen.queryByText("Next: 02. Collect Data")).not.toBeInTheDocument();
 
     const pills = screen.getAllByTestId("journey-step-pill");
     expect(pills).toHaveLength(8);

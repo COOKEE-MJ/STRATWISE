@@ -33,9 +33,6 @@ export type LandingCopy = {
     stepBadge: (current: number, total: number) => string;
     previous: string;
     next: string;
-    nextLabel: string;
-    previousLabel: string;
-    finalStep: string;
     nextStepPrefix: string;
     steps: [
       JourneyStepCopy,
@@ -105,9 +102,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `STEP ${c} OF ${t} · ACTIVE`,
       previous: "Previous",
       next: "Next",
-      nextLabel: "Next",
-      previousLabel: "Previous",
-      finalStep: "Final step · Ready to launch",
       nextStepPrefix: "Next Step:",
       steps: [
         {
@@ -292,9 +286,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `चरण ${c} / ${t} · सक्रिय`,
       previous: "पीछे",
       next: "आगे",
-      nextLabel: "अगला",
-      previousLabel: "पिछला",
-      finalStep: "अंतिम चरण · शुरुआत के लिए तैयार",
       nextStepPrefix: "अगला चरण:",
       steps: [
         {
@@ -457,9 +448,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `ধাপ ${c} / ${t} · সক্রিয়`,
       previous: "পেছনে",
       next: "পরবর্তী",
-      nextLabel: "পরবর্তী",
-      previousLabel: "পূর্ববর্তী",
-      finalStep: "চূড়ান্ত ধাপ · শুরুর জন্য প্রস্তুত",
       nextStepPrefix: "পরবর্তী ধাপ:",
       steps: [
         {
@@ -608,9 +596,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `टप्पा ${c} / ${t} · सक्रिय`,
       previous: "मागे",
       next: "पुढे",
-      nextLabel: "पुढील",
-      previousLabel: "मागील",
-      finalStep: "अंतिम टप्पा · सुरुवातीस तयार",
       nextStepPrefix: "पुढील टप्पा:",
       steps: [
         {
@@ -747,9 +732,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `படி ${c} / ${t} · செயல்பாட்டில்`,
       previous: "பின்னால்",
       next: "அடுத்து",
-      nextLabel: "அடுத்தது",
-      previousLabel: "முந்தையது",
-      finalStep: "இறுதிப் படி · தொடங்கத் தயார்",
       nextStepPrefix: "அடுத்த படி:",
       steps: [
         {
@@ -880,9 +862,6 @@ export const LANDING_COPY: Record<LangCode, LandingCopy> = {
       stepBadge: (c, t) => `దశ ${c} / ${t} · సక్రియం`,
       previous: "వెనుకకు",
       next: "తదుపరి",
-      nextLabel: "తదుపరి",
-      previousLabel: "మునుపటి",
-      finalStep: "చివరి దశ · ప్రారంభానికి సిద్ధం",
       nextStepPrefix: "తదుపరి దశ:",
       steps: [
         {

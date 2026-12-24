@@ -251,23 +251,7 @@ export function ConsultationJourney() {
           </div>
 
           {/* Card footer */}
-          <div className="flex flex-col gap-3 border-t border-[#E5E2DC] bg-[#FAF9F6]/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-relaxed text-[#57534E]">
-              {nextStep ? (
-                <>
-                  {jc.nextLabel}: {nextStep.number}. {nextStep.title}
-                </>
-              ) : (
-                <>{jc.finalStep}</>
-              )}
-              {prevStep && (
-                <>
-                  {" "}
-                  · {jc.previousLabel}: {prevStep.number}. {prevStep.title}
-                </>
-              )}
-            </p>
-
+          <div className="flex justify-end border-t border-[#E5E2DC] bg-[#FAF9F6]/60 px-6 py-3">
             {nextStep ? (
               <button
                 type="button"
