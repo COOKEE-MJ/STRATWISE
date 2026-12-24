@@ -15,8 +15,9 @@ import {
 
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
-import { Pill, SampleDataPill } from "@/components/pill";
+import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { AUDIT_COPY } from "@/i18n/audit-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { parseInrNumber } from "@/lib/manual-intake";
@@ -55,7 +56,8 @@ type AuditCard = {
 };
 
 function InputAuditPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const ac = AUDIT_COPY[lang];
   const {
     hasIntakeData,
     intakeSource,
@@ -93,46 +95,48 @@ function InputAuditPage() {
       : Math.max(20, Math.min(92, Math.round(completeness.pct * 0.9)));
 
   const readinessLabel =
-    readinessScore >= 80 ? "High" : readinessScore >= 55 ? "Medium" : "Needs Input";
+    readinessScore >= 80
+      ? ac.levelHigh
+      : readinessScore >= 55
+        ? ac.levelMedium
+        : ac.levelNeedsInput;
 
   const sourceLabel =
     intakeSource === "sample"
-      ? "Sample Data"
+      ? ac.sampleSource
       : intakeSource === "file"
-        ? `${uploadedFileCount} uploaded ${uploadedFileCount === 1 ? "file" : "files"}`
+        ? `${uploadedFileCount}`
         : intakeSource === "conversational"
-          ? "Conversational Intake"
-          : "Quick Manual Entry";
+          ? ac.convSource
+          : ac.manualSource;
 
   const auditCards: AuditCard[] = [
     {
       id: "completeness",
-      title: "Numbers & Completeness Check",
+      title: ac.cards.completenessTitle,
       Icon: ClipboardCheck,
       status: hasMissing ? "Needs attention" : "Checked",
       summary: hasMissing
-        ? `${completeness.filled} of ${completeness.total} essential figures provided so far.`
-        : `All ${completeness.total} essential business figures are ready for review.`,
-      impact: hasMissing
-        ? "Adding the missing figures reduces guesswork in your action plan."
-        : "Solid starting baseline for comparing recommendations.",
+        ? ac.cards.completenessMissingSum(completeness.filled, completeness.total)
+        : ac.cards.completenessOkSum(completeness.total),
+      impact: hasMissing ? ac.cards.completenessMissingImp : ac.cards.completenessOkImp,
     },
     {
       id: "market",
-      title: "Market & Demand Context",
+      title: ac.cards.marketTitle,
       Icon: Compass,
       status: manualIntake.businessType.trim() || isSample ? "Checked" : "Needs attention",
       summary: manualIntake.businessType.trim()
-        ? `Using ${manualIntake.businessType.trim()} context to frame benchmarks.`
+        ? ac.cards.marketCustomSum(manualIntake.businessType.trim())
         : isSample
-          ? "Using illustrative retail clothing context for preview benchmarks."
-          : "Business type not entered yet; general SME benchmarks will be used.",
-      impact: "Sector context keeps pricing and footfall advice relevant to your store.",
-      info: "Industry benchmarks are contextual reference ranges and may vary by city and season.",
+          ? ac.cards.marketSampleSum
+          : ac.cards.marketDefaultSum,
+      impact: ac.cards.marketImp,
+      info: ac.cards.marketImp,
     },
     {
       id: "cost-margin",
-      title: "Cost & Margin Review",
+      title: ac.cards.costTitle,
       Icon: ChartColumn,
       status:
         (missingKeys.has("grossMargin") || missingKeys.has("monthlySales") || costsLookHigh) &&
@@ -141,67 +145,62 @@ function InputAuditPage() {
           ? "Needs attention"
           : "Checked",
       summary: costsLookHigh
-        ? "Entered monthly expenses appear higher than monthly sales."
+        ? ac.cards.costHighSum
         : marginProvided || isSample || intakeSource === "file"
-          ? "Sales, operating costs, and margin figures align for an initial check."
-          : "Gross margin or sales figure is still blank.",
-      impact: costsLookHigh
-        ? "Double-check your monthly revenue and expense entries before acting."
-        : "Helps spot where cash is leaking between sales and profit.",
+          ? ac.cards.costOkSum
+          : ac.cards.costMissingSum,
+      impact: costsLookHigh ? ac.cards.costHighImp : ac.cards.costOkImp,
     },
     {
       id: "forecast",
-      title: "Forecast Assumptions",
+      title: ac.cards.forecastTitle,
       Icon: TrendingUp,
       status: hasMissing ? "Needs attention" : "Checked",
-      summary: hasMissing
-        ? "Missing values will use conservative estimates during forecasting."
-        : "90-day scenarios are grounded in your provided baseline numbers.",
-      impact: "Estimated figures are clearly labeled so you know what to verify.",
-      info: "Forecasts always show best, expected, and downside ranges rather than one guaranteed outcome.",
+      summary: hasMissing ? ac.cards.forecastMissingSum : ac.cards.forecastOkSum,
+      impact: ac.cards.forecastImp,
+      info: ac.cards.forecastImp,
     },
     {
       id: "priority",
-      title: "Priority & Goal Alignment",
+      title: ac.cards.priorityTitle,
       Icon: ShieldCheck,
       status: goalProvided ? "Checked" : "Needs attention",
       summary: manualIntake.currentGoal.trim()
-        ? `Recommendations are ranked for "${manualIntake.currentGoal.trim()}".`
-        : `Using your setup priority (${business.priority}) to rank next steps.`,
-      impact: "Keeps your top 30/60/90-day actions focused on one clear outcome.",
+        ? ac.cards.priorityGoalSum(manualIntake.currentGoal.trim())
+        : ac.cards.prioritySetupSum(business.priority),
+      impact: ac.cards.priorityImp,
     },
     {
       id: "cash-safety",
-      title: "Cash & Downside Safety Check",
+      title: ac.cards.cashTitle,
       Icon: Wallet,
       status: stockProvided || isSample || intakeSource === "file" ? "Checked" : "Needs attention",
       summary:
         stockProvided || isSample || intakeSource === "file"
-          ? "Stock value and cash commitments are included in risk guardrails."
-          : "Add stock value and slow-moving inventory to sharpen cash protection.",
-      impact: "Flags high-impact actions for your explicit approval before execution.",
-      info: "Stratwise never executes spending, pricing, or ordering changes without your sign-off.",
+          ? ac.cards.cashOkSum
+          : ac.cards.cashMissingSum,
+      impact: ac.cards.cashImp,
+      info: ac.cards.cashImp,
     },
   ];
 
   return (
     <>
-      <PageHeader
-        title={t("audit.pageTitle")}
-        subtitle="Plain-language checks on your submitted numbers before recommendations are shown"
-      >
+      <PageHeader title={t("audit.pageTitle")} subtitle={ac.subtitle}>
         {hasIntakeData ? (
           <>
             {isSample ? (
-              <SampleDataPill />
+              <Pill tone="warning">{ac.sampleBadge}</Pill>
             ) : hasMissing ? (
-              <Pill tone="warning">Needs Attention - {completeness.pct}%</Pill>
+              <Pill tone="warning">
+                {ac.needsAttention} - {completeness.pct}%
+              </Pill>
             ) : (
-              <Pill tone="positive">Ready for Consultation</Pill>
+              <Pill tone="positive">{ac.readyForConsult}</Pill>
             )}
           </>
         ) : (
-          <Pill>No Data Submitted</Pill>
+          <Pill>{ac.noDataSubmitted}</Pill>
         )}
         {!hasIntakeData && (
           <Button
@@ -251,20 +250,23 @@ function InputAuditPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-heading text-lg font-semibold text-[#1C1917]">
-                      Overall Readiness: {readinessLabel} ({readinessScore}%)
+                      {ac.overallReadiness(readinessLabel, readinessScore)}
                     </h2>
-                    <InfoButton label="About Overall Readiness" title="Overall Readiness">
-                      Shows how complete and consistent your submitted business numbers are. Adding
-                      missing fields improves the reliability of your recommendations.
+                    <InfoButton
+                      label="About Overall Readiness"
+                      title={ac.overallReadiness(readinessLabel, readinessScore)}
+                    >
+                      {ac.subtitle}
                     </InfoButton>
                   </div>
                   <p className="mt-1 text-sm text-[#57534E]">
-                    Source: <span className="font-medium text-[#1C1917]">{sourceLabel}</span> ·{" "}
-                    {completeness.filled} of {completeness.total} essential metrics submitted
+                    {ac.sourceLabel}:{" "}
+                    <span className="font-medium text-[#1C1917]">{sourceLabel}</span> ·{" "}
+                    {ac.metricsSubmitted(completeness.filled, completeness.total)}
                   </p>
                 </div>
                 <Pill tone={hasMissing ? "warning" : "positive"}>
-                  {hasMissing ? "Review Missing Items" : "All Key Checks Ready"}
+                  {hasMissing ? ac.reviewMissing : ac.allChecksReady}
                 </Pill>
               </div>
               <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F5F5F4]">
@@ -305,7 +307,7 @@ function InputAuditPage() {
                         ) : (
                           <TriangleAlert className="size-3" aria-hidden="true" />
                         )}
-                        {card.status}
+                        {isChecked ? ac.checked : ac.needsAttention}
                       </Pill>
                     </div>
 
@@ -325,7 +327,7 @@ function InputAuditPage() {
                     </p>
 
                     <p className="mt-3 border-t border-[#E5E2DC] pt-3 text-xs leading-relaxed text-[#57534E]">
-                      <span className="font-semibold text-[#1C1917]">Why it matters:</span>{" "}
+                      <span className="font-semibold text-[#1C1917]">{ac.whyItMatters}</span>{" "}
                       {card.impact}
                     </p>
                   </article>
@@ -337,7 +339,7 @@ function InputAuditPage() {
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
               <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card sm:p-6">
                 <h2 className="font-heading text-base font-semibold text-[#1C1917]">
-                  What Still Needs Your Input
+                  {ac.needsInputTitle}
                 </h2>
                 {hasMissing ? (
                   <ul className="mt-3 divide-y divide-[#E5E2DC]">
@@ -357,7 +359,7 @@ function InputAuditPage() {
                           to="/upload"
                           className="text-xs font-semibold text-[#B45309] hover:underline"
                         >
-                          Add on Data Upload
+                          {ac.addOnUpload}
                         </Link>
                       </li>
                     ))}
@@ -365,10 +367,7 @@ function InputAuditPage() {
                 ) : (
                   <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm text-[#065F46]">
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      All essential checks are covered. You can proceed directly to your
-                      consultation or update figures anytime on Data Upload.
-                    </span>
+                    <span>{ac.allCoveredBanner}</span>
                   </div>
                 )}
               </section>
@@ -376,24 +375,22 @@ function InputAuditPage() {
               <aside className="flex flex-col justify-between rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card sm:p-6">
                 <div>
                   <h2 className="font-heading text-base font-semibold text-[#1C1917]">
-                    Next Recommended Step
+                    {ac.nextStepTitle}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
-                    {hasMissing
-                      ? "You can continue to Consultation Workspace now (missing figures will be labeled as estimates) or complete the remaining fields first."
-                      : "Your business inputs are ready. Review your diagnosis, ask follow-up questions, and approve actions in Consultation Workspace."}
+                    {hasMissing ? ac.nextStepMissingDesc : ac.nextStepReadyDesc}
                   </p>
                 </div>
                 <div className="mt-5 flex flex-col gap-2">
                   <Button asChild variant="cta" className="w-full justify-center">
                     <Link to="/chat">
-                      Open Consultation Workspace
+                      {ac.openWorkspace}
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                   </Button>
                   {hasMissing && (
                     <Button asChild variant="outline" className="w-full justify-center">
-                      <Link to="/upload">Complete Missing Figures</Link>
+                      <Link to="/upload">{ac.completeMissing}</Link>
                     </Button>
                   )}
                 </div>
