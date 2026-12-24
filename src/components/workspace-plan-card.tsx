@@ -1,10 +1,11 @@
-import { Copy, Download } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronDown, ChevronUp, Copy, Download } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { InfoButton } from "@/components/InfoButton";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PLAN_SOPS } from "@/data/plan-sops";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
 import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -29,11 +30,13 @@ export function WorkspacePlanCard({
   const copy = DASHBOARD_COPY[lang];
   const planInfo = INFO_POPOVERS[lang].planCard;
   const { activeRoadmapId, setActiveRoadmapId, roadmapDone, toggleRoadmap } = useAppState();
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
   const resolvedPhaseId = phaseId ?? activeRoadmapId;
   const phase = ROADMAP.find((item) => item.id === resolvedPhaseId) ?? ROADMAP[0]!;
   const phaseCopy = copy.phases[phase.id];
   const impact = phaseCopy.tagValues["Estimated Impact"] ?? "";
+  const phaseSops = PLAN_SOPS[phase.id];
 
   const isCustom = typeof customDays === "number" && !isStandardHorizon(customDays);
   const effectiveDays =
@@ -71,6 +74,7 @@ export function WorkspacePlanCard({
                   1,
               };
         const taskCopy = phaseCopy.tasks[index] ?? task;
+        const sop = phaseSops[index];
         return {
           key: `${phase.id}-${index}`,
           phase: t("plan.phaseRow", {
@@ -81,12 +85,14 @@ export function WorkspacePlanCard({
           title: taskCopy.title,
           instruction: taskCopy.instruction,
           why: t("plan.whyDetail"),
-          outcome: impact ? impact : t("plan.impactContribution", { impact: "-" }),
+          outcome: sop?.outcome ?? impact,
+          steps: sop?.steps ?? [],
+          metrics: sop?.metrics ?? [],
           owner: t("plan.ownerEffortValue"),
           completed: roadmapDone[`${phase.id}-${index}`] === true,
         };
       }),
-    [customDays, effectiveDays, impact, lang, phase, phaseCopy.tasks, roadmapDone, t],
+    [customDays, effectiveDays, impact, lang, phase, phaseCopy.tasks, phaseSops, roadmapDone, t],
   );
 
   const summary = [
@@ -102,6 +108,10 @@ export function WorkspacePlanCard({
     owner: t("plan.ownerEffort"),
   };
 
+  const toggleRowDetails = (key: string) => {
+    setExpandedRows((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const makePrintPayload = (): RoadmapPlanPrintPayload => ({
     lang,
     title: planTitle,
@@ -109,6 +119,9 @@ export function WorkspacePlanCard({
     summary,
     columns: columnLabels,
     assumptions: t("plan.assumptions"),
+    procedureHeading: t("plan.procedureHeading"),
+    metricsHeading: t("plan.metricsHeading"),
+    stepLabel: t("plan.stepPrefix"),
     tasks: rows.map((row) => ({
       phase: row.phase,
       title: row.title,
@@ -117,6 +130,8 @@ export function WorkspacePlanCard({
       outcome: row.outcome,
       owner: row.owner,
       completed: row.completed,
+      steps: row.steps,
+      metrics: row.metrics,
     })),
   });
 
@@ -125,20 +140,35 @@ export function WorkspacePlanCard({
       if (!navigator.clipboard) {
         throw new Error("Clipboard access is unavailable");
       }
-      const contents = [
+      const lines: string[] = [
         planTitle,
         badge,
         ...summary.map(({ label, value }) => `${label}: ${value}`),
         "",
         Object.values(columnLabels).join(" | "),
-        ...rows.map(
-          (row) =>
-            `${row.completed ? "[x]" : "[ ]"} ${row.phase} | ${row.title}: ${row.instruction} | ${row.why} | ${row.outcome} | ${row.owner}`,
-        ),
-        "",
-        t("plan.assumptions"),
-      ].join("\n");
-      await navigator.clipboard.writeText(contents);
+      ];
+
+      for (const row of rows) {
+        lines.push(
+          `${row.completed ? "[x]" : "[ ]"} ${row.phase} | ${row.title}: ${row.instruction} | ${row.why} | ${row.outcome} | ${row.owner}`,
+        );
+        if (row.steps.length > 0) {
+          lines.push(`  ${t("plan.procedureHeading")}:`);
+          row.steps.forEach((step, idx) => {
+            lines.push(`    ${t("plan.stepPrefix")} ${idx + 1}: ${step}`);
+          });
+        }
+        if (row.metrics.length > 0) {
+          lines.push(`  ${t("plan.metricsHeading")}:`);
+          row.metrics.forEach((metric) => {
+            lines.push(`    - ${metric}`);
+          });
+        }
+        lines.push("");
+      }
+
+      lines.push(t("plan.assumptions"));
+      await navigator.clipboard.writeText(lines.join("\n"));
       toast.success(t("plan.copySuccess"));
     } catch {
       toast.error(t("plan.copyError"));
@@ -159,7 +189,11 @@ export function WorkspacePlanCard({
       data-testid="workspace-plan"
     >
       {showTabs && (
-        <div role="tablist" aria-label={t("plan.activeSnapshot")} className="flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label={t("plan.activeSnapshot")}
+          className="flex flex-wrap gap-2 print:hidden"
+        >
           {ROADMAP.map((item, index) => {
             const selected = item.id === phase.id;
             return (
@@ -204,7 +238,7 @@ export function WorkspacePlanCard({
               {badge}
             </span>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2 print:hidden">
             <Button type="button" variant="outline" size="sm" onClick={copyPlan}>
               <Copy aria-hidden="true" />
               {t("plan.copy")}
@@ -220,7 +254,7 @@ export function WorkspacePlanCard({
           {summary.map((item) => (
             <div key={item.label} className="min-w-0 bg-[#FAF9F6] px-4 py-3 sm:px-5">
               <p className="text-xs font-medium text-[#78716C]">{item.label}</p>
-              <p className="mt-1 break-words text-sm font-semibold text-[#1C1917]">{item.value}</p>
+              <p className="mt-1 text-sm font-semibold break-words text-[#1C1917]">{item.value}</p>
             </div>
           ))}
         </div>
@@ -229,22 +263,22 @@ export function WorkspacePlanCard({
           <table className="block w-full text-left text-sm md:table md:table-fixed">
             <thead className="hidden bg-[#F6F5F2] text-xs text-[#57534E] md:table-header-group">
               <tr>
-                <th className="w-[18%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
+                <th className="w-[17%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
                   <span className="inline-flex items-center gap-1.5">
                     <span aria-hidden="true">[ ]</span>
                     {columnLabels.phase}
                   </span>
                 </th>
-                <th className="w-[29%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
+                <th className="w-[33%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
                   {columnLabels.action}
                 </th>
-                <th className="w-[19%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
+                <th className="w-[17%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
                   {columnLabels.why}
                 </th>
                 <th className="w-[18%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
                   {columnLabels.outcome}
                 </th>
-                <th className="w-[16%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
+                <th className="w-[15%] border border-[#E5E2DC] px-3 py-2.5 font-semibold">
                   {columnLabels.owner}
                 </th>
               </tr>
@@ -252,13 +286,14 @@ export function WorkspacePlanCard({
             <tbody className="block divide-y divide-[#E5E2DC] md:table-row-group md:divide-y-0">
               {rows.map((row) => {
                 const checkboxId = `${showTabs ? "tab" : `msg-${effectiveDays}`}-${row.key}`;
+                const isExpanded = expandedRows[row.key] === true;
                 return (
                   <tr
                     key={row.key}
-                    className="block py-2 first:pt-0 last:pb-0 md:table-row md:py-0"
+                    className="block py-2 break-inside-avoid first:pt-0 last:pb-0 md:table-row md:py-0"
                     data-testid="plan-task-row"
                   >
-                    <td className="flex items-start gap-3 px-2 py-2 md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
+                    <td className="flex items-start gap-3 px-2 py-2 align-top md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
                       <span className="w-28 shrink-0 pt-0.5 text-xs font-medium text-[#78716C] md:hidden">
                         {columnLabels.phase}
                       </span>
@@ -281,20 +316,82 @@ export function WorkspacePlanCard({
                         </label>
                       </span>
                     </td>
-                    <td className="flex items-start gap-3 px-2 py-2 md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
+                    <td className="flex items-start gap-3 px-2 py-2 align-top md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
                       <span className="w-28 shrink-0 pt-0.5 text-xs font-medium text-[#78716C] md:hidden">
                         {columnLabels.action}
                       </span>
-                      <span className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <span className="block leading-snug font-semibold text-[#1C1917]">
                           {row.title}
                         </span>
                         <span className="mt-1 block text-xs leading-relaxed text-[#57534E]">
                           {row.instruction}
                         </span>
-                      </span>
+
+                        {row.steps.length > 0 && (
+                          <div className="mt-2.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleRowDetails(row.key)}
+                              aria-expanded={isExpanded}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-1 text-[11px] font-semibold text-[#B45309] transition-colors hover:border-[#B45309]/60 hover:bg-[#FEF3C7]/60 focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:outline-none print:hidden"
+                              data-testid={`sop-toggle-${row.key}`}
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <ChevronUp className="size-3.5" aria-hidden="true" />
+                                  {t("plan.hideProcedure")}
+                                </>
+                              ) : (
+                                <>
+                                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                                  {t("plan.viewProcedure", { count: row.steps.length })}
+                                </>
+                              )}
+                            </button>
+
+                            {isExpanded && (
+                              <div
+                                className="mt-2.5 space-y-3 rounded-lg border border-[#E5E2DC] bg-[#FAF7F2] p-3.5 text-xs leading-relaxed text-[#1C1917]"
+                                data-testid={`sop-panel-${row.key}`}
+                              >
+                                <div>
+                                  <p className="mb-2 text-[10px] font-bold tracking-[0.08em] text-[#92400E] uppercase">
+                                    {t("plan.procedureHeading")}
+                                  </p>
+                                  <ol className="space-y-2">
+                                    {row.steps.map((step, sIdx) => (
+                                      <li key={step} className="leading-relaxed text-[#44403C]">
+                                        <span className="font-semibold text-[#1C1917]">
+                                          {t("plan.stepPrefix")} {sIdx + 1}:
+                                        </span>{" "}
+                                        {step}
+                                      </li>
+                                    ))}
+                                  </ol>
+                                </div>
+
+                                {row.metrics.length > 0 && (
+                                  <div className="border-t border-[#E5E2DC] pt-2.5">
+                                    <p className="mb-1.5 text-[10px] font-bold tracking-[0.08em] text-[#92400E] uppercase">
+                                      {t("plan.metricsHeading")}
+                                    </p>
+                                    <ul className="list-disc space-y-1.5 pl-4 text-[#44403C]">
+                                      {row.metrics.map((metric) => (
+                                        <li key={metric} className="leading-relaxed">
+                                          {metric}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </td>
-                    <td className="flex items-start gap-3 px-2 py-2 md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
+                    <td className="flex items-start gap-3 px-2 py-2 align-top md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
                       <span className="w-28 shrink-0 pt-0.5 text-xs font-medium text-[#78716C] md:hidden">
                         {columnLabels.why}
                       </span>
@@ -310,7 +407,7 @@ export function WorkspacePlanCard({
                         {row.outcome}
                       </span>
                     </td>
-                    <td className="flex items-start gap-3 px-2 py-2 md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
+                    <td className="flex items-start gap-3 px-2 py-2 align-top md:table-cell md:border md:border-[#E5E2DC] md:px-3 md:py-3">
                       <span className="w-28 shrink-0 pt-0.5 text-xs font-medium text-[#78716C] md:hidden">
                         {columnLabels.owner}
                       </span>

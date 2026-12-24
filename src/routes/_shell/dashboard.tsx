@@ -65,6 +65,18 @@ const SWOT_BADGE: Record<string, { className: string; Icon: typeof ShieldCheck }
   Threats: { className: "bg-[#FEF3C7] text-[#B45309]", Icon: TriangleAlert },
 };
 
+const BSC_LENS = ["Financial", "Operations", "Customer", "Readiness"] as const;
+const BCG_TAG: Record<string, string> = {
+  markdown: "Slow/Dog",
+  adspend: "Star",
+  reorder: "Cash Cow",
+};
+const TRADEOFF_NOTE: Record<string, string> = {
+  markdown: "Trade-off: Faster cash recovery vs. lower margin on clearance items.",
+  adspend: "Trade-off: Reallocates existing ad budget vs. fewer cold walk-in ads.",
+  reorder: "Trade-off: Protects working capital vs. slight stockout risk if peak hits early.",
+};
+
 function DashboardPage() {
   const { lang, t } = useLanguage();
   const dc = DASHBOARD_COPY[lang];
@@ -179,6 +191,9 @@ function DashboardPage() {
                   className="rounded-xl border bg-card p-4 shadow-card"
                   data-testid="kpi-card"
                 >
+                  <p className="mb-1 text-[10px] font-semibold tracking-[0.1em] text-[#78716C] uppercase">
+                    {BSC_LENS[kpiIndex] ?? "Metric"}
+                  </p>
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                       <span>{kpiCopy.label}</span>
@@ -370,6 +385,11 @@ function DashboardPage() {
                     className="flex flex-col rounded-xl border p-5 sm:p-6"
                     data-testid="recommendation"
                   >
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="rounded border border-[#E5E2DC] bg-[#FAF7F2] px-2 py-0.5 text-[11px] font-semibold text-[#57534E]">
+                        {BCG_TAG[rec.id] ?? "Focus"}
+                      </span>
+                    </div>
                     <h3 className="text-base leading-snug font-semibold text-[#1C1917] sm:text-[17px]">
                       Rank #{rec.rank} · {recCopy.title}
                     </h3>
@@ -394,9 +414,14 @@ function DashboardPage() {
                         </Pill>
                       ))}
                     </div>
-                    <p className="mt-3.5 mb-5 flex-1 text-[15px] leading-relaxed text-[#44403C]">
+                    <p className="mt-3.5 flex-1 text-[15px] leading-relaxed text-[#44403C]">
                       {recCopy.summary}
                     </p>
+                    {TRADEOFF_NOTE[rec.id] && (
+                      <p className="mt-2 mb-5 rounded-md border border-[#E5E2DC] bg-[#FAF7F2] px-3 py-2 text-xs leading-relaxed text-[#57534E]">
+                        {TRADEOFF_NOTE[rec.id]}
+                      </p>
+                    )}
                     <DecisionButtons id={rec.id} />
                   </article>
                 );
