@@ -66,14 +66,18 @@ function PillarGraphicOne({ labels }: { labels: [string, string, string] }) {
 
 function PillarGraphicTwo({ labels }: { labels: [string, string, string] }) {
   return (
-    <svg viewBox="0 0 210 76" className="h-auto w-full max-w-[210px] shrink-0" aria-hidden="true">
+    <svg
+      viewBox="0 0 240 76"
+      className="h-auto w-full max-w-[240px] shrink-0 overflow-visible"
+      aria-hidden="true"
+    >
       {/* Axes */}
-      <line x1="12" y1="10" x2="12" y2="62" stroke="#D6D3CD" strokeWidth="1.2" />
-      <line x1="12" y1="62" x2="118" y2="62" stroke="#D6D3CD" strokeWidth="1.2" />
+      <line x1="10" y1="10" x2="10" y2="62" stroke="#D6D3CD" strokeWidth="1.2" />
+      <line x1="10" y1="62" x2="112" y2="62" stroke="#D6D3CD" strokeWidth="1.2" />
 
       {/* Opportunity band */}
       <path
-        d="M16 48 Q42 36 68 38 T112 22 L112 36 Q84 48 60 50 T16 58 Z"
+        d="M14 48 Q38 36 62 38 T106 22 L106 36 Q80 48 56 50 T14 58 Z"
         fill="#FDF8F2"
         stroke="#B45309"
         strokeWidth="0.9"
@@ -82,22 +86,22 @@ function PillarGraphicTwo({ labels }: { labels: [string, string, string] }) {
 
       {/* Seasonal demand wave */}
       <path
-        d="M16 50 C28 24 44 24 56 38 C68 52 86 22 110 18"
+        d="M14 50 C25 24 40 24 52 38 C64 52 82 22 104 18"
         fill="none"
         stroke="#1C1917"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
-      <circle cx="110" cy="18" r="2.8" fill="#B45309" />
+      <circle cx="104" cy="18" r="2.8" fill="#B45309" />
 
-      {/* Side annotations */}
-      <text x="128" y="22" fontSize="10" fill="#1C1917" fontWeight="600" fontFamily="inherit">
+      {/* Side annotations with ample right breathing room */}
+      <text x="122" y="22" fontSize="10" fill="#1C1917" fontWeight="600" fontFamily="inherit">
         {labels[0]}
       </text>
-      <text x="128" y="39" fontSize="10" fill="#57534E" fontFamily="inherit">
+      <text x="122" y="39" fontSize="10" fill="#57534E" fontFamily="inherit">
         {labels[1]}
       </text>
-      <text x="128" y="56" fontSize="10" fill="#B45309" fontWeight="500" fontFamily="inherit">
+      <text x="122" y="56" fontSize="10" fill="#B45309" fontWeight="500" fontFamily="inherit">
         {labels[2]}
       </text>
     </svg>
@@ -157,44 +161,46 @@ export function MethodologyBlueprint() {
       className="scroll-mt-16 border-t border-[#E5E2DC] bg-[#F6F5F2]"
       data-testid="landing-methodology-card"
     >
-      <div className="mx-auto max-w-6xl px-6 py-16 lg:px-10">
+      <div className="mx-auto max-w-5xl px-6 py-12 lg:px-8 lg:py-14">
         {/* Header Row above card */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-[#B45309] uppercase">
             <Compass className="size-4" aria-hidden="true" />
             <span>{copy.kicker}</span>
           </div>
-          <span className="rounded-full border border-[#B45309]/50 bg-[#FDF8F2] px-3.5 py-1 text-xs font-semibold tracking-[0.08em] text-[#B45309] uppercase">
+          <span className="rounded-full border border-[#B45309]/50 bg-[#FDF8F2] px-3 py-0.5 text-xs font-semibold tracking-[0.08em] text-[#B45309] uppercase">
             {copy.badge}
           </span>
         </div>
 
-        <h2 className="mt-4 font-serif text-4xl leading-[1.12] font-bold tracking-[-0.02em] text-[#1C1917] sm:text-5xl">
+        <h2 className="mt-3 font-serif text-3xl leading-[1.15] font-bold tracking-[-0.02em] text-[#1C1917] md:text-4xl">
           {copy.heading}
         </h2>
-        <p className="mt-3 max-w-3xl text-lg leading-relaxed text-[#57534E]">{copy.subtitle}</p>
+        <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#57534E]">{copy.subtitle}</p>
 
         {/* Main Editorial Card */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[#1C1917]/80 bg-white shadow-sm">
+        <div className="mt-6 overflow-hidden rounded-2xl border border-[#1C1917]/80 bg-white shadow-sm">
           <div className="divide-y divide-[#E5E2DC]">
             {copy.pillars.map((pillar, idx) => (
               <div
                 key={pillar.tag}
-                className="grid grid-cols-1 items-center gap-6 px-6 py-7 sm:px-9 lg:grid-cols-[210px_minmax(0,1fr)_220px] lg:gap-8 lg:py-8"
+                className="grid grid-cols-1 items-center gap-4 px-5 py-5 sm:px-7 lg:grid-cols-[200px_minmax(0,1fr)_240px] lg:gap-6 lg:py-6"
               >
                 {/* Left pillar tag */}
                 <div>
-                  <span className="inline-block rounded-md border border-[#E5E2DC] bg-[#FDF8F2] px-3 py-1.5 text-xs font-semibold tracking-[0.06em] text-[#B45309] uppercase">
+                  <span className="inline-block rounded-md border border-[#E5E2DC] bg-[#FDF8F2] px-2.5 py-1 text-[11px] font-semibold tracking-[0.06em] text-[#B45309] uppercase">
                     {pillar.tag}
                   </span>
                 </div>
 
                 {/* Middle copy */}
                 <div className="min-w-0">
-                  <h3 className="font-heading text-xl leading-snug font-semibold tracking-[-0.01em] text-[#1C1917]">
+                  <h3 className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em] text-[#1C1917]">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 text-base leading-relaxed text-[#57534E]">{pillar.body}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#57534E] md:text-base">
+                    {pillar.body}
+                  </p>
                 </div>
 
                 {/* Right monoline graphic */}
@@ -208,16 +214,16 @@ export function MethodologyBlueprint() {
           </div>
 
           {/* Card Footer Bar */}
-          <div className="flex flex-col justify-between gap-4 border-t border-[#E5E2DC] bg-[#FAF9F6]/60 px-6 py-5 sm:px-9 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-4 border-t border-[#E5E2DC] bg-[#FAF9F6]/60 px-5 py-4 sm:px-7 md:flex-row md:items-center">
             <div>
-              <p className="text-xs font-semibold tracking-[0.08em] text-[#57534E] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.08em] text-[#57534E] uppercase">
                 {copy.kpiHeading}
               </p>
-              <ul className="mt-2.5 flex flex-wrap gap-2">
+              <ul className="mt-2 flex flex-wrap gap-2">
                 {copy.kpis.map((kpi) => (
                   <li
                     key={kpi}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D6D3CD] bg-white px-3 py-1 text-sm font-medium text-[#1C1917]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D6D3CD] bg-white px-3 py-1 text-xs font-medium text-[#1C1917] sm:text-sm"
                   >
                     <Check className="size-3.5 text-[#15803D]" aria-hidden="true" />
                     <span>{kpi}</span>
