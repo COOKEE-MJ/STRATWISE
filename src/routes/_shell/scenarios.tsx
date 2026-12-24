@@ -8,10 +8,11 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
-import { Pill, SampleDataPill, type Tone } from "@/components/pill";
+import { Pill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { SIMULATOR_COPY } from "@/i18n/simulator-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import {
@@ -135,7 +136,8 @@ function SliderRow({
 }
 
 function ScenariosPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const sc = SIMULATOR_COPY[lang];
   const { hasIntakeData, intakeSource, completeness, simInputs, setSimInputs } = useAppState();
   const [draft, setDraft] = useState<SimInputs>(simInputs);
   const sim = simulate(simInputs);
@@ -149,20 +151,20 @@ function ScenariosPage() {
         title={t("simulator.pageTitle")}
         badge={
           hasIntakeData ? (
-            <Pill>Live Simulation Mode</Pill>
+            <Pill>{sc.liveBadge}</Pill>
           ) : (
-            <Pill tone="warning">Awaiting Business Data</Pill>
+            <Pill tone="warning">{sc.awaitingBadge}</Pill>
           )
         }
       >
         {hasIntakeData && (
           <>
             {intakeSource === "sample" ? (
-              <SampleDataPill />
+              <Pill tone="warning">{sc.sampleBadge}</Pill>
             ) : isPartial ? (
               <Pill tone="warning">Estimated - {completeness.pct}%</Pill>
             ) : (
-              <Pill tone="positive">Intake Ready</Pill>
+              <Pill tone="positive">{sc.intakeReadyBadge}</Pill>
             )}
             <Button
               variant="outline"
@@ -203,18 +205,14 @@ function ScenariosPage() {
                     c.id === "expected" && "border-copper bg-copper-soft/40 ring-1 ring-copper",
                   )}
                 >
-                  <h2 className="font-semibold">{c.title}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{c.desc}</p>
+                  <h2 className="font-semibold">{sc.cards[c.id].title}</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">{sc.cards[c.id].desc}</p>
                   <dl className="mt-4 grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3">
                     <div>
                       <dt className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <span>Projected Net Cash Flow</span>
-                        <InfoButton
-                          label="About Projected Net Cash Flow"
-                          title="Projected Net Cash Flow"
-                        >
-                          Estimated cash remaining after operating costs and simulated actions over
-                          90 days.
+                        <span>{sc.projectedCash}</span>
+                        <InfoButton label={sc.projectedCash} title={sc.projectedCash}>
+                          {sc.projectedCash}
                         </InfoButton>
                       </dt>
                       <dd className="mt-1 text-xl font-semibold">
@@ -230,50 +228,45 @@ function ScenariosPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">Margin</dt>
+                      <dt className="text-xs text-muted-foreground">{sc.margin}</dt>
                       <dd className="mt-1.5 font-medium">{s.margin.toFixed(1)}%</dd>
                     </div>
                     <div>
                       <dt className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <span>Risk Rating</span>
-                        <InfoButton label="About Risk Rating" title="Risk Rating" align="end">
-                          Likelihood of cash pressure or execution slippage under this scenario.
+                        <span>{sc.riskRating}</span>
+                        <InfoButton label={sc.riskRating} title={sc.riskRating} align="end">
+                          {sc.riskRating}
                         </InfoButton>
                       </dt>
                       <dd className={cn("mt-1.5 font-medium", RISK_TEXT[s.riskLabel])}>
-                        {s.riskLabel} ({s.risk}%)
+                        {sc.riskLabels[s.riskLabel]} ({s.risk}%)
                       </dd>
                     </div>
                   </dl>
                   <Pill tone={c.tone} className="mt-4">
-                    {c.pill}
+                    {sc.cards[c.id].pill}
                   </Pill>
                 </section>
               );
             })}
           </div>
-          <p className="-mt-2 text-xs text-muted-foreground">
-            Percent in brackets is the projected revenue change against today.
-          </p>
+          <p className="-mt-2 text-xs text-muted-foreground">{sc.footnote}</p>
 
           <div className="grid gap-5 xl:grid-cols-2">
             <section className="rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">Interactive Strategy Assumption Sliders</h2>
-                <InfoButton
-                  label="About Interactive Strategy Assumption Sliders"
-                  title="Strategy Assumption Sliders"
-                >
-                  Adjust levers to test how changes affect cash flow and risk before committing.
+                <h2 className="font-semibold">{sc.slidersHeading}</h2>
+                <InfoButton label={sc.slidersHeading} title={sc.slidersHeading}>
+                  {sc.slidersHeading}
                 </InfoButton>
               </div>
               <div className="space-y-6">
                 <SliderRow
-                  label="Marketing & Ad Spend"
-                  hint={`${inr(draft.adRealloc * 1000)} moved to retention offers`}
-                  info="How much ad budget is shifted between acquisition and retention."
+                  label={sc.adLabel}
+                  hint={sc.adHint(inr(draft.adRealloc * 1000))}
+                  info={sc.adLabel}
                   value={draft.adRealloc}
-                  display={`${draft.adRealloc}% reallocation`}
+                  display={sc.adDisplay(draft.adRealloc)}
                   min={0}
                   max={100}
                   step={5}
@@ -282,9 +275,9 @@ function ScenariosPage() {
                   onChange={(v) => patch({ adRealloc: v })}
                 />
                 <SliderRow
-                  label="Winter Markdown Discount Rate"
-                  hint={`${draft.markdown}% clearance discount`}
-                  info="Discount percentage used to clear slow-moving inventory faster."
+                  label={sc.markdownLabel}
+                  hint={sc.markdownHint(draft.markdown)}
+                  info={sc.markdownLabel}
                   value={draft.markdown}
                   display={`${draft.markdown}%`}
                   min={5}
@@ -295,11 +288,11 @@ function ScenariosPage() {
                   onChange={(v) => patch({ markdown: v })}
                 />
                 <SliderRow
-                  label="Inventory Hold Duration"
-                  hint="Reduced from 62 days"
-                  info="Target days stock stays before reordering or discounting."
+                  label={sc.holdLabel}
+                  hint={sc.holdHint}
+                  info={sc.holdLabel}
                   value={draft.holdDays}
-                  display={`${draft.holdDays} Days`}
+                  display={sc.holdDisplay(draft.holdDays)}
                   min={15}
                   max={90}
                   step={5}
@@ -311,18 +304,13 @@ function ScenariosPage() {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <label htmlFor="reorder-freeze" className="text-sm font-medium">
-                        Reorder Freeze Threshold
+                        {sc.freezeLabel}
                       </label>
-                      <InfoButton
-                        label="About Reorder Freeze Threshold"
-                        title="Reorder Freeze Threshold"
-                      >
-                        Temporarily pauses new stock orders for slow items so cash is not locked up.
+                      <InfoButton label={sc.freezeLabel} title={sc.freezeLabel}>
+                        {sc.freezeHint}
                       </InfoButton>
                     </div>
-                    <span className="block text-xs text-muted-foreground">
-                      Pause Categories B &amp; C reorders
-                    </span>
+                    <span className="block text-xs text-muted-foreground">{sc.freezeHint}</span>
                   </div>
                   <Switch
                     id="reorder-freeze"
@@ -336,7 +324,7 @@ function ScenariosPage() {
                   data-tour="simulator-actions"
                 >
                   {dirty && (
-                    <span className="text-xs text-warning-foreground">Changes not applied yet</span>
+                    <span className="text-xs text-warning-foreground">{sc.unsavedHint}</span>
                   )}
                   <Button
                     variant="cta"
@@ -354,7 +342,7 @@ function ScenariosPage() {
 
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">90-Day Cash Flow &amp; Revenue Simulation</h2>
+                <h2 className="font-semibold">{sc.chartHeading}</h2>
                 <InfoButton
                   label="About 90-Day Cash Flow & Revenue Simulation"
                   title="90-Day Simulation"
@@ -369,36 +357,20 @@ function ScenariosPage() {
 
           <section className="rounded-xl border bg-card p-5 shadow-card">
             <div className="mb-4 flex items-center gap-1.5">
-              <h2 className="font-semibold">
-                Human Approval Queue (High-Impact Operational Decisions)
-              </h2>
-              <InfoButton label="About Human Approval Queue" title="Human Approval Queue">
-                Actions that change cash, stock, or budgets and require your explicit sign-off.
+              <h2 className="font-semibold">{sc.queueHeading}</h2>
+              <InfoButton label={sc.queueHeading} title={sc.queueHeading}>
+                {sc.queueHeading}
               </InfoButton>
             </div>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="bg-secondary text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-2.5 font-medium">Action</th>
-                    <th className="px-3 py-2.5 font-medium">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Est. Capital Freed</span>
-                        <InfoButton label="About Est. Capital Freed" title="Est. Capital Freed">
-                          Estimated cash unlocked or protected if this decision is approved.
-                        </InfoButton>
-                      </span>
-                    </th>
-                    <th className="px-3 py-2.5 font-medium">
-                      <span className="inline-flex items-center gap-1">
-                        <span>Risk</span>
-                        <InfoButton label="About Risk" title="Risk">
-                          Operational or margin trade-off attached to carrying out the action.
-                        </InfoButton>
-                      </span>
-                    </th>
-                    <th className="px-3 py-2.5 font-medium">Status</th>
-                    <th className="px-3 py-2.5 text-right font-medium">Decision</th>
+                    <th className="px-3 py-2.5 font-medium">{sc.colAction}</th>
+                    <th className="px-3 py-2.5 font-medium">{sc.colCapital}</th>
+                    <th className="px-3 py-2.5 font-medium">{sc.colRisk}</th>
+                    <th className="px-3 py-2.5 font-medium">{sc.colStatus}</th>
+                    <th className="px-3 py-2.5 text-right font-medium">{sc.colDecision}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -416,21 +388,23 @@ function ScenariosPage() {
 }
 
 function QueueRow({ action }: { action: (typeof ACTIONS)[number] }) {
+  const { lang } = useLanguage();
+  const sc = SIMULATOR_COPY[lang];
   const { decisions } = useAppState();
   const decision = decisions[action.id];
   return (
     <tr data-testid={`queue-${action.id}`}>
-      <td className="px-3 py-3">{action.action}</td>
+      <td className="px-3 py-3">{sc.actions[action.id]}</td>
       <td className="px-3 py-3">{action.capital}</td>
-      <td className="px-3 py-3">{action.risk}</td>
+      <td className="px-3 py-3">{sc.riskLabels[action.risk]}</td>
       <td className="px-3 py-3">
         {decision === "pending" ? (
           <Pill tone="warning">
-            <TriangleAlert className="size-3" aria-hidden="true" /> Awaiting Approval
+            <TriangleAlert className="size-3" aria-hidden="true" /> {sc.awaitingApproval}
           </Pill>
         ) : (
           <Pill tone={decision === "approved" ? "positive" : "neutral"}>
-            {decision === "approved" ? "Approved" : "Deferred"}
+            {decision === "approved" ? sc.approved : sc.deferred}
           </Pill>
         )}
       </td>
