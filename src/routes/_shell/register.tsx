@@ -11,6 +11,7 @@ import {
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
@@ -160,7 +161,13 @@ function RegisterPage() {
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="biz-industry">Industry / Category</Label>
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor="biz-industry">Industry / Category</Label>
+                  <InfoButton label="About Industry / Category" title="Industry / Category">
+                    Helps our AI compare your margins, costs, and trends against similar businesses
+                    in your sector.
+                  </InfoButton>
+                </div>
                 <Select
                   value={business.industry}
                   onValueChange={(v) => updateBusiness({ industry: v })}
@@ -178,7 +185,25 @@ function RegisterPage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="biz-stage">Business Stage</Label>
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor="biz-stage">Business Stage</Label>
+                  <InfoButton label="About Business Stage" title="Business Stage">
+                    <ul className="list-disc space-y-1 pl-4">
+                      <li>
+                        <strong className="text-[#1C1917]">Early (0-1 yr):</strong> Setting
+                        foundations &amp; testing market
+                      </li>
+                      <li>
+                        <strong className="text-[#1C1917]">Growing (1-3 yrs):</strong> Scaling sales
+                        &amp; hiring staff
+                      </li>
+                      <li>
+                        <strong className="text-[#1C1917]">Established (3+ yrs):</strong> Optimizing
+                        margins &amp; expanding
+                      </li>
+                    </ul>
+                  </InfoButton>
+                </div>
                 <Select value={business.stage} onValueChange={(v) => updateBusiness({ stage: v })}>
                   <SelectTrigger id="biz-stage" className="w-full">
                     <SelectValue placeholder="Select stage" />
@@ -205,8 +230,16 @@ function RegisterPage() {
             </div>
 
             <fieldset>
-              <legend className="text-sm font-medium">
-                What is your primary strategic priority? (Select one)
+              <legend className="flex items-center gap-1.5 text-sm font-medium">
+                <span>What is your primary strategic priority? (Select one)</span>
+                <InfoButton
+                  label="About Primary Strategic Priority"
+                  title="Primary Strategic Priority"
+                >
+                  Choose the single outcome that matters most right now so recommendations are
+                  ranked accordingly (Growth: more customers, Profit: better margins, Sales: moving
+                  stock, Expansion: new products/locations).
+                </InfoButton>
               </legend>
               <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
                 {PRIORITIES.map((p) => {
@@ -241,9 +274,19 @@ function RegisterPage() {
             </fieldset>
 
             <div className="space-y-1.5">
-              <Label htmlFor="biz-challenge">
-                What is your biggest business challenge or goal right now?
-              </Label>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="biz-challenge">
+                  What is your biggest business challenge or goal right now?
+                </Label>
+                <InfoButton
+                  label="About Biggest Business Challenge or Goal"
+                  title="What to write here"
+                >
+                  Describe 1-2 current problems. E.g., &apos;Declining weekend footfall, high
+                  inventory storage costs, or need to clear dead stock.&apos; Be as specific as
+                  possible!
+                </InfoButton>
+              </div>
               <Textarea
                 id="biz-challenge"
                 rows={4}
