@@ -1,21 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ChartPie,
-  Check,
-  Compass,
-  Network,
-  Search,
-  ShieldCheck,
-  TrendingUp,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { AgentDeck } from "@/components/AgentDeck";
 import { BrandLogo } from "@/components/brand";
 import { ConsultationJourney } from "@/components/consultation-journey";
 import { LandingProfileMenu } from "@/components/LandingProfileMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MethodologyBlueprint } from "@/components/MethodologyBlueprint";
 import { LANDING_COPY } from "@/i18n/landing-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import {
@@ -55,39 +46,6 @@ const NAV = [
   { labelKey: "nav.features", hash: "solutions" },
   { labelKey: "nav.aiAgents", hash: "agents" },
 ] as const;
-
-const AGENTS = [
-  {
-    name: "A. Data & Validation Agent",
-    desc: "Collects information, checks figures, spots missing data, flags inconsistencies",
-    Icon: ShieldCheck,
-  },
-  {
-    name: "B. Market Research Agent",
-    desc: "Finds industry trends, competitor moves, customer needs, market opportunities",
-    Icon: Search,
-  },
-  {
-    name: "C. Business Analysis Agent",
-    desc: "Studies revenue, costs, operations; prepares SWOT and finds root causes",
-    Icon: ChartPie,
-  },
-  {
-    name: "D. Prediction Agent",
-    desc: "Builds forecasts and best / expected / downside scenarios using stated assumptions",
-    Icon: TrendingUp,
-  },
-  {
-    name: "E. Strategy Agent",
-    desc: "Creates options and ranks them by impact, cost, effort, timing, available resources",
-    Icon: Compass,
-  },
-  {
-    name: "F. Risk Review Agent",
-    desc: "Checks feasibility, possible losses, dependencies, warning signs before advice is delivered",
-    Icon: TriangleAlert,
-  },
-];
 
 const FAQ = [
   {
@@ -177,105 +135,45 @@ function Landing() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-7xl px-6 pt-8 pb-16 lg:px-12 lg:pt-10 lg:pb-20">
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-24">
-            {/* Left column: top-aligned, high-contrast stack */}
-            <div className="max-w-lg lg:col-span-5 lg:pt-1 xl:col-span-5">
-              <p className="mb-3 text-sm font-semibold tracking-wide text-[#B45309]">
-                {t("landing.eyebrow")}
-              </p>
-              <h1 className="font-heading mb-5 text-4xl leading-[1.06] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
-                {t("landing.heroTitleLine1")}
-                <br />
-                {t("landing.heroTitleLine2")}
-                <br />
-                {t("landing.heroTitleLine3")}
-              </h1>
-              <p className="mb-8 max-w-[480px] text-base leading-relaxed text-[#57534E] sm:text-lg">
-                {t("landing.heroSubtitle")}
-              </p>
-              <div className="mb-4 flex flex-wrap items-center gap-4">
-                {!isSignedIn && (
-                  <Link
-                    to="/auth"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
-                  >
-                    {t("landing.registerBusiness")}
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                )}
-                <Link
-                  to="/"
-                  hash="solutions"
-                  className={cn(
-                    "inline-flex items-center rounded-lg px-6 py-3 text-sm font-medium transition-colors",
-                    isSignedIn
-                      ? "bg-[#B45309] text-white shadow-sm hover:bg-[#92400E]"
-                      : "border border-[#E5E2DC] bg-white text-[#1C1917] hover:bg-[#FAF9F6]",
-                  )}
-                >
-                  {t("landing.exploreFeatures")}
-                </Link>
-              </div>
-              <p className="text-sm text-[#57534E]">{t("landing.trustLine")}</p>
-            </div>
-
-            {/* Right column: expansive Strategy Capability Preview card */}
-            <div className="rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm lg:col-span-7 lg:p-7 xl:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] pb-4">
-                <h2 className="font-heading text-xs leading-[1.25] font-semibold tracking-[0.04em] text-[#1C1917]">
-                  {t("landing.capPreview")}
-                </h2>
-                <span className="flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-3 py-1 text-xs font-semibold tracking-wide text-[#44403C]">
-                  <Network className="size-3.5" aria-hidden="true" />
-                  {t("landing.connectedAgents")}
-                </span>
-              </div>
-              <ul className="divide-y divide-[#E5E2DC]">
-                {AGENTS.map((a, idx) => {
-                  const agentCopy = copy.previewAgents[idx]!;
-                  return (
-                    <li
-                      key={a.name}
-                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
-                    >
-                      <span className="flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#1C1917]">
-                        <a.Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[15px] font-semibold text-[#1C1917]">
-                          {agentCopy.name}
-                        </div>
-                        <div className="mt-0.5 text-sm leading-relaxed text-[#44403C]">
-                          {agentCopy.desc}
-                        </div>
-                      </div>
-                      <span className="rounded-full border border-[#DCFCE7] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#166534]">
-                        ● {copy.readyBadge}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="border-t border-[#E5E2DC] pt-4">
-                <h3 className="font-heading text-sm leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-                  {t("landing.kpiReadiness")}
-                </h3>
-                <ul className="mt-2.5 flex flex-wrap gap-2">
-                  {copy.readinessChips.map((r) => (
-                    <li
-                      key={r}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-1.5 text-[13px] font-medium text-[#44403C]"
-                    >
-                      {r}
-                      <Check className="size-3.5 text-[#166534]" aria-hidden="true" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+        <section className="mx-auto max-w-4xl px-6 pt-12 pb-16 text-center lg:px-10 lg:pt-16 lg:pb-20">
+          <p className="mb-4 text-sm font-semibold tracking-wide text-[#B45309]">
+            {t("landing.eyebrow")}
+          </p>
+          <h1 className="font-heading mb-5 text-4xl leading-[1.06] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.75rem]">
+            {t("landing.heroTitleLine1")} {t("landing.heroTitleLine2")}
+            <br />
+            {t("landing.heroTitleLine3")}
+          </h1>
+          <p className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-[#57534E] sm:text-lg">
+            {t("landing.heroSubtitle")}
+          </p>
+          <div className="mb-5 flex flex-wrap items-center justify-center gap-4">
+            {!isSignedIn && (
+              <Link
+                to="/auth"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
+              >
+                {t("landing.registerBusiness")}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            )}
+            <Link
+              to="/"
+              hash="solutions"
+              className={cn(
+                "inline-flex items-center rounded-lg px-6 py-3 text-sm font-medium transition-colors",
+                isSignedIn
+                  ? "bg-[#B45309] text-white shadow-sm hover:bg-[#92400E]"
+                  : "border border-[#E5E2DC] bg-white text-[#1C1917] hover:bg-[#FAF9F6]",
+              )}
+            >
+              {t("landing.exploreFeatures")}
+            </Link>
           </div>
+          <p className="text-sm text-[#57534E]">{t("landing.trustLine")}</p>
         </section>
+
+        <MethodologyBlueprint />
 
         <ConsultationJourney />
 
