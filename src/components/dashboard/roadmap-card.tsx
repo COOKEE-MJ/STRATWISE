@@ -1,6 +1,7 @@
 import { Star, Users } from "lucide-react";
 import { useState } from "react";
 
+import { InfoButton } from "@/components/InfoButton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ROADMAP, type RoadmapPhase } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,20 @@ export function RoadmapCard({
       <div className="flex flex-col gap-5 border-b px-5 py-5 lg:flex-row lg:items-start lg:justify-between sm:px-6">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl font-bold tracking-tight text-foreground">
-              {activePhase.planTitle}
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-xl font-bold tracking-tight text-foreground">
+                {activePhase.planTitle}
+              </h2>
+              {activePhase.id === "d30" ? (
+                <InfoButton
+                  label="About 30-Day Stabilization Plan"
+                  title="30-Day Stabilization Plan"
+                >
+                  Immediate tactical action items focused on quick cash protection and clearing
+                  stagnant inventory.
+                </InfoButton>
+              ) : null}
+            </div>
             {activePhase.recommended && (
               <span
                 className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#B45309]"
@@ -58,10 +70,17 @@ export function RoadmapCard({
             {activePhase.tags.map((tag) => (
               <span
                 key={tag.label}
-                className="inline-flex items-center rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-foreground tabular-nums"
+                className="inline-flex items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-foreground tabular-nums"
               >
-                <span className="text-muted-foreground">{tag.label}:&nbsp;</span>
-                {tag.value}
+                <span>
+                  <span className="text-muted-foreground">{tag.label}:&nbsp;</span>
+                  {tag.value}
+                </span>
+                {tag.label === "Estimated Impact" ? (
+                  <InfoButton label="About Estimated Impact" title="Estimated Impact">
+                    Combined estimated savings and unlocked cash from completing the 3 tasks.
+                  </InfoButton>
+                ) : null}
               </span>
             ))}
           </div>
@@ -125,12 +144,23 @@ export function RoadmapCard({
                   className="mt-0.5 size-5 rounded-md border-border data-[state=checked]:border-[#10B981] data-[state=checked]:bg-[#10B981] data-[state=checked]:text-white"
                 />
                 <div className="min-w-0 flex-1">
-                  <label
-                    htmlFor={key}
-                    className="block cursor-pointer text-sm font-semibold text-[#1C1917]"
-                  >
-                    {task.title}
-                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <label
+                      htmlFor={key}
+                      className="cursor-pointer text-sm font-semibold text-[#1C1917]"
+                    >
+                      {task.title}
+                    </label>
+                    {task.title.toLowerCase().includes("supplier payment terms") ? (
+                      <InfoButton
+                        label="About auditing supplier payment terms"
+                        title="Audit supplier payment terms"
+                      >
+                        Negotiating longer payment terms (e.g., from 30 days to 45 or 60 days) keeps
+                        cash in your bank account longer before paying vendors.
+                      </InfoButton>
+                    ) : null}
+                  </div>
                   <p className="mt-1 text-sm text-[#57534E]">
                     <span className="font-semibold text-[#1C1917]">What to do:</span>{" "}
                     {task.instruction}

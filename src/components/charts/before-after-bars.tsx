@@ -1,4 +1,12 @@
+import { InfoButton } from "@/components/InfoButton";
 import type { ImpactRow } from "@/lib/workspace-data";
+
+const METRIC_INFO: Record<string, string> = {
+  "Repeat Purchase Rate":
+    "Percentage of customers who buy from you more than once. Higher rate means lower marketing costs.",
+  "Inventory Turnover":
+    "How many times your stock is sold and replaced per year. Higher turnover means money isn't sitting dead on shelves.",
+};
 
 const SERIES = [
   { key: "baseline", label: "Baseline", color: "#B45309" },
@@ -44,8 +52,13 @@ export function BeforeAfterBars({
 
           return (
             <div key={row.metric} className="flex min-w-0 flex-col">
-              <h3 className="mb-3 text-center text-sm font-semibold text-foreground">
-                {row.metric}
+              <h3 className="mb-3 flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-foreground">
+                <span>{row.metric}</span>
+                {METRIC_INFO[row.metric] ? (
+                  <InfoButton label={`About ${row.metric}`} title={row.metric}>
+                    {METRIC_INFO[row.metric]}
+                  </InfoButton>
+                ) : null}
               </h3>
 
               <div className="relative h-44 px-2 pt-6">

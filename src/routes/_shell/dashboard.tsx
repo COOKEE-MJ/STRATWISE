@@ -9,7 +9,8 @@ import { RoadmapCard } from "@/components/dashboard/roadmap-card";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { ExportDossierButton } from "@/components/ExportDossierModal";
-import { PageHeader, Panel } from "@/components/page-header";
+import { InfoButton } from "@/components/InfoButton";
+import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { useAppState } from "@/lib/app-state";
@@ -56,6 +57,15 @@ const SWOT_BADGE: Record<string, { className: string; Icon: typeof ShieldCheck }
   Weaknesses: { className: "bg-[#FEE2E2] text-[#B91C1C]", Icon: Flag },
   Opportunities: { className: "bg-[#E0F2FE] text-[#0369A1]", Icon: Target },
   Threats: { className: "bg-[#FEF3C7] text-[#B45309]", Icon: TriangleAlert },
+};
+
+const KPI_INFO: Record<string, string> = {
+  "Gross Margin":
+    "Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%.",
+  "Slow-Moving Stock":
+    "Inventory sitting on shelves for >60/90 days without selling. High slow-moving stock ties up cash that could be used elsewhere.",
+  "Forecast Confidence":
+    "How reliable the AI predictions are, based on how complete and accurate your entered business numbers are.",
 };
 
 function DashboardPage() {
@@ -140,7 +150,14 @@ function DashboardPage() {
                   data-testid="kpi-card"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{kpi.label}</span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                      <span>{kpi.label}</span>
+                      {KPI_INFO[kpi.label] ? (
+                        <InfoButton label={`About ${kpi.label}`} title={kpi.label}>
+                          {KPI_INFO[kpi.label]}
+                        </InfoButton>
+                      ) : null}
+                    </span>
                     <TrustTag level={kpi.tag} />
                   </div>
                   <div className="mt-2 grid grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-3">
@@ -168,7 +185,17 @@ function DashboardPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Forecast & Outcome Scenarios (90-Day Outlook)" className="min-w-0">
+            <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
+              <div className="mb-4 flex items-center gap-1.5">
+                <h2 className="font-semibold">Forecast &amp; Outcome Scenarios (90-Day Outlook)</h2>
+                <InfoButton
+                  label="About Forecast & Outcome Scenarios"
+                  title="90-Day Outcome Scenarios"
+                >
+                  Simulates cash flow path based on implementing recommended strategies (Expected)
+                  vs doing nothing (Downside).
+                </InfoButton>
+              </div>
               <div
                 role="tablist"
                 aria-label="Scenario"
@@ -222,13 +249,19 @@ function DashboardPage() {
               >
                 Adjust assumptions in the simulator →
               </Link>
-            </Panel>
+            </section>
 
             <section className="rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4">
-                <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  SWOT Analysis · Root Cause Diagnosis
-                </h2>
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-base font-semibold tracking-tight text-foreground">
+                    SWOT Analysis · Root Cause Diagnosis
+                  </h2>
+                  <InfoButton label="About SWOT Analysis" title="SWOT Analysis">
+                    AI synthesis of strengths, weaknesses, opportunities, and threats based on your
+                    uploaded data.
+                  </InfoButton>
+                </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   AI-synthesized from uploaded transaction &amp; inventory data
                 </p>
@@ -269,7 +302,17 @@ function DashboardPage() {
             </section>
           </div>
 
-          <Panel title="Ranked Strategy Recommendations">
+          <section className="rounded-xl border bg-card p-5 shadow-card">
+            <div className="mb-4 flex items-center gap-1.5">
+              <h2 className="font-semibold">Ranked Strategy Recommendations</h2>
+              <InfoButton
+                label="About Ranked Strategy Recommendations"
+                title="Ranked Strategy Recommendations"
+              >
+                Strategies are ordered by priority. Rank #1 offers the fastest cash flow relief with
+                the lowest risk and upfront cost.
+              </InfoButton>
+            </div>
             <div className="grid gap-5 lg:grid-cols-3">
               {RECOMMENDATIONS.map((rec) => (
                 <article
@@ -287,7 +330,14 @@ function DashboardPage() {
                         tone={b.tone}
                         className="px-3 py-1 text-[13px] font-medium"
                       >
-                        {b.label}: {b.level}
+                        <span>
+                          {b.label}: {b.level}
+                        </span>
+                        {b.label === "Impact" ? (
+                          <InfoButton label="About Impact rating" title="Impact Rating">
+                            Estimated financial lift vs operational difficulty.
+                          </InfoButton>
+                        ) : null}
                       </Pill>
                     ))}
                   </div>
@@ -298,15 +348,21 @@ function DashboardPage() {
                 </article>
               ))}
             </div>
-          </Panel>
+          </section>
 
           <RoadmapCard roadmapDone={roadmapDone} onToggleTask={toggleRoadmap} />
 
           <section className="rounded-xl border bg-card p-5 shadow-card">
             <div className="mb-3">
-              <h2 className="text-base font-semibold tracking-tight text-foreground">
-                KPI Impact Comparison
-              </h2>
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
+                  KPI Impact Comparison
+                </h2>
+                <InfoButton label="About KPI Impact Comparison" title="KPI Impact Comparison">
+                  Tracks how much your key business metrics improve from your starting point
+                  (Baseline) to now (Actual) vs your 90-day goal (Target).
+                </InfoButton>
+              </div>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Baseline vs. Current Actual vs. 90-Day Target
               </p>
