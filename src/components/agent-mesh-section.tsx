@@ -1,6 +1,4 @@
-import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   ChartPie,
   Check,
   Compass,
@@ -93,27 +91,17 @@ export function AgentMeshSection() {
     <section id="agents" className="scroll-mt-16 border-t border-[#E5E2DC] bg-[#F6F5F2]">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-12">
         {/* Section header row */}
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold tracking-wider text-[#B45309] uppercase">
-              THE STRATWISE MULTI-AGENT MESH
-            </p>
-            <h2 className="font-heading mt-2 text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
-              Six specialist agents, one orchestrator
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
-              The Central AI Orchestrator coordinates your request, assigns tasks across all 6
-              specialist agents (A-F), combines findings, and asks for missing info before delivery.
-            </p>
-          </div>
-
-          <Link
-            to="/agents"
-            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg border border-[#E5E2DC] bg-white px-4 py-2.5 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#FAF9F6]"
-          >
-            View Agent Flow
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-[#B45309] uppercase">
+            THE STRATWISE MULTI-AGENT MESH
+          </p>
+          <h2 className="font-heading mt-2 text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
+            Six specialist agents, one orchestrator
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
+            The Central AI Orchestrator coordinates your request, assigns tasks across all 6
+            specialist agents (A-F), combines findings, and asks for missing info before delivery.
+          </p>
         </div>
 
         {/* 6-card specialist grid */}
