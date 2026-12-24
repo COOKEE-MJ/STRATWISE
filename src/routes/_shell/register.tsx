@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState, type Priority } from "@/lib/app-state";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +72,7 @@ const PRIORITIES: { id: Priority; desc: string; Icon: typeof TrendingUp }[] = [
 const STEPS = ["Registration", "Data Upload", "Agent Consultation", "Strategy Dashboard"];
 
 function RegisterPage() {
+  const { t } = useLanguage();
   const { business, isRegistered, updateBusiness, registerBusiness } = useAppState();
   const navigate = useNavigate();
   const [nameError, setNameError] = useState("");
@@ -91,7 +93,7 @@ function RegisterPage() {
   return (
     <>
       <PageHeader
-        title="Step 1 of 4 - Business Registration & Priority Setup"
+        title={t("setup.pageTitle")}
         badge={
           isRegistered ? (
             <Pill tone="positive">Registered Profile · All Tabs Unlocked</Pill>
@@ -133,16 +135,13 @@ function RegisterPage() {
 
         <form className="rounded-xl border bg-card shadow-card" onSubmit={handleSubmit}>
           <div className="border-b p-5 sm:px-6">
-            <h2 className="text-xl font-semibold tracking-tight">Tell us about your business</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Provide basic business details to help our AI agents contextualize your market and
-              operational environment.
-            </p>
+            <h2 className="text-xl font-semibold tracking-tight">{t("setup.cardTitle")}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t("setup.cardSubtitle")}</p>
           </div>
           <div className="space-y-6 p-5 sm:px-6">
             <div className="grid gap-4 sm:grid-cols-2" data-tour="setup-core-details">
               <div className="space-y-1.5">
-                <Label htmlFor="biz-name">Business Name</Label>
+                <Label htmlFor="biz-name">{t("setup.businessName")}</Label>
                 <Input
                   id="biz-name"
                   value={business.name}
@@ -162,7 +161,7 @@ function RegisterPage() {
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Label htmlFor="biz-industry">Industry / Category</Label>
+                  <Label htmlFor="biz-industry">{t("setup.industry")}</Label>
                   <InfoButton label="About Industry / Category" title="Industry / Category">
                     Helps our AI compare your margins, costs, and trends against similar businesses
                     in your sector.
@@ -186,7 +185,7 @@ function RegisterPage() {
               </div>
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
-                  <Label htmlFor="biz-stage">Business Stage</Label>
+                  <Label htmlFor="biz-stage">{t("setup.stage")}</Label>
                   <InfoButton label="About Business Stage" title="Business Stage">
                     <ul className="list-disc space-y-1 pl-4">
                       <li>
@@ -218,7 +217,7 @@ function RegisterPage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="biz-city">City / Location</Label>
+                <Label htmlFor="biz-city">{t("setup.city")}</Label>
                 <Input
                   id="biz-city"
                   value={business.city}
@@ -231,7 +230,7 @@ function RegisterPage() {
 
             <fieldset data-tour="setup-priority">
               <legend className="flex items-center gap-1.5 text-sm font-medium">
-                <span>What is your primary strategic priority? (Select one)</span>
+                <span>{t("setup.priorityLegend")}</span>
                 <InfoButton
                   label="About Primary Strategic Priority"
                   title="Primary Strategic Priority"
@@ -275,9 +274,7 @@ function RegisterPage() {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
-                <Label htmlFor="biz-challenge">
-                  What is your biggest business challenge or goal right now?
-                </Label>
+                <Label htmlFor="biz-challenge">{t("setup.challengeLabel")}</Label>
                 <InfoButton
                   label="About Biggest Business Challenge or Goal"
                   title="What to write here"
@@ -300,7 +297,7 @@ function RegisterPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t p-5 sm:px-6">
             <Button asChild variant="outline">
               <Link to="/">
-                <ArrowLeft /> Back to Home
+                <ArrowLeft /> {t("setup.backHome")}
               </Link>
             </Button>
             <Button
@@ -309,8 +306,7 @@ function RegisterPage() {
               data-testid="register-submit"
               data-tour="setup-submit"
             >
-              {isRegistered ? "Save Changes & Continue" : "Register & Continue to Data Upload"}{" "}
-              <ArrowRight />
+              {isRegistered ? t("setup.submitEdit") : t("setup.submitNew")} <ArrowRight />
             </Button>
           </div>
         </form>

@@ -18,6 +18,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { getLunaReply, LUNA_GREETING, LUNA_SETUP_CHIPS, LUNA_WORKSPACE_CHIPS } from "@/lib/luna-kb";
 import { dispatchReplayScreenTour } from "@/lib/tourState";
@@ -90,6 +91,7 @@ function writeWindowPrefs(size: WindowSize, maximized: boolean): void {
 }
 
 export function LunaGuide() {
+  const { t } = useLanguage();
   const { isRegistered } = useAppState();
   const [open, setOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
@@ -237,7 +239,7 @@ export function LunaGuide() {
         className="fixed right-6 bottom-6 z-50 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#B45309] px-4 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#92400E] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none print:hidden"
       >
         <MessageCircle className="size-4" aria-hidden="true" />
-        Ask Luna
+        {t("luna.askLuna")}
       </button>
     );
   }
@@ -287,10 +289,10 @@ export function LunaGuide() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-sm font-semibold">Luna · Assistant Guide</h2>
+                <h2 className="truncate text-sm font-semibold">{t("luna.title")}</h2>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#14532D] px-2 py-0.5 text-xs font-medium text-[#86EFAC]">
                   <span className="size-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
-                  Online
+                  {t("luna.online")}
                 </span>
               </div>
             </div>
@@ -331,9 +333,7 @@ export function LunaGuide() {
           </div>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="text-xs text-[#C7C1B8]">
-            Ask about how to use the app, where to find things, or features
-          </p>
+          <p className="text-xs text-[#C7C1B8]">{t("luna.subtitle")}</p>
           <button
             type="button"
             onClick={() => {
@@ -344,7 +344,7 @@ export function LunaGuide() {
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#3D3630] bg-[#241F1B] px-2 py-0.5 text-[11px] font-medium text-[#FDE68A] transition-colors hover:bg-[#2F2924] hover:text-white"
           >
             <Compass className="size-3" aria-hidden="true" />
-            Replay tour
+            {t("luna.replayTour")}
           </button>
         </div>
       </header>
@@ -400,8 +400,8 @@ export function LunaGuide() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ask Luna about navigating, features, or help..."
-          aria-label="Ask Luna"
+          placeholder={t("luna.placeholder")}
+          aria-label={t("luna.askLuna")}
           className="h-9 min-w-0 flex-1 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-3 text-xs text-[#1C1917] placeholder:text-[#78716C] focus:border-[#B45309] focus:outline-none"
         />
         <button

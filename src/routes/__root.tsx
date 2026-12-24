@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppStateProvider } from "@/lib/app-state";
 import { assetUrl } from "@/lib/asset-url";
 import { Toaster } from "@/components/ui/sonner";
+import { LanguageProvider } from "@/i18n/LanguageContext";
 
 function NotFoundComponent() {
   return (
@@ -141,10 +142,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppStateProvider>
-        <Outlet />
-        <Toaster position="bottom-right" />
-      </AppStateProvider>
+      <LanguageProvider>
+        <AppStateProvider>
+          <Outlet />
+          <Toaster position="bottom-right" />
+        </AppStateProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

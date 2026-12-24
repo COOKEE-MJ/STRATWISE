@@ -12,6 +12,7 @@ import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import {
   BASELINE_INPUTS,
@@ -134,6 +135,7 @@ function SliderRow({
 }
 
 function ScenariosPage() {
+  const { t } = useLanguage();
   const { hasIntakeData, intakeSource, completeness, simInputs, setSimInputs } = useAppState();
   const [draft, setDraft] = useState<SimInputs>(simInputs);
   const sim = simulate(simInputs);
@@ -144,7 +146,7 @@ function ScenariosPage() {
   return (
     <>
       <PageHeader
-        title="Decision & Risk Simulator"
+        title={t("simulator.pageTitle")}
         badge={
           hasIntakeData ? (
             <Pill>Live Simulation Mode</Pill>
@@ -172,7 +174,7 @@ function ScenariosPage() {
                 toast("Reset to the baseline plan");
               }}
             >
-              <RotateCcw /> Reset Baseline
+              <RotateCcw /> {t("simulator.resetBaseline")}
             </Button>
           </>
         )}
@@ -344,7 +346,7 @@ function ScenariosPage() {
                       toast.success("90-day forecast recalculated");
                     }}
                   >
-                    <RefreshCw /> Recalculate 90-Day Forecast
+                    <RefreshCw /> {t("simulator.recalculate")}
                   </Button>
                 </div>
               </div>

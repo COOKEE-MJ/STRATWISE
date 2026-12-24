@@ -2,6 +2,8 @@ import { useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useLanguage } from "@/i18n/LanguageContext";
+import type { TranslationKey } from "@/i18n/translations";
 import { useAppState } from "@/lib/app-state";
 import {
   getTourScreenIdForPath,
@@ -23,24 +25,25 @@ const VIEWPORT_MARGIN = 16;
 const SPOTLIGHT_PAD = 6;
 const CONNECTOR_GAP = 18;
 
-function pickEnglishVoice(): SpeechSynthesisVoice | null {
+function pickVoiceForLocale(targetLocale: string): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   try {
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
 
-    const isIndianEnglish = (v: SpeechSynthesisVoice) => {
+    const target = targetLocale.toLowerCase();
+    const targetPrefix = target.split("-")[0] || target;
+    const matchesTarget = (v: SpeechSynthesisVoice) => {
       const lang = v.lang.toLowerCase();
-      return lang === "en-in" || lang.startsWith("en-in");
+      return lang === target || lang.startsWith(`${targetPrefix}-`) || lang === targetPrefix;
     };
     const isEnglish = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("en");
-    const isNaturalEnIn = (v: SpeechSynthesisVoice) => /natural|online|neural|google/i.test(v.name);
-    const isNaturalEn = (v: SpeechSynthesisVoice) => /natural|online|google/i.test(v.name);
+    const isNatural = (v: SpeechSynthesisVoice) => /natural|online|neural|google/i.test(v.name);
 
     return (
-      voices.find((v) => isIndianEnglish(v) && isNaturalEnIn(v)) ||
-      voices.find((v) => isIndianEnglish(v)) ||
-      voices.find((v) => isEnglish(v) && isNaturalEn(v)) ||
+      voices.find((v) => matchesTarget(v) && isNatural(v)) ||
+      voices.find((v) => matchesTarget(v)) ||
+      voices.find((v) => isEnglish(v) && isNatural(v)) ||
       voices.find((v) => isEnglish(v)) ||
       voices[0] ||
       null
@@ -62,6 +65,7 @@ function cancelSpeech(): void {
 export function SpotlightTour() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { hydrated, isAuthenticated, demoSession } = useAppState();
+  const { t, voiceLang } = useLanguage();
   const screenId = useMemo(() => getTourScreenIdForPath(pathname), [pathname]);
   const email = demoSession?.email ?? "";
   const isFirstTimeSignup = demoSession?.isFirstTimeSignup === true;
@@ -81,19 +85,19 @@ export function SpotlightTour() {
   const cardRef = useRef<HTMLDivElement>(null);
   const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
 
-  // Load voices immediately and refresh asynchronously via voiceschanged.
+  // Load voices immediately and refresh asynchronously via voiceschanged or locale change.
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     const updateVoice = () => {
-      preferredVoiceRef.current = pickEnglishVoice();
+      preferredVoiceRef.current = pickVoiceForLocale(voiceLang);
     };
     updateVoice();
     synth.addEventListener?.("voiceschanged", updateVoice);
     return () => {
       synth.removeEventListener?.("voiceschanged", updateVoice);
     };
-  }, []);
+  }, [voiceLang]);
 
   const collectSteps = useCallback((id: NonNullable<typeof screenId>): TourStep[] => {
     const defs = SCREEN_TOURS[id];
@@ -106,23 +110,36 @@ export function SpotlightTour() {
     });
   }, []);
 
-  const speakStep = useCallback((step: TourStep) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(`${step.title}. ${step.description}`);
-      utterance.rate = 0.94;
-      utterance.pitch = 1.0;
-      const voice = preferredVoiceRef.current ?? pickEnglishVoice();
-      if (voice) utterance.voice = voice;
-      utterance.onstart = () => setSpeaking(true);
-      utterance.onend = () => setSpeaking(false);
-      utterance.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setSpeaking(false);
-    }
-  }, []);
+  const getStepText = useCallback(
+    (step: TourStep) => ({
+      title: t(`tour.${step.target}.title` as TranslationKey),
+      description: t(`tour.${step.target}.desc` as TranslationKey),
+    }),
+    [t],
+  );
+
+  const speakStep = useCallback(
+    (step: TourStep) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const text = getStepText(step);
+        const utterance = new SpeechSynthesisUtterance(`${text.title}. ${text.description}`);
+        utterance.lang = voiceLang;
+        utterance.rate = 0.94;
+        utterance.pitch = 1.0;
+        const voice = preferredVoiceRef.current ?? pickVoiceForLocale(voiceLang);
+        if (voice) utterance.voice = voice;
+        utterance.onstart = () => setSpeaking(true);
+        utterance.onend = () => setSpeaking(false);
+        utterance.onerror = () => setSpeaking(false);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setSpeaking(false);
+      }
+    },
+    [getStepText, voiceLang],
+  );
 
   // Listen for manual replay requests from Luna's header.
   useEffect(() => {
@@ -340,13 +357,14 @@ export function SpotlightTour() {
   }
 
   const isLast = stepIndex === availableSteps.length - 1;
+  const stepText = getStepText(currentStep);
 
   return (
     <div
       className="fixed inset-0 z-[60] print:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label={`Product tour: ${currentStep.title}`}
+      aria-label={`Product tour: ${stepText.title}`}
       data-testid="spotlight-tour"
     >
       {/* Dimmed overlay with rounded cutout + warm amber connector arrow */}
@@ -419,13 +437,13 @@ export function SpotlightTour() {
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold tracking-wide text-[#B45309]">
-            Step {stepIndex + 1} of {availableSteps.length}
+            {t("tour.stepCounter", { current: stepIndex + 1, total: availableSteps.length })}
           </span>
           <button
             type="button"
             onClick={handleToggleVoice}
-            aria-label={voiceEnabled ? "Mute tour narration" : "Read this step aloud"}
-            title={voiceEnabled ? "Mute tour narration" : "Read this step aloud"}
+            aria-label={voiceEnabled ? t("tour.muteVoice") : t("tour.unmuteVoice")}
+            title={voiceEnabled ? t("tour.muteVoice") : t("tour.unmuteVoice")}
             data-testid="tour-voice-toggle"
             className={cn(
               "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-xs font-medium transition-colors",
@@ -448,8 +466,8 @@ export function SpotlightTour() {
           </button>
         </div>
 
-        <h3 className="mt-2 text-base font-semibold text-[#1C1917]">{currentStep.title}</h3>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">{currentStep.description}</p>
+        <h3 className="mt-2 text-base font-semibold text-[#1C1917]">{stepText.title}</h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">{stepText.description}</p>
 
         <div className="mt-4 flex items-center justify-center gap-1.5" aria-hidden="true">
           {availableSteps.map((s, idx) => (
@@ -470,7 +488,7 @@ export function SpotlightTour() {
             data-testid="tour-skip"
             className="cursor-pointer text-xs font-medium text-[#78716C] hover:text-[#1C1917] hover:underline"
           >
-            Skip tour
+            {t("tour.skip")}
           </button>
           <div className="flex items-center gap-2">
             {stepIndex > 0 && (
@@ -479,7 +497,7 @@ export function SpotlightTour() {
                 onClick={handleBack}
                 className="cursor-pointer rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#F6F5F2]"
               >
-                Back
+                {t("tour.back")}
               </button>
             )}
             <button
@@ -488,7 +506,7 @@ export function SpotlightTour() {
               data-testid="tour-next"
               className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#B45309] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#92400E]"
             >
-              {isLast ? "Got it" : "Next"}
+              {isLast ? t("tour.gotIt") : t("tour.next")}
               {!isLast && <ArrowRight className="size-3.5" aria-hidden="true" />}
             </button>
           </div>

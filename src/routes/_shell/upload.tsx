@@ -24,6 +24,8 @@ import { Pill, SampleDataPill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
+import { useLanguage } from "@/i18n/LanguageContext";
+import type { TranslationKey } from "@/i18n/translations";
 import { useAppState, type ExtraFileKind, type ExtraUpload } from "@/lib/app-state";
 import { parseInrNumber } from "@/lib/manual-intake";
 import {
@@ -60,26 +62,26 @@ type IntakeTab = "manual" | "conversational" | "upload";
 
 const INTAKE_TABS: {
   id: IntakeTab;
-  title: string;
-  subtitle: string;
+  titleKey: TranslationKey;
+  subtitleKey: TranslationKey;
   Icon: typeof FilePenLine;
 }[] = [
   {
     id: "manual",
-    title: "Option 1: Quick Manual Entry",
-    subtitle: "Fill in key figures directly in 2 minutes",
+    titleKey: "upload.tabManual",
+    subtitleKey: "upload.tabManualSub",
     Icon: FilePenLine,
   },
   {
     id: "conversational",
-    title: "Option 2: Conversational Intake",
-    subtitle: "AI asks 4-5 questions about your numbers",
+    titleKey: "upload.tabConversational",
+    subtitleKey: "upload.tabConversationalSub",
     Icon: MessageSquare,
   },
   {
     id: "upload",
-    title: "Option 3: Upload Any File (Optional)",
-    subtitle: "Drop existing Excel, CSV, or POS bill export",
+    titleKey: "upload.tabFile",
+    subtitleKey: "upload.tabFileSub",
     Icon: FileUp,
   },
 ];
@@ -392,6 +394,7 @@ function AddFileCard({ density }: { density: GridDensity }) {
 }
 
 function UploadPage() {
+  const { t } = useLanguage();
   const {
     uploads,
     extraFiles,
@@ -441,7 +444,7 @@ function UploadPage() {
   return (
     <>
       <PageHeader
-        title="Business Information & Data Intake"
+        title={t("upload.pageTitle")}
         badge={
           <>
             <Pill>Active Session · Retail</Pill>
@@ -477,7 +480,7 @@ function UploadPage() {
           data-tour="upload-options"
           className="grid grid-cols-1 gap-2 rounded-xl border border-[#E5E2DC] bg-[#F6F5F2] p-1.5 md:grid-cols-3"
         >
-          {INTAKE_TABS.map(({ id, title, subtitle, Icon }) => {
+          {INTAKE_TABS.map(({ id, titleKey, subtitleKey, Icon }) => {
             const active = activeTab === id;
             return (
               <button
@@ -505,9 +508,9 @@ function UploadPage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-[#1C1917]">
-                    {title}
+                    {t(titleKey)}
                   </span>
-                  <span className="block truncate text-xs text-[#57534E]">{subtitle}</span>
+                  <span className="block truncate text-xs text-[#57534E]">{t(subtitleKey)}</span>
                 </span>
               </button>
             );
@@ -746,7 +749,7 @@ function UploadPage() {
             className="shrink-0 border border-[#F5D0A9] bg-[#FEF3C7] text-sm font-semibold text-[#92400E] hover:bg-[#FDE68A] hover:text-[#78350F]"
           >
             <Link to="/chat">
-              Proceed to Consultation Workspace
+              {t("upload.proceedToChat")}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>

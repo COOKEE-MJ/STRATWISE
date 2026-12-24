@@ -17,6 +17,7 @@ import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { parseInrNumber } from "@/lib/manual-intake";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,7 @@ type AuditCard = {
 };
 
 function InputAuditPage() {
+  const { t } = useLanguage();
   const {
     hasIntakeData,
     intakeSource,
@@ -185,7 +187,7 @@ function InputAuditPage() {
   return (
     <>
       <PageHeader
-        title="Input Audit"
+        title={t("audit.pageTitle")}
         subtitle="Plain-language checks on your submitted numbers before recommendations are shown"
       >
         {hasIntakeData ? (
@@ -224,17 +226,15 @@ function InputAuditPage() {
               <ClipboardCheck className="size-6" aria-hidden="true" />
             </span>
             <h2 className="font-heading mt-4 text-xl font-semibold text-[#1C1917]">
-              Waiting for your business numbers
+              {t("audit.emptyTitle")}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#57534E]">
-              Enter a few quick figures, answer guided questions, or upload a file on Data Upload.
-              Stratwise will check what looks complete and flag anything that still needs your input
-              before showing advice.
+              {t("audit.emptyDesc")}
             </p>
             <div className="mt-6 flex justify-center">
               <Button asChild variant="cta">
                 <Link to="/upload">
-                  Go to Data Upload <ArrowRight className="size-4" aria-hidden="true" />
+                  {t("audit.goToUpload")} <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </Button>
             </div>

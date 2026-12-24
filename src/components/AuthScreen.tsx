@@ -17,30 +17,32 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 
 type AuthMode = "signin" | "signup";
 
 const FEATURES = [
   {
-    title: "Owner-Only Access",
-    text: "No unauthorized access to private margins, revenue, and stock data.",
+    titleKey: "auth.feature1Title",
+    textKey: "auth.feature1Text",
     Icon: ShieldCheck,
   },
   {
-    title: "Isolated Workspace",
-    text: "Keeps distinct consultations and simulated forecasts partitioned securely.",
+    titleKey: "auth.feature2Title",
+    textKey: "auth.feature2Text",
     Icon: FolderLock,
   },
   {
-    title: "Audit-Ready Dossiers",
-    text: "Safe generation and export of your strategic advisory dossiers.",
+    titleKey: "auth.feature3Title",
+    textKey: "auth.feature3Text",
     Icon: FileCheck2,
   },
-];
+] as const;
 
 export function AuthScreen() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { hydrated, isAuthenticated, isRegistered, signInDemoAccount } = useAppState();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [ownerName, setOwnerName] = useState("");
@@ -103,25 +105,24 @@ export function AuthScreen() {
           <BrandLogo tone="dark" iconStyle="amber" size="md" />
 
           <h1 className="font-heading mt-12 text-3xl leading-[1.12] font-semibold tracking-tight text-[#F6F5F2] sm:text-4xl lg:mt-16">
-            Protect Your Business Intelligence
+            {t("auth.brandHeading")}
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#C7C1B8] sm:text-base">
-            Consultations, diagnostics, and 90-day cash flow strategies are securely isolated to
-            your verified owner account.
+            {t("auth.brandSubtitle")}
           </p>
 
           <ul className="mt-10 space-y-6">
             {FEATURES.map((f) => (
-              <li key={f.title} className="flex items-start gap-4">
+              <li key={f.titleKey} className="flex items-start gap-4">
                 <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#2E2924] bg-[#241F1B] text-[#D97706]">
                   <f.Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2 text-base font-semibold text-[#F6F5F2]">
                     <CheckCircle2 className="size-[18px] text-[#D97706]" aria-hidden="true" />
-                    {f.title}
+                    {t(f.titleKey)}
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-[#C7C1B8]">{f.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#C7C1B8]">{t(f.textKey)}</p>
                 </div>
               </li>
             ))}
@@ -129,7 +130,7 @@ export function AuthScreen() {
         </div>
 
         <p className="mt-12 border-t border-[#2E2924] pt-5 text-xs text-[#A8A29E]">
-          Securing SME strategy for over 1,200+ independent businesses.
+          {t("auth.brandFooter")}
         </p>
       </aside>
 
@@ -137,26 +138,24 @@ export function AuthScreen() {
       <main className="flex flex-col bg-[#F6F5F2] px-6 py-8 sm:px-12 lg:py-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[#1C1917]">
-            {isSignIn ? "Sign In to Stratwise" : "Create Owner Profile"}
+            {isSignIn ? t("auth.signInTitle") : t("auth.createProfileTitle")}
           </p>
           <button
             type="button"
             onClick={handleToggleMode}
             className="cursor-pointer text-xs font-semibold text-[#B45309] hover:underline"
           >
-            {isSignIn ? "Need an account? Create Profile" : "Already have an account? Sign In"}
+            {isSignIn ? t("auth.needAccount") : t("auth.haveAccount")}
           </button>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-md rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm sm:p-8">
             <h2 className="font-heading text-2xl font-semibold tracking-tight text-[#1C1917]">
-              {isSignIn ? "Sign In to Stratwise" : "Create Owner Profile"}
+              {isSignIn ? t("auth.signInTitle") : t("auth.createProfileTitle")}
             </h2>
             {!isSignIn && (
-              <p className="mt-1.5 text-sm text-[#57534E]">
-                Set up your owner profile to begin Business Setup (Step 1 of 4).
-              </p>
+              <p className="mt-1.5 text-sm text-[#57534E]">{t("auth.createProfileSubtitle")}</p>
             )}
 
             {showForgotNotice ? (
@@ -170,13 +169,9 @@ export function AuthScreen() {
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-semibold text-[#1C1917]">
-                      Password recovery requires backend auth
-                    </p>
+                    <p className="font-semibold text-[#1C1917]">{t("auth.forgotTitle")}</p>
                     <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
-                      This frontend runs in local preview mode and does not store passwords or send
-                      reset emails. You can return to Sign In or create/switch to a new demo owner
-                      profile below.
+                      {t("auth.forgotBody")}
                     </p>
                   </div>
                 </div>
@@ -187,7 +182,7 @@ export function AuthScreen() {
                     onClick={() => setShowForgotNotice(false)}
                     className="bg-[#B45309] text-white hover:bg-[#92400E]"
                   >
-                    Back to Sign In
+                    {t("auth.backToSignIn")}
                   </Button>
                   <Button
                     type="button"
@@ -199,7 +194,7 @@ export function AuthScreen() {
                       setError("");
                     }}
                   >
-                    Create Demo Profile
+                    {t("auth.createDemoProfile")}
                   </Button>
                 </div>
               </div>
@@ -207,13 +202,13 @@ export function AuthScreen() {
               <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
                 {!isSignIn && (
                   <div className="space-y-1.5">
-                    <Label htmlFor="auth-owner-name">Owner Name</Label>
+                    <Label htmlFor="auth-owner-name">{t("auth.ownerName")}</Label>
                     <Input
                       id="auth-owner-name"
                       type="text"
                       value={ownerName}
                       maxLength={80}
-                      placeholder="e.g., Arjun Mehta"
+                      placeholder={t("auth.ownerNamePlaceholder")}
                       onChange={(e) => setOwnerName(e.target.value)}
                       className="h-10 border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
                     />
@@ -221,7 +216,7 @@ export function AuthScreen() {
                 )}
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="auth-email">Email Address</Label>
+                  <Label htmlFor="auth-email">{t("auth.emailLabel")}</Label>
                   <div className="relative flex items-center">
                     <Mail
                       className="pointer-events-none absolute left-3 size-4 text-[#78716C]"
@@ -232,7 +227,7 @@ export function AuthScreen() {
                       type="email"
                       autoComplete="email"
                       value={email}
-                      placeholder="owner@yourstore.com"
+                      placeholder={t("auth.emailPlaceholder")}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (error) setError("");
@@ -244,7 +239,7 @@ export function AuthScreen() {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="auth-password">Password</Label>
+                    <Label htmlFor="auth-password">{t("auth.passwordLabel")}</Label>
                     {isSignIn && (
                       <button
                         type="button"
@@ -254,7 +249,7 @@ export function AuthScreen() {
                         }}
                         className="cursor-pointer text-xs font-medium text-[#B45309] hover:underline"
                       >
-                        Forgot password?
+                        {t("auth.forgotPassword")}
                       </button>
                     )}
                   </div>
@@ -264,7 +259,7 @@ export function AuthScreen() {
                       type={showPassword ? "text" : "password"}
                       autoComplete={isSignIn ? "current-password" : "new-password"}
                       value={password}
-                      placeholder="Enter your password"
+                      placeholder={t("auth.passwordPlaceholder")}
                       onChange={(e) => {
                         setPassword(e.target.value);
                         if (error) setError("");
@@ -292,7 +287,7 @@ export function AuthScreen() {
                     onCheckedChange={(v) => setRemember(v === true)}
                     className="data-[state=checked]:border-[#B45309] data-[state=checked]:bg-[#B45309]"
                   />
-                  <span>Remember this device for 30 days</span>
+                  <span>{t("auth.rememberDevice")}</span>
                 </label>
 
                 {error && (
@@ -306,7 +301,7 @@ export function AuthScreen() {
                   data-testid="auth-submit"
                   className="h-10 w-full bg-[#B45309] text-sm font-semibold text-white hover:bg-[#92400E]"
                 >
-                  {isSignIn ? "Sign In & Continue" : "Create Profile & Continue"}
+                  {isSignIn ? t("auth.signInContinue") : t("auth.createContinue")}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
 
@@ -315,18 +310,14 @@ export function AuthScreen() {
                     <span className="w-full border-t border-stone-200" />
                   </div>
                   <div className="relative flex justify-center text-xs">
-                    <span className="bg-white px-3 text-stone-500">or</span>
+                    <span className="bg-white px-3 text-stone-500">{t("auth.or")}</span>
                   </div>
                 </div>
 
                 <div className="space-y-2.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      setOauthNotice(
-                        "Google sign-in requires the backend auth service. Use the form above for local preview mode.",
-                      )
-                    }
+                    onClick={() => setOauthNotice(t("auth.googleNotice"))}
                     className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-stone-200 bg-white px-4 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#F6F5F2]"
                   >
                     <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -347,15 +338,11 @@ export function AuthScreen() {
                         d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                       />
                     </svg>
-                    Continue with Google
+                    {t("auth.continueGoogle")}
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      setOauthNotice(
-                        "LinkedIn sign-in requires the backend auth service. Use the form above for local preview mode.",
-                      )
-                    }
+                    onClick={() => setOauthNotice(t("auth.linkedInNotice"))}
                     className="flex h-10 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-stone-200 bg-white px-4 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#F6F5F2]"
                   >
                     <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -364,7 +351,7 @@ export function AuthScreen() {
                         d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"
                       />
                     </svg>
-                    Continue with LinkedIn
+                    {t("auth.continueLinkedIn")}
                   </button>
                 </div>
 
@@ -385,14 +372,12 @@ export function AuthScreen() {
                 onClick={handleToggleMode}
                 className="cursor-pointer text-xs font-medium text-[#57534E] hover:text-[#1C1917] hover:underline"
               >
-                {isSignIn
-                  ? "New to Stratwise? Create Owner Profile"
-                  : "Already have an account? Sign In"}
+                {isSignIn ? t("auth.newToStratwise") : t("auth.haveAccount")}
               </button>
             </div>
 
             <p className="mt-5 border-t border-[#E5E2DC] pt-4 text-center text-xs leading-relaxed text-[#78716C]">
-              Local preview mode - passwords are not stored in the browser.
+              {t("auth.localPreviewNote")}
             </p>
           </div>
         </div>

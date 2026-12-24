@@ -13,6 +13,7 @@ import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { inr, SCENARIO_IDS, simulate, type RiskLabel, type ScenarioId } from "@/lib/simulator";
 import { IMPACT, KPIS, RECOMMENDATIONS, SWOT } from "@/lib/workspace-data";
@@ -69,6 +70,7 @@ const KPI_INFO: Record<string, string> = {
 };
 
 function DashboardPage() {
+  const { t } = useLanguage();
   const {
     business,
     hasIntakeData,
@@ -87,7 +89,7 @@ function DashboardPage() {
   return (
     <>
       <PageHeader
-        title="Results & Strategy Dashboard"
+        title={t("dashboard.pageTitle")}
         badge={<Pill>{business.priority} Focus - Retail</Pill>}
       >
         {hasIntakeData ? (
@@ -111,7 +113,7 @@ function DashboardPage() {
           className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
         >
           <Link to="/chat">
-            <MessageSquare /> Ask Follow-up in Chat
+            <MessageSquare /> {t("dashboard.askFollowUp")}
           </Link>
         </Button>
         {hasIntakeData && (
@@ -122,7 +124,7 @@ function DashboardPage() {
               onClick={toggleEvidence}
               className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
             >
-              <FileText /> Citations &amp; Sources
+              <FileText /> {t("dashboard.citations")}
             </Button>
             <div data-tour="dashboard-export">
               <ExportDossierButton />
@@ -309,7 +311,7 @@ function DashboardPage() {
             data-tour="dashboard-recommendations"
           >
             <div className="mb-4 flex items-center gap-1.5">
-              <h2 className="font-semibold">Ranked Strategy Recommendations</h2>
+              <h2 className="font-semibold">{t("dashboard.rankedRecs")}</h2>
               <InfoButton
                 label="About Ranked Strategy Recommendations"
                 title="Ranked Strategy Recommendations"
@@ -363,7 +365,7 @@ function DashboardPage() {
             <div className="mb-3">
               <div className="flex items-center gap-1.5">
                 <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  KPI Impact Comparison
+                  {t("dashboard.kpiComparison")}
                 </h2>
                 <InfoButton label="About KPI Impact Comparison" title="KPI Impact Comparison">
                   Tracks how much your key business metrics improve from your starting point

@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 
 import { BrandLogo } from "@/components/brand";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -26,25 +27,48 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useLanguage } from "@/i18n/LanguageContext";
+import type { TranslationKey } from "@/i18n/translations";
 import { useAppState } from "@/lib/app-state";
 import { LOCKED_TAB_MESSAGE } from "@/lib/workflow-gates";
 import { cn } from "@/lib/utils";
 
-export const NAV_ITEMS = [
-  { title: "Overview", to: "/", icon: House },
-  { title: "Business Setup", to: "/register", icon: Briefcase },
-  { title: "Data Upload", to: "/upload", icon: Upload },
-  { title: "Consultation Workspace", to: "/chat", icon: MessageSquare },
-  { title: "Input Audit", to: "/agents", icon: ClipboardCheck },
-  { title: "Strategy Dashboard", to: "/dashboard", icon: ChartColumn },
-  { title: "Decision & Risk Simulator", to: "/scenarios", icon: TrendingUp },
-] as const;
+export const NAV_ITEMS: readonly {
+  title: string;
+  labelKey: TranslationKey;
+  to: "/" | "/register" | "/upload" | "/chat" | "/agents" | "/dashboard" | "/scenarios";
+  icon: typeof House;
+}[] = [
+  { title: "Overview", labelKey: "nav.overview", to: "/", icon: House },
+  { title: "Business Setup", labelKey: "nav.businessSetup", to: "/register", icon: Briefcase },
+  { title: "Data Upload", labelKey: "nav.dataUpload", to: "/upload", icon: Upload },
+  {
+    title: "Consultation Workspace",
+    labelKey: "nav.consultationWorkspace",
+    to: "/chat",
+    icon: MessageSquare,
+  },
+  { title: "Input Audit", labelKey: "nav.inputAudit", to: "/agents", icon: ClipboardCheck },
+  {
+    title: "Strategy Dashboard",
+    labelKey: "nav.strategyDashboard",
+    to: "/dashboard",
+    icon: ChartColumn,
+  },
+  {
+    title: "Decision & Risk Simulator",
+    labelKey: "nav.decisionSimulator",
+    to: "/scenarios",
+    icon: TrendingUp,
+  },
+];
 
 export function AppSidebar() {
   const { state, isMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { isRegistered, hasUploadedData, businessLabel, sampleLoaded, signOutBusiness } =
     useAppState();
 
@@ -76,6 +100,7 @@ export function AppSidebar() {
               {NAV_ITEMS.map((item) => {
                 const active = pathname === item.to;
                 const locked = !isRegistered && item.to !== "/register";
+                const label = t(item.labelKey);
 
                 if (locked) {
                   return (
@@ -83,14 +108,14 @@ export function AppSidebar() {
                       <SidebarMenuButton
                         type="button"
                         aria-disabled="true"
-                        tooltip={`${item.title} - ${LOCKED_TAB_MESSAGE}`}
+                        tooltip={`${label} - ${LOCKED_TAB_MESSAGE}`}
                         title={LOCKED_TAB_MESSAGE}
                         onClick={handleLockedClick}
                         data-locked="true"
                         className="h-9 cursor-not-allowed text-sidebar-foreground/45 hover:bg-transparent hover:text-sidebar-foreground/45 active:bg-transparent active:text-sidebar-foreground/45"
                       >
                         <item.icon className="opacity-60" />
-                        <span className="flex-1 truncate">{item.title}</span>
+                        <span className="flex-1 truncate">{label}</span>
                         {!collapsed && (
                           <Lock className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
                         )}
@@ -104,12 +129,12 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       asChild
                       isActive={active}
-                      tooltip={item.title}
+                      tooltip={label}
                       className="h-9 data-[active=true]:bg-copper/25 data-[active=true]:text-copper-light"
                     >
                       <Link to={item.to}>
                         <item.icon />
-                        <span className="flex-1 truncate">{item.title}</span>
+                        <span className="flex-1 truncate">{label}</span>
                         {active && !collapsed && (
                           <span
                             className="size-1.5 shrink-0 rounded-full bg-copper-light"
@@ -125,7 +150,10 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t border-sidebar-border">
+      <SidebarFooter className="space-y-2 border-t border-sidebar-border">
+        <div className={collapsed ? "flex justify-center" : ""}>
+          <LanguageSwitcher variant="sidebar" compact={collapsed} align="start" />
+        </div>
         {!collapsed ? (
           isRegistered ? (
             <div
@@ -144,10 +172,10 @@ export function AppSidebar() {
                     )}
                   />
                   {sampleLoaded
-                    ? "Sample Data Mode: Active"
+                    ? t("nav.sampleDataActive")
                     : hasUploadedData
-                      ? "Uploaded Data: Active"
-                      : "Registered · Upload data next"}
+                      ? t("nav.uploadedDataActive")
+                      : t("nav.registeredUploadNext")}
                 </div>
               </div>
               <Button
@@ -159,7 +187,7 @@ export function AppSidebar() {
                 className="h-8 w-full border-sidebar-border bg-transparent text-xs text-sidebar-foreground hover:bg-sidebar hover:text-sidebar-accent-foreground"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
-                Sign Out / Switch Business
+                {t("nav.signOutSwitch")}
               </Button>
             </div>
           ) : (
@@ -169,10 +197,10 @@ export function AppSidebar() {
             >
               <div className="flex items-center gap-1.5 truncate text-xs font-medium text-sidebar-accent-foreground">
                 <Lock className="size-3 shrink-0 text-copper-light" aria-hidden="true" />
-                No Business Registered
+                {t("nav.noBusinessRegistered")}
               </div>
               <div className="mt-0.5 text-xs text-sidebar-foreground/75">
-                Complete setup to unlock all tabs
+                {t("nav.completeSetupToUnlock")}
               </div>
             </div>
           )
@@ -180,8 +208,8 @@ export function AppSidebar() {
           isRegistered && (
             <SidebarMenuButton
               type="button"
-              tooltip="Sign Out / Switch Business"
-              aria-label="Sign Out / Switch Business"
+              tooltip={t("nav.signOutSwitch")}
+              aria-label={t("nav.signOutSwitch")}
               onClick={handleSignOut}
               data-testid="sign-out-button"
               className="justify-center text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"

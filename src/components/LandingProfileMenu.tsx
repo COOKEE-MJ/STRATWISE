@@ -3,9 +3,11 @@ import { LogOut, MapPin, Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 
 export function LandingProfileMenu() {
+  const { t } = useLanguage();
   const { hydrated, isAuthenticated, demoSession, businessProfile, signOutBusiness } =
     useAppState();
   const [open, setOpen] = useState(false);
@@ -38,7 +40,7 @@ export function LandingProfileMenu() {
     return null;
   }
 
-  const displayName = businessProfile?.name?.trim() || "Business Setup Pending";
+  const displayName = businessProfile?.name?.trim() || t("landing.businessSetupPending");
   const initialSource = businessProfile?.name?.trim() || demoSession?.email?.trim() || "S";
   const initial = initialSource.charAt(0).toUpperCase();
   const location = businessProfile?.location?.trim() || "";
@@ -56,7 +58,7 @@ export function LandingProfileMenu() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="Open profile menu"
+        aria-label={t("landing.profileMenuAria")}
         aria-expanded={open}
         aria-haspopup="menu"
         data-testid="landing-profile-button"
@@ -81,7 +83,7 @@ export function LandingProfileMenu() {
             )}
             {priority && (
               <span className="mt-1 inline-flex items-center rounded-full border border-[#F5D0A9] bg-[#FEF3C7] px-2.5 py-0.5 text-xs font-medium text-[#92400E]">
-                Priority: {priority} Focus
+                {t("landing.priorityPrefix")} {priority}
               </span>
             )}
             {email && <p className="truncate pt-0.5 text-xs text-stone-500">{email}</p>}
@@ -97,7 +99,7 @@ export function LandingProfileMenu() {
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-[#1C1917] transition-colors hover:bg-[#F6F5F2]"
             >
               <Settings className="size-4 shrink-0 text-stone-500" aria-hidden="true" />
-              Edit Business Setup
+              {t("landing.editBusinessSetup")}
             </Link>
             <button
               type="button"
@@ -107,7 +109,7 @@ export function LandingProfileMenu() {
               className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-[#B45309] transition-colors hover:bg-[#FEF3C7]/60"
             >
               <LogOut className="size-4 shrink-0 text-[#B45309]" aria-hidden="true" />
-              Sign Out
+              {t("nav.signOut")}
             </button>
           </div>
         </div>

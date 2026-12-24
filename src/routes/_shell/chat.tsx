@@ -24,6 +24,7 @@ import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState, type ChatAnswer, type ChatMessage } from "@/lib/app-state";
 import { IMPACT, impactVariance } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
@@ -310,6 +311,7 @@ function AnswerCard({ message }: { message: ChatAnswer }) {
 }
 
 function FollowUpCard() {
+  const { t } = useLanguage();
   const { followUpApplied, applyFollowUp } = useAppState();
   return (
     <article
@@ -354,7 +356,7 @@ function FollowUpCard() {
             <Pill tone="positive">Dashboard &amp; forecast updated · added to Citations</Pill>
             <Button asChild size="sm" variant="outline">
               <Link to="/dashboard">
-                View Dashboard <ArrowRight />
+                {t("chat.viewDashboard")} <ArrowRight />
               </Link>
             </Button>
           </>
@@ -400,6 +402,7 @@ function Message({ m }: { m: ChatMessage }) {
 }
 
 function ChatPage() {
+  const { t } = useLanguage();
   const {
     hasIntakeData,
     intakeSource,
@@ -457,7 +460,7 @@ function ChatPage() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <PageHeader title="Consultation Workspace">
+      <PageHeader title={t("chat.pageTitle")}>
         {hasIntakeData ? (
           <>
             {isSample ? (
@@ -474,7 +477,7 @@ function ChatPage() {
                 onClick={toggleEvidence}
                 className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
               >
-                <FileText /> Evidence &amp; Sources ({evidenceCount})
+                <FileText /> {t("chat.evidenceSources")} ({evidenceCount})
               </Button>
               <InfoButton
                 label="About Evidence & Sources"
@@ -504,7 +507,7 @@ function ChatPage() {
         )}
         <Button asChild size="sm">
           <Link to="/dashboard">
-            View Dashboard <ArrowRight />
+            {t("chat.viewDashboard")} <ArrowRight />
           </Link>
         </Button>
       </PageHeader>

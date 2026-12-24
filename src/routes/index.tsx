@@ -15,6 +15,8 @@ import { AgentMeshSection } from "@/components/agent-mesh-section";
 import { BrandLogo } from "@/components/brand";
 import { ConsultationJourney } from "@/components/consultation-journey";
 import { LandingProfileMenu } from "@/components/LandingProfileMenu";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/i18n/LanguageContext";
 import {
   Accordion,
   AccordionContent,
@@ -48,10 +50,10 @@ export const Route = createFileRoute("/")({
 });
 
 const NAV = [
-  { label: "How it Works", hash: "journey" },
-  { label: "Features", hash: "solutions" },
-  { label: "AI Agents", hash: "agents" },
-];
+  { labelKey: "nav.howItWorks", hash: "journey" },
+  { labelKey: "nav.features", hash: "solutions" },
+  { labelKey: "nav.aiAgents", hash: "agents" },
+] as const;
 
 const AGENTS = [
   {
@@ -146,6 +148,7 @@ const FAQ = [
 ];
 
 function Landing() {
+  const { t } = useLanguage();
   const { hydrated, isAuthenticated, isRegistered } = useAppState();
   const isSignedIn = hydrated && isAuthenticated;
   const ctaTarget: "/auth" | "/register" | "/dashboard" = isSignedIn
@@ -155,9 +158,9 @@ function Landing() {
     : "/auth";
   const headerCtaLabel = isSignedIn
     ? isRegistered
-      ? "Open Dashboard"
-      : "Continue Setup"
-    : "Launch Workspace";
+      ? t("landing.openDashboard")
+      : t("landing.continueSetup")
+    : t("landing.launchWorkspace");
 
   return (
     <div className="min-h-screen">
@@ -174,11 +177,12 @@ function Landing() {
                 hash={n.hash}
                 className="text-[#D6D3CD] transition-colors hover:text-white"
               >
-                {n.label}
+                {t(n.labelKey)}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="dark" />
             <Button
               asChild
               className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
@@ -196,18 +200,17 @@ function Landing() {
             {/* Left column: top-aligned, high-contrast stack */}
             <div className="max-w-lg lg:col-span-5 lg:pt-1 xl:col-span-5">
               <p className="mb-3 text-sm font-semibold tracking-wide text-[#B45309]">
-                AI-Powered Strategy for SMEs
+                {t("landing.eyebrow")}
               </p>
               <h1 className="font-heading mb-5 text-4xl leading-[1.06] font-semibold tracking-[-0.025em] text-[#1C1917] sm:text-5xl lg:text-[3.5rem]">
-                Expert
+                {t("landing.heroTitleLine1")}
                 <br />
-                business advice
+                {t("landing.heroTitleLine2")}
                 <br />
-                for every business.
+                {t("landing.heroTitleLine3")}
               </h1>
               <p className="mb-8 max-w-[480px] text-base leading-relaxed text-[#57534E] sm:text-lg">
-                We turn your sales, expenses, and inventory into cited market benchmarks, a clear
-                SWOT check, cash-flow forecasts, and a step-by-step 30/60/90-day plan.
+                {t("landing.heroSubtitle")}
               </p>
               <div className="mb-4 flex flex-wrap items-center gap-4">
                 {!isSignedIn && (
@@ -215,7 +218,7 @@ function Landing() {
                     to="/auth"
                     className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
                   >
-                    Register Your Business
+                    {t("landing.registerBusiness")}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 )}
@@ -229,12 +232,10 @@ function Landing() {
                       : "border border-[#E5E2DC] bg-white text-[#1C1917] hover:bg-[#FAF9F6]",
                   )}
                 >
-                  Explore Features
+                  {t("landing.exploreFeatures")}
                 </Link>
               </div>
-              <p className="text-sm text-[#57534E]">
-                Data encrypted · 100% private · Human-in-the-loop strategy
-              </p>
+              <p className="text-sm text-[#57534E]">{t("landing.trustLine")}</p>
             </div>
 
             {/* Right column: expansive Strategy Capability Preview card */}
@@ -337,10 +338,7 @@ function Landing() {
           <Link to="/" aria-label="Stratwise home">
             <BrandLogo tone="dark" iconStyle="amber" size="sm" />
           </Link>
-          <span className="max-w-2xl">
-            Built for Small and Growing Businesses · Encrypted Data · Human Approval Required for
-            Financial and Operational Changes
-          </span>
+          <span className="max-w-2xl">{t("landing.footerNote")}</span>
         </div>
       </footer>
     </div>
