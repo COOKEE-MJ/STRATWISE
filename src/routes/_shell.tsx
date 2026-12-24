@@ -4,6 +4,7 @@ import { useEffect, type CSSProperties } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { RegistrationGateCard } from "@/components/empty-data-card";
 import { EvidenceDrawer } from "@/components/evidence-drawer";
+import { LunaGuide } from "@/components/LunaGuide";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useAppState } from "@/lib/app-state";
 import { isRouteLocked } from "@/lib/workflow-gates";
@@ -35,6 +36,7 @@ function ShellLayout() {
         </main>
         <EvidenceDrawer inline={hasEvidence} />
       </div>
+      <LunaGuide />
     </SidebarProvider>
   );
 }
