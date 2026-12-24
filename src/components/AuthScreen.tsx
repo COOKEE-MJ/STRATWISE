@@ -86,6 +86,7 @@ export function AuthScreen() {
       email: cleanEmail,
       ownerName: isSignIn ? "" : ownerName,
       remember,
+      isFirstTimeSignup: !isSignIn,
     });
     setPassword("");
     navigate({ to: "/register" });

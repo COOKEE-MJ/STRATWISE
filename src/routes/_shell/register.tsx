@@ -140,7 +140,7 @@ function RegisterPage() {
             </p>
           </div>
           <div className="space-y-6 p-5 sm:px-6">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2" data-tour="setup-core-details">
               <div className="space-y-1.5">
                 <Label htmlFor="biz-name">Business Name</Label>
                 <Input
@@ -229,7 +229,7 @@ function RegisterPage() {
               </div>
             </div>
 
-            <fieldset>
+            <fieldset data-tour="setup-priority">
               <legend className="flex items-center gap-1.5 text-sm font-medium">
                 <span>What is your primary strategic priority? (Select one)</span>
                 <InfoButton
@@ -303,7 +303,12 @@ function RegisterPage() {
                 <ArrowLeft /> Back to Home
               </Link>
             </Button>
-            <Button type="submit" variant="cta" data-testid="register-submit">
+            <Button
+              type="submit"
+              variant="cta"
+              data-testid="register-submit"
+              data-tour="setup-submit"
+            >
               {isRegistered ? "Save Changes & Continue" : "Register & Continue to Data Upload"}{" "}
               <ArrowRight />
             </Button>

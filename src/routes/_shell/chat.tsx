@@ -467,7 +467,7 @@ function ChatPage() {
             ) : (
               <Pill tone="positive">Ready for Consultation</Pill>
             )}
-            <div className="inline-flex items-center gap-1">
+            <div className="inline-flex items-center gap-1" data-tour="chat-controls">
               <Button
                 variant="outline"
                 size="sm"
@@ -541,6 +541,7 @@ function ChatPage() {
       <div
         className={cn("border-t bg-card px-4 sm:px-6", isDockMinimized ? "py-2" : "py-3")}
         data-testid="chat-bottom-dock"
+        data-tour="chat-composer"
         data-minimized={isDockMinimized}
       >
         <div className={cn("mx-auto max-w-4xl", !isDockMinimized && "space-y-3")}>

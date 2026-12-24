@@ -134,6 +134,7 @@ type AppState = {
     email: string;
     ownerName?: string;
     remember: boolean;
+    isFirstTimeSignup?: boolean;
   }) => DemoSession;
   signOutDemoAccount: () => void;
   business: Business;
@@ -364,7 +365,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const signInDemoAccount = useCallback(
-    (args: { email: string; ownerName?: string; remember: boolean }): DemoSession => {
+    (args: {
+      email: string;
+      ownerName?: string;
+      remember: boolean;
+      isFirstTimeSignup?: boolean;
+    }): DemoSession => {
       const session = createDemoSession(args);
       setDemoSession(session);
       return session;

@@ -189,7 +189,7 @@ function ScenariosPage() {
         </div>
       ) : (
         <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-3" data-tour="simulator-controls">
             {CARDS.map((c) => {
               const s = sim.scenarios[c.id];
               return (
@@ -329,7 +329,10 @@ function ScenariosPage() {
                     className="data-[state=checked]:bg-copper"
                   />
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-3">
+                <div
+                  className="flex flex-wrap items-center justify-end gap-3"
+                  data-tour="simulator-actions"
+                >
                   {dirty && (
                     <span className="text-xs text-warning-foreground">Changes not applied yet</span>
                   )}

@@ -245,6 +245,7 @@ function InputAuditPage() {
             <section
               className="rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card sm:p-6"
               data-testid="readiness-summary-card"
+              data-tour="audit-summary"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
@@ -282,7 +283,10 @@ function InputAuditPage() {
             </section>
 
             {/* 3-Column Grid of Plain-Language Audit Cards */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+              data-tour="audit-checks"
+            >
               {auditCards.map((card) => {
                 const isChecked = card.status === "Checked";
                 return (

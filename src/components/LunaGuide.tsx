@@ -1,4 +1,13 @@
-import { Maximize2, MessageCircle, Minimize2, Minus, Send, Sparkles, X } from "lucide-react";
+import {
+  Compass,
+  Maximize2,
+  MessageCircle,
+  Minimize2,
+  Minus,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -11,6 +20,7 @@ import {
 
 import { useAppState } from "@/lib/app-state";
 import { getLunaReply, LUNA_GREETING, LUNA_SETUP_CHIPS, LUNA_WORKSPACE_CHIPS } from "@/lib/luna-kb";
+import { dispatchReplayScreenTour } from "@/lib/tourState";
 import { cn } from "@/lib/utils";
 
 type LunaMessage = {
@@ -222,6 +232,7 @@ export function LunaGuide() {
         type="button"
         onClick={() => setOpen(true)}
         data-testid="luna-trigger"
+        data-tour="luna-trigger"
         aria-label="Open Luna assistant guide"
         className="fixed right-6 bottom-6 z-50 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#B45309] px-4 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#92400E] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none print:hidden"
       >
@@ -319,9 +330,23 @@ export function LunaGuide() {
             </button>
           </div>
         </div>
-        <p className="mt-1 text-xs text-[#C7C1B8]">
-          Ask about how to use the app, where to find things, or features
-        </p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="text-xs text-[#C7C1B8]">
+            Ask about how to use the app, where to find things, or features
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              dispatchReplayScreenTour();
+            }}
+            data-testid="luna-replay-tour"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#3D3630] bg-[#241F1B] px-2 py-0.5 text-[11px] font-medium text-[#FDE68A] transition-colors hover:bg-[#2F2924] hover:text-white"
+          >
+            <Compass className="size-3" aria-hidden="true" />
+            Replay tour
+          </button>
+        </div>
       </header>
 
       {/* Messages */}

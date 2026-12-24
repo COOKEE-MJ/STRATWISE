@@ -4,6 +4,7 @@ export type DemoSession = {
   ownerName: string;
   rememberUntil: string;
   demoAuthMode: "local-preview";
+  isFirstTimeSignup: boolean;
 };
 
 export const DEMO_SESSION_STORAGE_KEY = "stratwise:demo-session:v1";
@@ -41,6 +42,7 @@ export function readDemoSession(): DemoSession | null {
       ownerName: parsed.ownerName,
       rememberUntil: parsed.rememberUntil,
       demoAuthMode: "local-preview",
+      isFirstTimeSignup: parsed.isFirstTimeSignup === true,
     };
     if (!isDemoSessionValid(candidate)) {
       window.localStorage.removeItem(DEMO_SESSION_STORAGE_KEY);
@@ -56,10 +58,12 @@ export function createDemoSession({
   email,
   ownerName,
   remember,
+  isFirstTimeSignup = false,
 }: {
   email: string;
   ownerName?: string;
   remember: boolean;
+  isFirstTimeSignup?: boolean;
 }): DemoSession {
   const cleanEmail = email.trim().toLowerCase();
   const fallbackName = cleanEmail.split("@")[0] || "Owner";
@@ -71,6 +75,7 @@ export function createDemoSession({
     ownerName: cleanName,
     rememberUntil: new Date(Date.now() + ttlMs).toISOString(),
     demoAuthMode: "local-preview",
+    isFirstTimeSignup,
   };
   if (typeof window !== "undefined") {
     try {

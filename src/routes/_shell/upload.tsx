@@ -474,6 +474,7 @@ function UploadPage() {
         <div
           role="tablist"
           aria-label="Business data intake options"
+          data-tour="upload-options"
           className="grid grid-cols-1 gap-2 rounded-xl border border-[#E5E2DC] bg-[#F6F5F2] p-1.5 md:grid-cols-3"
         >
           {INTAKE_TABS.map(({ id, title, subtitle, Icon }) => {
@@ -741,6 +742,7 @@ function UploadPage() {
 
           <Button
             asChild
+            data-tour="upload-continue"
             className="shrink-0 border border-[#F5D0A9] bg-[#FEF3C7] text-sm font-semibold text-[#92400E] hover:bg-[#FDE68A] hover:text-[#78350F]"
           >
             <Link to="/chat">

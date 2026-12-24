@@ -124,7 +124,9 @@ function DashboardPage() {
             >
               <FileText /> Citations &amp; Sources
             </Button>
-            <ExportDossierButton />
+            <div data-tour="dashboard-export">
+              <ExportDossierButton />
+            </div>
           </>
         )}
       </PageHeader>
@@ -302,7 +304,10 @@ function DashboardPage() {
             </section>
           </div>
 
-          <section className="rounded-xl border bg-card p-5 shadow-card">
+          <section
+            className="rounded-xl border bg-card p-5 shadow-card"
+            data-tour="dashboard-recommendations"
+          >
             <div className="mb-4 flex items-center gap-1.5">
               <h2 className="font-semibold">Ranked Strategy Recommendations</h2>
               <InfoButton
@@ -350,7 +355,9 @@ function DashboardPage() {
             </div>
           </section>
 
-          <RoadmapCard roadmapDone={roadmapDone} onToggleTask={toggleRoadmap} />
+          <div data-tour="dashboard-roadmap">
+            <RoadmapCard roadmapDone={roadmapDone} onToggleTask={toggleRoadmap} />
+          </div>
 
           <section className="rounded-xl border bg-card p-5 shadow-card">
             <div className="mb-3">

@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { RegistrationGateCard } from "@/components/empty-data-card";
 import { EvidenceDrawer } from "@/components/evidence-drawer";
 import { LunaGuide } from "@/components/LunaGuide";
+import { SpotlightTour } from "@/components/SpotlightTour";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useAppState } from "@/lib/app-state";
 import { isRouteLocked } from "@/lib/workflow-gates";
@@ -47,6 +48,7 @@ function ShellLayout() {
         <EvidenceDrawer inline={hasEvidence} />
       </div>
       <LunaGuide />
+      <SpotlightTour />
     </SidebarProvider>
   );
 }
