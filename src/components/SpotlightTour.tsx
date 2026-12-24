@@ -28,11 +28,20 @@ function pickEnglishVoice(): SpeechSynthesisVoice | null {
   try {
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
+
+    const isIndianEnglish = (v: SpeechSynthesisVoice) => {
+      const lang = v.lang.toLowerCase();
+      return lang === "en-in" || lang.startsWith("en-in");
+    };
+    const isEnglish = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("en");
+    const isNaturalEnIn = (v: SpeechSynthesisVoice) => /natural|online|neural|google/i.test(v.name);
+    const isNaturalEn = (v: SpeechSynthesisVoice) => /natural|online|google/i.test(v.name);
+
     return (
-      voices.find(
-        (v) => v.lang.toLowerCase().startsWith("en") && /natural|google|samantha/i.test(v.name),
-      ) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+      voices.find((v) => isIndianEnglish(v) && isNaturalEnIn(v)) ||
+      voices.find((v) => isIndianEnglish(v)) ||
+      voices.find((v) => isEnglish(v) && isNaturalEn(v)) ||
+      voices.find((v) => isEnglish(v)) ||
       voices[0] ||
       null
     );
@@ -70,6 +79,21 @@ export function SpotlightTour() {
   const [speaking, setSpeaking] = useState(false);
   const [replayNonce, setReplayNonce] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
+  const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+
+  // Load voices immediately and refresh asynchronously via voiceschanged.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    const updateVoice = () => {
+      preferredVoiceRef.current = pickEnglishVoice();
+    };
+    updateVoice();
+    synth.addEventListener?.("voiceschanged", updateVoice);
+    return () => {
+      synth.removeEventListener?.("voiceschanged", updateVoice);
+    };
+  }, []);
 
   const collectSteps = useCallback((id: NonNullable<typeof screenId>): TourStep[] => {
     const defs = SCREEN_TOURS[id];
@@ -87,9 +111,9 @@ export function SpotlightTour() {
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(`${step.title}. ${step.description}`);
-      utterance.rate = 0.98;
+      utterance.rate = 0.94;
       utterance.pitch = 1.0;
-      const voice = pickEnglishVoice();
+      const voice = preferredVoiceRef.current ?? pickEnglishVoice();
       if (voice) utterance.voice = voice;
       utterance.onstart = () => setSpeaking(true);
       utterance.onend = () => setSpeaking(false);
