@@ -43,6 +43,52 @@ const MIN_HEIGHT = 360;
 const MAX_WIDTH_CAP = 920;
 const MAX_HEIGHT_CAP = 780;
 const STORAGE_KEY = "stratwise:luna-window:v1";
+const TRIGGER_POSITION_STORAGE_KEY = "stratwise:luna-trigger-position:v1";
+const TRIGGER_EDGE_MARGIN = 12;
+const TRIGGER_DRAG_THRESHOLD = 5;
+
+type TriggerPosition = { x: number; y: number };
+
+function readTriggerPosition(): TriggerPosition | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(TRIGGER_POSITION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<TriggerPosition>;
+    return typeof parsed.x === "number" && typeof parsed.y === "number"
+      ? { x: parsed.x, y: parsed.y }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTriggerPosition(position: TriggerPosition): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TRIGGER_POSITION_STORAGE_KEY, JSON.stringify(position));
+  } catch {
+    // Ignore storage errors in private mode.
+  }
+}
+
+function clampTriggerPosition(
+  position: TriggerPosition,
+  triggerWidth: number,
+  triggerHeight: number,
+): TriggerPosition {
+  if (typeof window === "undefined") return position;
+  return {
+    x: Math.max(
+      TRIGGER_EDGE_MARGIN,
+      Math.min(window.innerWidth - triggerWidth - TRIGGER_EDGE_MARGIN, position.x),
+    ),
+    y: Math.max(
+      TRIGGER_EDGE_MARGIN,
+      Math.min(window.innerHeight - triggerHeight - TRIGGER_EDGE_MARGIN, position.y),
+    ),
+  };
+}
 
 function getMaxSize(): WindowSize {
   if (typeof window === "undefined") {
@@ -105,7 +151,19 @@ export function LunaGuide() {
   const [messages, setMessages] = useState<LunaMessage[]>([
     { id: 1, role: "luna", text: LUNA_GREETINGS[lang] },
   ]);
+  const [triggerPosition, setTriggerPosition] = useState<TriggerPosition | null>(null);
+  const [isDraggingTrigger, setIsDraggingTrigger] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const suppressTriggerClickRef = useRef(false);
+  const triggerDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -139,6 +197,39 @@ export function LunaGuide() {
   }, [size, maximized]);
 
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      const width = rect?.width ?? 132;
+      const height = rect?.height ?? 44;
+      const saved = readTriggerPosition();
+      const position =
+        saved ??
+        ({
+          x: window.innerWidth - width - TRIGGER_EDGE_MARGIN,
+          y: window.innerHeight - height - TRIGGER_EDGE_MARGIN,
+        } satisfies TriggerPosition);
+      setTriggerPosition(clampTriggerPosition(position, width, height));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      const width = rect?.width ?? 132;
+      const height = rect?.height ?? 44;
+      setTriggerPosition((current) => {
+        if (!current) return current;
+        const next = clampTriggerPosition(current, width, height);
+        writeTriggerPosition(next);
+        return next;
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
     if (open) {
       endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
@@ -152,6 +243,72 @@ export function LunaGuide() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
+
+  const onTriggerPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    suppressTriggerClickRef.current = false;
+    const rect = e.currentTarget.getBoundingClientRect();
+    triggerDragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    suppressTriggerClickRef.current = false;
+    setIsDraggingTrigger(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onTriggerPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = triggerDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (Math.hypot(dx, dy) >= TRIGGER_DRAG_THRESHOLD) {
+      drag.moved = true;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const next = clampTriggerPosition(
+      { x: drag.originX + dx, y: drag.originY + dy },
+      rect.width,
+      rect.height,
+    );
+    setTriggerPosition(next);
+  };
+
+  const onTriggerPointerUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = triggerDragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    triggerDragRef.current = null;
+    suppressTriggerClickRef.current = drag.moved;
+    setIsDraggingTrigger(false);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    const next = clampTriggerPosition(
+      { x: drag.originX + dx, y: drag.originY + dy },
+      rect.width,
+      rect.height,
+    );
+    writeTriggerPosition(next);
+    setTriggerPosition(next);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  const onTriggerPointerCancel = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (triggerDragRef.current?.pointerId !== e.pointerId) return;
+    triggerDragRef.current = null;
+    suppressTriggerClickRef.current = true;
+    setIsDraggingTrigger(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
 
   const askLuna = (raw: string) => {
     const text = raw.trim();
@@ -242,14 +399,35 @@ export function LunaGuide() {
   };
 
   if (!open) {
+    const triggerStyle = triggerPosition
+      ? { left: `${triggerPosition.x}px`, top: `${triggerPosition.y}px` }
+      : undefined;
     return (
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onPointerDown={onTriggerPointerDown}
+        onPointerMove={onTriggerPointerMove}
+        onPointerUp={onTriggerPointerUp}
+        onPointerCancel={onTriggerPointerCancel}
+        onClick={() => {
+          if (suppressTriggerClickRef.current) {
+            suppressTriggerClickRef.current = false;
+            return;
+          }
+          setOpen(true);
+        }}
         data-testid="luna-trigger"
         data-tour="luna-trigger"
         aria-label="Open Luna assistant guide"
-        className="fixed right-6 bottom-6 z-50 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#B45309] px-4 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#92400E] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none print:hidden"
+        style={triggerStyle}
+        className={cn(
+          "fixed z-50 inline-flex touch-none items-center gap-2 rounded-full bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:outline-none print:hidden",
+          triggerPosition ? "" : "right-6 bottom-6",
+          isDraggingTrigger
+            ? "cursor-grabbing shadow-[0_12px_30px_rgba(28,25,23,0.24)]"
+            : "cursor-grab shadow-lg",
+        )}
       >
         <MessageCircle className="size-4" aria-hidden="true" />
         {t("luna.askLuna")}
