@@ -97,18 +97,18 @@ export function AuthScreen() {
             your verified owner account.
           </p>
 
-          <ul className="mt-10 space-y-5">
+          <ul className="mt-10 space-y-6">
             {FEATURES.map((f) => (
-              <li key={f.title} className="flex items-start gap-3.5">
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#2E2924] bg-[#241F1B] text-[#D97706]">
-                  <f.Icon className="size-4" aria-hidden="true" />
+              <li key={f.title} className="flex items-start gap-4">
+                <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#2E2924] bg-[#241F1B] text-[#D97706]">
+                  <f.Icon className="size-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-[#F6F5F2]">
-                    <CheckCircle2 className="size-3.5 text-[#D97706]" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-base font-semibold text-[#F6F5F2]">
+                    <CheckCircle2 className="size-[18px] text-[#D97706]" aria-hidden="true" />
                     {f.title}
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#C7C1B8]">{f.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#C7C1B8]">{f.text}</p>
                 </div>
               </li>
             ))}
