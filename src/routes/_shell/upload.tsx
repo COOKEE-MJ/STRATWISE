@@ -18,6 +18,7 @@ import { useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
 import { QualityBar } from "@/components/charts/quality-bar";
+import { InfoButton } from "@/components/InfoButton";
 import { PageHeader, Panel } from "@/components/page-header";
 import { Pill, SampleDataPill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
@@ -83,18 +84,26 @@ const INTAKE_TABS: {
   },
 ];
 
-const SLOTS: { id: SlotId; title: string; hint: string; Icon: typeof FileText }[] = [
-  { id: "sales", title: "Sales Reports", hint: "Invoices or daily sales", Icon: FileText },
+const SLOTS: { id: SlotId; title: string; hint: string; info: string; Icon: typeof FileText }[] = [
+  {
+    id: "sales",
+    title: "Sales Reports",
+    hint: "Invoices or daily sales",
+    info: "Upload POS summaries, daily sales sheets, or invoices.",
+    Icon: FileText,
+  },
   {
     id: "expenses",
     title: "Expenses & Financials",
     hint: "Rent, salaries, ads, supplies",
+    info: "Upload rent, utility, payroll, or ad bills/spreadsheets.",
     Icon: FileSpreadsheet,
   },
   {
     id: "inventory",
     title: "Stock & Inventory",
     hint: "Items, quantities, purchase dates",
+    info: "Upload current stock ledger, SKU lists, or purchase invoices.",
     Icon: Package,
   },
 ];
@@ -190,6 +199,9 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
       >
         <slot.Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <span className="truncate">{slot.title}</span>
+        <InfoButton label={`About ${slot.title}`} title={slot.title}>
+          {slot.info}
+        </InfoButton>
       </h2>
 
       <input
@@ -574,12 +586,22 @@ function UploadPage() {
               <AddFileCard density={density} />
             </div>
 
-            <Panel
-              title="Automated Data Quality Check · Data & Validation Agent"
-              action={
-                sampleLoaded ? <Pill tone="warning">Sample / Illustrative Data</Pill> : undefined
-              }
-            >
+            <section className="rounded-xl border bg-card p-5 shadow-card">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="font-semibold">
+                    Automated Data Quality Check · Data &amp; Validation Agent
+                  </h2>
+                  <InfoButton
+                    label="About Automated Data Quality Check"
+                    title="Automated Data Quality Check"
+                  >
+                    Our AI checks file format, rows, and figures for inconsistencies before sending
+                    to strategy agents.
+                  </InfoButton>
+                </div>
+                {sampleLoaded ? <Pill tone="warning">Sample / Illustrative Data</Pill> : null}
+              </div>
               {sampleLoaded ? (
                 <div className="space-y-4">
                   <p className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-foreground">
@@ -630,7 +652,7 @@ function UploadPage() {
                     : "Load the sample dataset or add your files to see the quality report."}
                 </p>
               )}
-            </Panel>
+            </section>
 
             {sampleLoaded && (
               <Panel title="Assumptions to Confirm Before Analysis">
@@ -667,9 +689,18 @@ function UploadPage() {
           className="flex flex-col gap-4 rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="space-y-2">
-            <h2 className="font-heading text-sm font-bold text-[#1C1917]">
-              Step 03 Data Quality &amp; Validation Check
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-heading text-sm font-bold text-[#1C1917]">
+                Step 03 Data Quality &amp; Validation Check
+              </h2>
+              <InfoButton
+                label="About Step 03 Data Quality & Validation Check"
+                title="Step 03 Data Quality & Validation Check"
+              >
+                Checks if entered figures are complete and mathematically consistent before
+                generating recommendations.
+              </InfoButton>
+            </div>
             <ul className="space-y-1.5 text-sm text-[#44403C]">
               <li className="flex items-start gap-2">
                 {isComplete ? (

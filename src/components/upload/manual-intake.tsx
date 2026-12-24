@@ -1,6 +1,7 @@
 import { CheckCircle2, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
 
+import { InfoButton } from "@/components/InfoButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,6 +42,7 @@ function MetricRow({
   onChange,
   placeholder,
   hint,
+  info,
   prefix,
   suffix,
 }: {
@@ -50,15 +52,23 @@ function MetricRow({
   onChange: (val: string) => void;
   placeholder?: string;
   hint?: string;
+  info?: string;
   prefix?: string;
   suffix?: string;
 }) {
   return (
     <tr className="border-t border-[#E5E2DC]">
       <td className="w-[38%] px-4 py-2.5 align-middle">
-        <Label htmlFor={id} className="text-sm font-normal text-[#1C1917]">
-          {label}
-        </Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor={id} className="text-sm font-normal text-[#1C1917]">
+            {label}
+          </Label>
+          {info ? (
+            <InfoButton label={`About ${label}`} title={label}>
+              {info}
+            </InfoButton>
+          ) : null}
+        </div>
       </td>
       <td className="w-[32%] px-3 py-2 align-middle">
         <div className="relative flex items-center">
@@ -130,6 +140,7 @@ export function QuickManualEntry({
                 placeholder="e.g., 32"
                 suffix="%"
                 hint="Selling price minus cost of goods"
+                info="Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%."
               />
 
               {/* Section: Key Costs & Expenses */}
@@ -164,6 +175,7 @@ export function QuickManualEntry({
                 onChange={(marketingAds) => onChange({ marketingAds })}
                 placeholder="e.g., 35,000"
                 prefix="₹"
+                info="Include all promotional costs: social media ads, local flyers, signs, promotions, and discounts."
               />
               <MetricRow
                 id="intake-inventory-cost"
@@ -172,6 +184,7 @@ export function QuickManualEntry({
                 onChange={(inventoryPurchase) => onChange({ inventoryPurchase })}
                 placeholder="e.g., 96,000"
                 prefix="₹"
+                info="Money spent purchasing new inventory this month, distinct from stock already on shelves."
               />
 
               {/* Section: Current Stock & Inventory */}
@@ -199,12 +212,18 @@ export function QuickManualEntry({
                 placeholder="e.g., 35,000"
                 prefix="₹"
                 hint="Items sitting for >60 days (e.g., winter stock)"
+                info="Value of items sitting on shelves for >60 days without selling. Important for finding dead cash."
               />
               <tr className="border-t border-[#E5E2DC]">
                 <td className="px-4 py-2.5 align-middle">
-                  <Label htmlFor="intake-priority" className="text-sm font-normal text-[#1C1917]">
-                    Top Priority / Concern
-                  </Label>
+                  <div className="flex items-center gap-1.5">
+                    <Label htmlFor="intake-priority" className="text-sm font-normal text-[#1C1917]">
+                      Top Priority / Concern
+                    </Label>
+                    <InfoButton label="About Top Priority / Concern" title="Top Priority / Concern">
+                      The primary urgent issue you want AI to help you solve right now.
+                    </InfoButton>
+                  </div>
                 </td>
                 <td colSpan={2} className="px-3 py-2 align-middle">
                   <Select
@@ -253,9 +272,14 @@ export function QuickManualEntry({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ctx-avg-spend" className="text-sm font-medium text-[#1C1917]">
-              Average Customer Spend
-            </Label>
+            <div className="flex items-center gap-1.5">
+              <Label htmlFor="ctx-avg-spend" className="text-sm font-medium text-[#1C1917]">
+                Average Customer Spend
+              </Label>
+              <InfoButton label="About Average Customer Spend" title="Average Customer Spend">
+                Average bill/ticket size per customer visit.
+              </InfoButton>
+            </div>
             <div className="relative flex items-center">
               <span className="pointer-events-none absolute left-3 text-sm text-[#78716C]">₹</span>
               <Input
@@ -293,9 +317,14 @@ export function QuickManualEntry({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="ctx-goal" className="text-sm font-medium text-[#1C1917]">
-              Current Goal
-            </Label>
+            <div className="flex items-center gap-1.5">
+              <Label htmlFor="ctx-goal" className="text-sm font-medium text-[#1C1917]">
+                Current Goal
+              </Label>
+              <InfoButton label="About Current Goal" title="Current Goal">
+                Your primary 30-90 day milestone for the business.
+              </InfoButton>
+            </div>
             <Select
               value={values.currentGoal}
               onValueChange={(currentGoal) => onChange({ currentGoal })}
@@ -325,31 +354,37 @@ const CONVERSATIONAL_QUESTIONS: {
   id: keyof ManualIntakeValues;
   question: string;
   placeholder: string;
+  info: string;
 }[] = [
   {
     id: "monthlySales",
     question: "Roughly how much does your business sell in an average month (in ₹)?",
     placeholder: "e.g., 2,85,000",
+    info: "Total revenue from customer purchases before deducting expenses, rent, or taxes.",
   },
   {
     id: "grossMargin",
     question: "What is your typical gross margin percentage after product cost?",
     placeholder: "e.g., 32",
+    info: "Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%.",
   },
   {
     id: "rentUtilities",
     question: "What do rent and utilities cost you each month (in ₹)?",
     placeholder: "e.g., 45,000",
+    info: "Include monthly shop/warehouse rent, electricity, internet, and maintenance fees.",
   },
   {
     id: "slowMovingStock",
     question: "About how much money is currently tied up in slow-moving stock (>60 days)?",
     placeholder: "e.g., 35,000",
+    info: "Value of items sitting on shelves for >60 days without selling. Important for finding dead cash.",
   },
   {
     id: "topPriority",
     question: "What feels like the single biggest challenge you want to solve first?",
     placeholder: "e.g., Falling footfall & slow inventory turnover",
+    info: "The primary urgent issue you want AI to help you solve right now.",
   },
 ];
 
@@ -409,8 +444,11 @@ export function ConversationalIntake({
       <div className="mt-5 space-y-3">
         {CONVERSATIONAL_QUESTIONS.slice(0, step).map((q) => (
           <div key={q.id} className="space-y-2">
-            <div className="w-fit max-w-xl rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
-              {q.question}
+            <div className="flex w-fit max-w-xl items-start gap-2 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
+              <span>{q.question}</span>
+              <InfoButton label="About this question" className="mt-0.5">
+                {q.info}
+              </InfoButton>
             </div>
             <div className="flex w-full justify-end">
               <div className="ml-auto inline-flex w-fit max-w-full items-center justify-end rounded-lg bg-[#181512] px-5 py-2.5 text-sm font-medium break-words text-[#F6F5F2] tabular-nums">
@@ -446,7 +484,12 @@ export function ConversationalIntake({
           </div>
         ) : (
           <div className="space-y-3 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-4">
-            <p className="text-sm font-medium text-[#1C1917]">{current.question}</p>
+            <div className="flex items-start gap-2">
+              <p className="text-sm font-medium text-[#1C1917]">{current.question}</p>
+              <InfoButton label="About this question" className="mt-0.5">
+                {current.info}
+              </InfoButton>
+            </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={draft}
