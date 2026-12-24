@@ -21,6 +21,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { useAppState } from "@/lib/app-state";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -144,6 +145,22 @@ const FAQ = [
 ];
 
 function Landing() {
+  const { hydrated, isAuthenticated, isRegistered } = useAppState();
+  const ctaTarget: "/auth" | "/register" | "/dashboard" =
+    hydrated && isAuthenticated ? (isRegistered ? "/dashboard" : "/register") : "/auth";
+  const heroCtaLabel =
+    hydrated && isAuthenticated
+      ? isRegistered
+        ? "Open Strategy Dashboard"
+        : "Continue Business Setup"
+      : "Register Your Business";
+  const headerCtaLabel =
+    hydrated && isAuthenticated
+      ? isRegistered
+        ? "Open Dashboard"
+        : "Continue Setup"
+      : "Launch Workspace";
+
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-[#292524] bg-[#1C1917]/95 backdrop-blur-sm">
@@ -167,7 +184,7 @@ function Landing() {
             asChild
             className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
           >
-            <Link to="/auth">Launch Workspace</Link>
+            <Link to={ctaTarget}>{headerCtaLabel}</Link>
           </Button>
         </div>
       </header>
@@ -193,10 +210,10 @@ function Landing() {
               </p>
               <div className="mb-4 flex flex-wrap items-center gap-4">
                 <Link
-                  to="/auth"
+                  to={ctaTarget}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#92400E]"
                 >
-                  Register Your Business
+                  {heroCtaLabel}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <Link

@@ -10,7 +10,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { BrandLogo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ const FEATURES = [
 
 export function AuthScreen() {
   const navigate = useNavigate();
-  const { signInDemoAccount } = useAppState();
+  const { hydrated, isAuthenticated, isRegistered, signInDemoAccount } = useAppState();
   const [mode, setMode] = useState<AuthMode>("signin");
   const [ownerName, setOwnerName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,6 +50,15 @@ export function AuthScreen() {
   const [remember, setRemember] = useState(true);
   const [showForgotNotice, setShowForgotNotice] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated) return;
+    navigate({ to: isRegistered ? "/dashboard" : "/register", replace: true });
+  }, [hydrated, isAuthenticated, isRegistered, navigate]);
+
+  if (!hydrated || isAuthenticated) {
+    return null;
+  }
 
   const isSignIn = mode === "signin";
 

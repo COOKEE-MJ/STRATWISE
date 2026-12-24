@@ -50,8 +50,8 @@ export function AppSidebar() {
 
   const handleSignOut = () => {
     signOutBusiness();
-    toast("Signed out. Register a business to continue.");
-    navigate({ to: "/register" });
+    toast("Signed out. Sign in to continue.");
+    navigate({ to: "/auth" });
   };
 
   const handleLockedClick = () => {
