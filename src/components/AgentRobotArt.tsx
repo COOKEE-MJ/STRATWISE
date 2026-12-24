@@ -7,7 +7,7 @@ type Props = {
 };
 
 /**
- * Seven distinct hovering vintage-tech robot illustrations in a minimal editorial
+ * Seven distinct hovering specialist robot illustrations in a minimal editorial
  * palette: warm ivory/off-white (#F6F5F2 / #EAE6DF) and crisp charcoal ink (#1C1917),
  * with minimal burnt-orange (#B45309) accents only.
  */

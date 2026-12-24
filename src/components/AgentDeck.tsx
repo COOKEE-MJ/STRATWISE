@@ -500,7 +500,7 @@ export function AgentDeck() {
                   className="pointer-events-none absolute right-3 bottom-3 size-3 border-r border-b border-[#1C1917]/40"
                 />
 
-                {/* Hovering vintage-tech robot SVG */}
+                {/* Hovering specialist robot SVG */}
                 <AgentRobotArt
                   id={activeCard.id}
                   active={exitDirection === null}

@@ -44,9 +44,9 @@ export type AgentDeckCopy = {
 export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   en: {
     eyebrow: "THE STRATWISE SPECIALIST TEAM",
-    heading: "Meet our AI agents",
+    heading: "Meet our advisory team",
     subtitle:
-      "Swipe or click through to meet the vintage-tech robotic helpers working on your business strategy.",
+      "Swipe or click through to meet the specialist helpers working on your business strategy.",
     prev: "PREV",
     next: "NEXT",
     autoPlay: "AUTO-PLAY",
@@ -67,10 +67,10 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
       {
         id: "intro",
         badge: "START HERE - INTRO CARD",
-        name: "Introducing Your AI Strategy Team",
+        name: "Introducing Your Advisory Team",
         role: "Team Overview",
         speech:
-          "Hey! Welcome to Stratwise. I help you get started, and together with six helpers, we walk you through your business step by step.",
+          "Hey! Welcome to Stratwise. I help you get started, and together with six specialists, we walk you through your business step by step.",
       },
       {
         id: "agentA",
@@ -124,9 +124,9 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   },
   hi: {
     eyebrow: "अपनी रणनीति टीम से मिलें",
-    heading: "आपके छह विशेषज्ञ सहायक, सरल भाषा में",
+    heading: "हमारी सलाहकार टीम से मिलें",
     subtitle:
-      "कार्ड स्वाइप करें और जानें कि हर सहायक आपके आंकड़े कैसे जांचता है, बाजार कैसे समझता है, और आपका अगला कदम सुरक्षित कैसे रखता है।",
+      "अपने व्यवसाय की रणनीति पर काम करने वाले विशेषज्ञ सहायकों से मिलने के लिए स्वाइप करें या कार्ड पर क्लिक करें।",
     prev: "पिछला",
     next: "अगला",
     autoPlay: "स्वतः चलाएं",
@@ -204,9 +204,9 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   },
   bn: {
     eyebrow: "আপনার কৌশল দলের সাথে পরিচিত হোন",
-    heading: "আপনার ছয়জন বিশেষজ্ঞ সহায়ক, সহজ কথায়",
+    heading: "আমাদের পরামর্শদাতা দলের সাথে পরিচিত হোন",
     subtitle:
-      "কার্ডগুলো সোয়াইপ করে দেখুন প্রতিটি সহায়ক কীভাবে আপনার হিসাব যাচাই করে, বাজার বোঝে এবং আপনার পরবর্তী পদক্ষেপ সুরক্ষিত রাখে।",
+      "আপনার ব্যবসার কৌশলে কাজ করা বিশেষজ্ঞ সহায়কদের পরিচিত হতে সোয়াইপ করুন বা কার্ডে ক্লিক করুন।",
     prev: "আগের",
     next: "পরের",
     autoPlay: "স্বয়ংক্রিয়",
@@ -284,9 +284,9 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   },
   mr: {
     eyebrow: "तुमच्या धोरण संघाला भेटा",
-    heading: "तुमचे सहा तज्ज्ञ मदतनीस, सोप्या भाषेत",
+    heading: "आमच्या सल्लागार टीमला भेटा",
     subtitle:
-      "कार्ड स्वाइप करून पहा की प्रत्येक मदतनीस तुमचे आकडे कसे तपासतो, बाजार कसा समजतो आणि तुमचे पुढचे पाऊल सुरक्षित कसे ठेवतो.",
+      "तुमच्या व्यवसायाच्या धोरणावर काम करणाऱ्या तज्ज्ञ मदतनीसांना भेटण्यासाठी स्वाइप करा किंवा क्लिक करा.",
     prev: "मागील",
     next: "पुढील",
     autoPlay: "स्वयंचलित",
@@ -364,9 +364,9 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   },
   ta: {
     eyebrow: "உங்கள் உத்தி குழுவைச் சந்தியுங்கள்",
-    heading: "உங்கள் ஆறு நிபுணர் உதவியாளர்கள், எளிய மொழியில்",
+    heading: "எங்கள் ஆலோசனை குழுவைச் சந்தியுங்கள்",
     subtitle:
-      "அட்டைகளை நகர்த்தி, ஒவ்வொரு உதவியாளரும் உங்கள் கணக்குகளை எப்படிச் சரிபார்க்கிறார், சந்தையை எப்படிப் படிக்கிறார், அடுத்த அடியை எப்படிப் பாதுகாக்கிறார் என்று பாருங்கள்.",
+      "உங்கள் வணிக உத்தியில் பணியாற்றும் நிபுணர் உதவியாளர்களைச் சந்திக்க அட்டைகளை நகர்த்துங்கள் அல்லது கிளிக் செய்யுங்கள்.",
     prev: "முந்தைய",
     next: "அடுத்த",
     autoPlay: "தானியங்கி",
@@ -444,9 +444,8 @@ export const AGENT_DECK_COPY: Record<LangCode, AgentDeckCopy> = {
   },
   te: {
     eyebrow: "మీ వ్యూహ బృందాన్ని కలవండి",
-    heading: "మీ ఆరుగురు నిపుణుల సహాయకులు, సరళమైన మాటల్లో",
-    subtitle:
-      "కార్డులను స్వైప్ చేసి, ప్రతి సహాయకుడు మీ లెక్కలను ఎలా తనిఖీ చేస్తాడో, మార్కెట్‌ను ఎలా అర్థం చేసుకుంటాడో, మీ తదుపరి అడుగును ఎలా రక్షిస్తాడో చూడండి.",
+    heading: "మా సలహా బృందాన్ని కలవండి",
+    subtitle: "మీ వ్యాపార వ్యూహంపై పనిచేసే నిపుణుల సహాయకులను కలవడానికి స్వైప్ చేయండి లేదా క్లిక్ చేయండి.",
     prev: "మునుపటి",
     next: "తదుపరి",
     autoPlay: "స్వయంచాలకం",

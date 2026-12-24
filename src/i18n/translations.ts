@@ -59,6 +59,9 @@ export const en = {
   "landing.businessSetupPending": "Business Setup Pending",
   "landing.editBusinessSetup": "Edit Business Setup",
   "landing.priorityPrefix": "Priority:",
+  "landing.advisoryTeamHeading": "Meet our advisory team",
+  "landing.advisoryTeamSubtitle":
+    "Swipe or click through to meet the specialist helpers working on your business strategy.",
 
   // Auth
   "auth.brandHeading": "Protect Your Business Intelligence",
@@ -259,6 +262,9 @@ const hi: TranslationDict = {
   "landing.businessSetupPending": "व्यवसाय विवरण शेष है",
   "landing.editBusinessSetup": "व्यवसाय विवरण बदलें",
   "landing.priorityPrefix": "प्राथमिकता:",
+  "landing.advisoryTeamHeading": "हमारी सलाहकार टीम से मिलें",
+  "landing.advisoryTeamSubtitle":
+    "अपने व्यवसाय की रणनीति पर काम करने वाले विशेषज्ञ सहायकों से मिलने के लिए स्वाइप करें या कार्ड पर क्लिक करें।",
 
   "auth.brandHeading": "अपनी व्यावसायिक जानकारी सुरक्षित रखें",
   "auth.brandSubtitle":
@@ -434,6 +440,9 @@ const bn: TranslationDict = {
   "landing.businessSetupPending": "ব্যবসার বিবরণ বাকি",
   "landing.editBusinessSetup": "ব্যবসার বিবরণ পরিবর্তন",
   "landing.priorityPrefix": "অগ্রাধিকার:",
+  "landing.advisoryTeamHeading": "আমাদের পরামর্শদাতা দলের সাথে পরিচিত হোন",
+  "landing.advisoryTeamSubtitle":
+    "আপনার ব্যবসার কৌশলে কাজ করা বিশেষজ্ঞ সহায়কদের পরিচিত হতে সোয়াইপ করুন বা কার্ডে ক্লিক করুন।",
 
   "auth.brandHeading": "আপনার ব্যবসায়িক তথ্য সুরক্ষিত রাখুন",
   "auth.brandSubtitle":
@@ -607,6 +616,9 @@ const mr: TranslationDict = {
   "landing.businessSetupPending": "व्यवसाय तपशील बाकी आहे",
   "landing.editBusinessSetup": "व्यवसाय तपशील बदला",
   "landing.priorityPrefix": "प्राधान्य:",
+  "landing.advisoryTeamHeading": "आमच्या सल्लागार टीमला भेटा",
+  "landing.advisoryTeamSubtitle":
+    "तुमच्या व्यवसायाच्या धोरणावर काम करणाऱ्या तज्ज्ञ मदतनीसांना भेटण्यासाठी स्वाइप करा किंवा क्लिक करा.",
 
   "auth.brandHeading": "तुमची व्यावसायिक माहिती सुरक्षित ठेवा",
   "auth.brandSubtitle":
@@ -779,6 +791,9 @@ const ta: TranslationDict = {
   "landing.businessSetupPending": "வணிக விவரம் நிலுவையில்",
   "landing.editBusinessSetup": "வணிக விவரத்தைத் திருத்து",
   "landing.priorityPrefix": "முன்னுரிமை:",
+  "landing.advisoryTeamHeading": "எங்கள் ஆலோசனை குழுவைச் சந்தியுங்கள்",
+  "landing.advisoryTeamSubtitle":
+    "உங்கள் வணிக உத்தியில் பணியாற்றும் நிபுணர் உதவியாளர்களைச் சந்திக்க அட்டைகளை நகர்த்துங்கள் அல்லது கிளிக் செய்யுங்கள்.",
 
   "auth.brandHeading": "உங்கள் வணிக தகவல்களைப் பாதுகாத்திடுங்கள்",
   "auth.brandSubtitle":
@@ -955,6 +970,8 @@ const te: TranslationDict = {
   "landing.businessSetupPending": "వ్యాపార వివరాలు పెండింగ్‌లో ఉన్నాయి",
   "landing.editBusinessSetup": "వ్యాపార వివరాలు మార్చండి",
   "landing.priorityPrefix": "ప్రాధాన్యత:",
+  "landing.advisoryTeamHeading": "మా సలహా బృందాన్ని కలవండి",
+  "landing.advisoryTeamSubtitle": "మీ వ్యాపార వ్యూహంపై పనిచేసే నిపుణుల సహాయకులను కలవడానికి స్వైప్ చేయండి లేదా క్లిక్ చేయండి.",
 
   "auth.brandHeading": "మీ వ్యాపార సమాచారాన్ని రక్షించుకోండి",
   "auth.brandSubtitle":
