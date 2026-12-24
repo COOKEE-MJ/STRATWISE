@@ -30,7 +30,11 @@ describe("workspace roadmap plans", () => {
     window.localStorage.clear();
     window.localStorage.setItem(
       WORKFLOW_STORAGE_KEY,
-      JSON.stringify({ roadmapDone: { "d30-0": true }, activeRoadmapId: "d30" }),
+      JSON.stringify({
+        roadmapDone: { "d30-0": true },
+        activeRoadmapId: "d30",
+        activePlanDays: 30,
+      }),
     );
     render(<Harness />);
 

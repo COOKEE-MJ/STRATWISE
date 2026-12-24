@@ -46,6 +46,7 @@ export type PersistedWorkflowState = {
   decisions: Record<ActionId, Decision>;
   roadmapDone: Record<string, boolean>;
   activeRoadmapId?: RoadmapPhaseId;
+  activePlanDays?: number | null;
   simInputs: SimInputs;
   followUpApplied: boolean;
 };

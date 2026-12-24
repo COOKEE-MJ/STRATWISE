@@ -29,6 +29,13 @@ import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState, type ChatAnswer, type ChatMessage } from "@/lib/app-state";
+import {
+  clampDays,
+  MAX_CUSTOM_PLAN_DAYS,
+  MIN_PLAN_DAYS,
+  parsePlanRequest,
+  phaseIdForDays,
+} from "@/lib/plan-horizon";
 import { IMPACT, impactVariance } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
 import { CHAT_ADVISORY_COPY } from "@/i18n/advisory-data";
@@ -406,6 +413,8 @@ function Message({ m }: { m: ChatMessage }) {
         <StrategyCard />
       ) : m.role === "followup" ? (
         <FollowUpCard />
+      ) : m.role === "plan" ? (
+        <WorkspacePlanCard phaseId={m.phaseId} customDays={m.days} showTabs={false} />
       ) : (
         <AnswerCard message={m} />
       )}
@@ -426,10 +435,12 @@ function ChatPage() {
     decisions,
     messages,
     addMessages,
+    setActivePlan,
     toggleEvidence,
   } = useAppState();
   const evidenceCount = useEvidenceCount();
   const [draft, setDraft] = useState("");
+  const [customDaysInput, setCustomDaysInput] = useState("45");
   const [isDockMinimized, setIsDockMinimized] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const count = messages.length;
@@ -450,25 +461,54 @@ function ChatPage() {
     const nextId = (messages.at(-1)?.id ?? 0) + 1;
     const promptIndex = cc.prompts.findIndex((prompt) => prompt === text);
     const englishText = promptIndex >= 0 ? (PROMPTS[promptIndex] ?? text) : text;
+    const planRequest = parsePlanRequest(englishText) ?? parsePlanRequest(text);
     const baseAnswer = ANSWERS[englishText] ?? FALLBACK;
-    const reply: ChatMessage =
-      text === cc.followUpPrompt
-        ? { id: nextId + 1, role: "followup" }
-        : hasMissing
-          ? {
-              id: nextId + 1,
-              role: "answer",
-              ...baseAnswer,
-              missingNote: `Partial intake (${completeness.pct}% complete) - missing/estimated: ${missingFields
-                .map((f) => f.label)
-                .join(", ")}. Recommendations below use conservative estimates for those gaps.`,
-              followUps: missingFields
-                .slice(0, 2)
-                .map((f) => `What is your approximate ${f.label}?`),
-            }
-          : { id: nextId + 1, role: "answer", ...baseAnswer };
+    let reply: ChatMessage;
+    if (text === cc.followUpPrompt) {
+      reply = { id: nextId + 1, role: "followup" };
+    } else if (planRequest) {
+      setActivePlan(planRequest.phaseId, planRequest.days);
+      reply = {
+        id: nextId + 1,
+        role: "plan",
+        phaseId: planRequest.phaseId,
+        days: planRequest.days,
+      };
+    } else if (hasMissing) {
+      reply = {
+        id: nextId + 1,
+        role: "answer",
+        ...baseAnswer,
+        missingNote: `Partial intake (${completeness.pct}% complete) - missing/estimated: ${missingFields
+          .map((f) => f.label)
+          .join(", ")}. Recommendations below use conservative estimates for those gaps.`,
+        followUps: missingFields.slice(0, 2).map((f) => `What is your approximate ${f.label}?`),
+      };
+    } else {
+      reply = { id: nextId + 1, role: "answer", ...baseAnswer };
+    }
     addMessages([{ id: nextId, role: "user", text }, reply]);
     setDraft("");
+  };
+
+  const requestPlanForDays = (days: number) => {
+    if (!hasIntakeData) return;
+    const safeDays = clampDays(days, MAX_CUSTOM_PLAN_DAYS);
+    const phaseId = phaseIdForDays(safeDays);
+    const nextId = (messages.at(-1)?.id ?? 0) + 1;
+    const promptText =
+      safeDays === 30
+        ? t("plan.chip30")
+        : safeDays === 60
+          ? t("plan.chip60")
+          : safeDays === 90
+            ? t("plan.chip90")
+            : t("plan.customTitle", { days: safeDays });
+    setActivePlan(phaseId, safeDays);
+    addMessages([
+      { id: nextId, role: "user", text: promptText },
+      { id: nextId + 1, role: "plan", phaseId, days: safeDays },
+    ]);
   };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -546,7 +586,6 @@ function ChatPage() {
         <div className="mx-auto max-w-4xl space-y-4">
           {hasIntakeData ? (
             <>
-              <WorkspacePlanCard />
               {messages.map((m) => (
                 <Message key={m.id} m={m} />
               ))}
@@ -666,7 +705,63 @@ function ChatPage() {
                     {p}
                   </button>
                 ))}
+                {(
+                  [
+                    { label: t("plan.chip30"), days: 30 },
+                    { label: t("plan.chip60"), days: 60 },
+                    { label: t("plan.chip90"), days: 90 },
+                  ] as const
+                ).map((chip) => (
+                  <button
+                    key={chip.days}
+                    type="button"
+                    disabled={!hasIntakeData}
+                    onClick={() => requestPlanForDays(chip.days)}
+                    data-testid={`plan-chip-${chip.days}`}
+                    className="rounded-full border border-[#B45309]/40 bg-[#FDF8F2] px-3 py-1 text-xs font-semibold text-[#B45309] transition-colors hover:border-[#B45309] hover:bg-[#FEF3C7] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
               </div>
+
+              {hasIntakeData && (
+                <div
+                  className="flex flex-wrap items-center justify-center gap-2 text-xs"
+                  data-testid="plan-horizon-bar"
+                >
+                  <span className="font-medium text-[#57534E]">{t("plan.horizonLabel")}</span>
+                  {[30, 60, 90].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => requestPlanForDays(d)}
+                      className="rounded-md border border-[#E5E2DC] bg-white px-2.5 py-1 font-semibold text-[#1C1917] transition-colors hover:border-[#B45309] hover:text-[#B45309]"
+                    >
+                      {d}d
+                    </button>
+                  ))}
+                  <div className="inline-flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min={MIN_PLAN_DAYS}
+                      max={MAX_CUSTOM_PLAN_DAYS}
+                      value={customDaysInput}
+                      onChange={(e) => setCustomDaysInput(e.target.value)}
+                      aria-label={t("plan.customDaysPlaceholder")}
+                      placeholder={t("plan.customDaysPlaceholder")}
+                      className="h-7 w-16 rounded-md border border-[#E5E2DC] bg-white px-2 text-center text-xs font-medium text-[#1C1917] tabular-nums focus:border-[#B45309] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => requestPlanForDays(Number(customDaysInput) || 30)}
+                      className="rounded-md border border-[#1C1917] bg-[#1C1917] px-2.5 py-1 text-xs font-semibold text-[#F6F5F2] transition-colors hover:bg-[#292524]"
+                    >
+                      {t("plan.createPlan")}
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           )}
 

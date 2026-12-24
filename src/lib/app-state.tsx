@@ -58,6 +58,7 @@ export type ChatMessage =
   | { id: number; role: "user"; text: string }
   | { id: number; role: "strategy" }
   | { id: number; role: "followup" }
+  | { id: number; role: "plan"; phaseId: RoadmapPhaseId; days: number }
   | ({ id: number; role: "answer" } & ChatAnswer);
 
 const DEFAULT_BUSINESS: Business = {
@@ -188,6 +189,9 @@ type AppState = {
   toggleRoadmap: (key: string) => void;
   activeRoadmapId: RoadmapPhaseId;
   setActiveRoadmapId: (id: RoadmapPhaseId) => void;
+  activePlanDays: number | null;
+  planGenerated: boolean;
+  setActivePlan: (id: RoadmapPhaseId, days: number) => void;
   simInputs: SimInputs;
   setSimInputs: (inputs: SimInputs) => void;
   followUpApplied: boolean;
@@ -213,6 +217,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [decisions, setDecisions] = useState<Record<ActionId, Decision>>(DEFAULT_DECISIONS);
   const [roadmapDone, setRoadmapDone] = useState<Record<string, boolean>>(DEFAULT_ROADMAP_DONE);
   const [activeRoadmapId, setActiveRoadmapId] = useState<RoadmapPhaseId>("d30");
+  const [activePlanDays, setActivePlanDays] = useState<number | null>(null);
   const [simInputs, setSimInputs] = useState<SimInputs>(BASELINE_INPUTS);
   const [followUpApplied, setFollowUpApplied] = useState(false);
 
@@ -274,6 +279,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ) {
         setActiveRoadmapId(saved.activeRoadmapId);
       }
+      if (typeof saved.activePlanDays === "number" && saved.activePlanDays > 0) {
+        setActivePlanDays(saved.activePlanDays);
+      }
       if (saved.simInputs) {
         setSimInputs(saved.simInputs);
       }
@@ -307,6 +315,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       decisions,
       roadmapDone,
       activeRoadmapId,
+      activePlanDays,
       simInputs,
       followUpApplied,
     });
@@ -322,6 +331,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     decisions,
     roadmapDone,
     activeRoadmapId,
+    activePlanDays,
     simInputs,
     followUpApplied,
   ]);
@@ -496,6 +506,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     (key: string) => setRoadmapDone((r) => ({ ...r, [key]: !r[key] })),
     [],
   );
+  const setActivePlan = useCallback((id: RoadmapPhaseId, days: number) => {
+    setActiveRoadmapId(id);
+    setActivePlanDays(days);
+  }, []);
   const applyFollowUp = useCallback(() => setFollowUpApplied(true), []);
 
   const value = useMemo<AppState>(() => {
@@ -563,6 +577,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleRoadmap,
       activeRoadmapId,
       setActiveRoadmapId,
+      activePlanDays,
+      planGenerated: activePlanDays !== null && activePlanDays > 0,
+      setActivePlan,
       simInputs,
       setSimInputs,
       followUpApplied,
@@ -605,6 +622,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     toggleRoadmap,
     activeRoadmapId,
     setActiveRoadmapId,
+    activePlanDays,
+    setActivePlan,
     simInputs,
     followUpApplied,
     applyFollowUp,
