@@ -12,6 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { UPLOAD_COPY } from "@/i18n/upload-data";
 import type { ManualIntakeValues } from "@/lib/manual-intake";
 
 const PRIORITY_OPTIONS = [
@@ -103,12 +105,15 @@ export function QuickManualEntry({
   values: ManualIntakeValues;
   onChange: (patch: Partial<ManualIntakeValues>) => void;
 }) {
+  const { lang } = useLanguage();
+  const uc = UPLOAD_COPY[lang];
+
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       {/* Left Card: Form Table */}
       <section className="rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card">
         <h2 className="font-heading text-lg font-bold tracking-tight text-[#1C1917]">
-          Enter Key Business Numbers
+          {uc.enterNumbersTitle}
         </h2>
 
         <div className="mt-4 overflow-x-auto rounded-lg border border-[#E5E2DC]">
@@ -120,27 +125,27 @@ export function QuickManualEntry({
                   colSpan={3}
                   className="px-4 py-2 text-xs font-semibold tracking-wide text-[#1C1917]"
                 >
-                  Revenue &amp; Sales
+                  {uc.secRevenue}
                 </th>
               </tr>
               <MetricRow
                 id="intake-monthly-sales"
-                label="Monthly Sales / Revenue (₹)"
+                label={uc.lblMonthlySales}
                 value={values.monthlySales}
                 onChange={(monthlySales) => onChange({ monthlySales })}
                 placeholder="e.g., 2,85,000"
                 prefix="₹"
-                hint="Average monthly turnover"
+                hint={uc.hintMonthlySales}
               />
               <MetricRow
                 id="intake-gross-margin"
-                label="Gross Margin (%)"
+                label={uc.lblGrossMargin}
                 value={values.grossMargin}
                 onChange={(grossMargin) => onChange({ grossMargin })}
                 placeholder="e.g., 32"
                 suffix="%"
-                hint="Selling price minus cost of goods"
-                info="Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%."
+                hint={uc.hintGrossMargin}
+                info={uc.infoGrossMargin}
               />
 
               {/* Section: Key Costs & Expenses */}
@@ -149,12 +154,12 @@ export function QuickManualEntry({
                   colSpan={3}
                   className="px-4 py-2 text-xs font-semibold tracking-wide text-[#1C1917]"
                 >
-                  Key Costs &amp; Expenses
+                  {uc.secCosts}
                 </th>
               </tr>
               <MetricRow
                 id="intake-rent"
-                label="Rent & Utilities (₹)"
+                label={uc.lblRent}
                 value={values.rentUtilities}
                 onChange={(rentUtilities) => onChange({ rentUtilities })}
                 placeholder="e.g., 45,000"
@@ -162,7 +167,7 @@ export function QuickManualEntry({
               />
               <MetricRow
                 id="intake-staff"
-                label="Staff / Salaries (₹)"
+                label={uc.lblStaff}
                 value={values.staffSalaries}
                 onChange={(staffSalaries) => onChange({ staffSalaries })}
                 placeholder="e.g., 65,000"
@@ -170,21 +175,21 @@ export function QuickManualEntry({
               />
               <MetricRow
                 id="intake-marketing"
-                label="Marketing & Advertising (₹)"
+                label={uc.lblMarketing}
                 value={values.marketingAds}
                 onChange={(marketingAds) => onChange({ marketingAds })}
                 placeholder="e.g., 35,000"
                 prefix="₹"
-                info="Include all promotional costs: social media ads, local flyers, signs, promotions, and discounts."
+                info={uc.infoMarketing}
               />
               <MetricRow
                 id="intake-inventory-cost"
-                label="Inventory / Purchase Cost (₹)"
+                label={uc.lblInventoryCost}
                 value={values.inventoryPurchase}
                 onChange={(inventoryPurchase) => onChange({ inventoryPurchase })}
                 placeholder="e.g., 96,000"
                 prefix="₹"
-                info="Money spent purchasing new inventory this month, distinct from stock already on shelves."
+                info={uc.infoInventoryCost}
               />
 
               {/* Section: Current Stock & Inventory */}
@@ -193,12 +198,12 @@ export function QuickManualEntry({
                   colSpan={3}
                   className="px-4 py-2 text-xs font-semibold tracking-wide text-[#1C1917]"
                 >
-                  Current Stock &amp; Inventory
+                  {uc.secStock}
                 </th>
               </tr>
               <MetricRow
                 id="intake-stock-value"
-                label="Estimated Stock Value (₹)"
+                label={uc.lblStockValue}
                 value={values.estimatedStock}
                 onChange={(estimatedStock) => onChange({ estimatedStock })}
                 placeholder="e.g., 1,40,000"
@@ -206,22 +211,22 @@ export function QuickManualEntry({
               />
               <MetricRow
                 id="intake-slow-stock"
-                label="Slow-Moving Inventory (₹)"
+                label={uc.lblSlowStock}
                 value={values.slowMovingStock}
                 onChange={(slowMovingStock) => onChange({ slowMovingStock })}
                 placeholder="e.g., 35,000"
                 prefix="₹"
-                hint="Items sitting for >60 days (e.g., winter stock)"
-                info="Value of items sitting on shelves for >60 days without selling. Important for finding dead cash."
+                hint={uc.hintSlowStock}
+                info={uc.infoSlowStock}
               />
               <tr className="border-t border-[#E5E2DC]">
                 <td className="px-4 py-2.5 align-middle">
                   <div className="flex items-center gap-1.5">
                     <Label htmlFor="intake-priority" className="text-sm font-normal text-[#1C1917]">
-                      Top Priority / Concern
+                      {uc.lblTopPriority}
                     </Label>
-                    <InfoButton label="About Top Priority / Concern" title="Top Priority / Concern">
-                      The primary urgent issue you want AI to help you solve right now.
+                    <InfoButton label={`About ${uc.lblTopPriority}`} title={uc.lblTopPriority}>
+                      {uc.infoTopPriority}
                     </InfoButton>
                   </div>
                 </td>
@@ -234,12 +239,12 @@ export function QuickManualEntry({
                       id="intake-priority"
                       className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
                     >
-                      <SelectValue placeholder="Select an option" />
+                      <SelectValue placeholder={uc.selectOption} />
                     </SelectTrigger>
                     <SelectContent>
                       {PRIORITY_OPTIONS.map((opt) => (
                         <SelectItem key={opt} value={opt}>
-                          {opt}
+                          {uc.priorityOptions[opt] ?? opt}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -254,19 +259,19 @@ export function QuickManualEntry({
       {/* Right Card: Quick Business Context */}
       <aside className="h-fit rounded-xl border border-[#E5E2DC] bg-white p-5 shadow-card">
         <h2 className="font-heading text-lg font-bold tracking-tight text-[#1C1917]">
-          Quick Business Context
+          {uc.contextTitle}
         </h2>
 
         <div className="mt-4 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="ctx-business-type" className="text-sm font-medium text-[#1C1917]">
-              Business Type
+              {uc.lblBusinessType}
             </Label>
             <Input
               id="ctx-business-type"
               value={values.businessType}
               onChange={(e) => onChange({ businessType: e.target.value })}
-              placeholder="e.g., Retail / Clothing Store"
+              placeholder={uc.phBusinessType}
               className="h-9 border-[#E5E2DC] bg-white text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus-visible:border-[#B45309] focus-visible:ring-[#B45309]/25"
             />
           </div>
@@ -274,10 +279,10 @@ export function QuickManualEntry({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">
               <Label htmlFor="ctx-avg-spend" className="text-sm font-medium text-[#1C1917]">
-                Average Customer Spend
+                {uc.lblAvgSpend}
               </Label>
-              <InfoButton label="About Average Customer Spend" title="Average Customer Spend">
-                Average bill/ticket size per customer visit.
+              <InfoButton label={`About ${uc.lblAvgSpend}`} title={uc.lblAvgSpend}>
+                {uc.infoAvgSpend}
               </InfoButton>
             </div>
             <div className="relative flex items-center">
@@ -294,7 +299,7 @@ export function QuickManualEntry({
 
           <div className="space-y-1.5">
             <Label htmlFor="ctx-payment-mode" className="text-sm font-medium text-[#1C1917]">
-              Primary Payment Mode
+              {uc.lblPaymentMode}
             </Label>
             <Select
               value={values.paymentMode}
@@ -304,12 +309,12 @@ export function QuickManualEntry({
                 id="ctx-payment-mode"
                 className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
               >
-                <SelectValue placeholder="Select an option" />
+                <SelectValue placeholder={uc.selectOption} />
               </SelectTrigger>
               <SelectContent>
                 {PAYMENT_MODE_OPTIONS.map((opt) => (
                   <SelectItem key={opt} value={opt}>
-                    {opt}
+                    {uc.paymentOptions[opt] ?? opt}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -319,10 +324,10 @@ export function QuickManualEntry({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">
               <Label htmlFor="ctx-goal" className="text-sm font-medium text-[#1C1917]">
-                Current Goal
+                {uc.lblCurrentGoal}
               </Label>
-              <InfoButton label="About Current Goal" title="Current Goal">
-                Your primary 30-90 day milestone for the business.
+              <InfoButton label={`About ${uc.lblCurrentGoal}`} title={uc.lblCurrentGoal}>
+                {uc.infoCurrentGoal}
               </InfoButton>
             </div>
             <Select
@@ -333,12 +338,12 @@ export function QuickManualEntry({
                 id="ctx-goal"
                 className="h-9 w-full border-[#E5E2DC] bg-white text-sm text-[#1C1917]"
               >
-                <SelectValue placeholder="Select an option" />
+                <SelectValue placeholder={uc.selectOption} />
               </SelectTrigger>
               <SelectContent>
                 {GOAL_OPTIONS.map((opt) => (
                   <SelectItem key={opt} value={opt}>
-                    {opt}
+                    {uc.goalOptions[opt] ?? opt}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -399,12 +404,15 @@ export function ConversationalIntake({
   onQuestionAnswered?: (answeredCount: number) => void;
   onRestart?: () => void;
 }) {
+  const { lang } = useLanguage();
+  const uc = UPLOAD_COPY[lang];
   const firstQuestion = CONVERSATIONAL_QUESTIONS[0]!;
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(values[firstQuestion.id]);
   const completedAll = step >= CONVERSATIONAL_QUESTIONS.length;
-  const current =
-    CONVERSATIONAL_QUESTIONS[Math.min(step, CONVERSATIONAL_QUESTIONS.length - 1)] ?? firstQuestion;
+  const currentIndex = Math.min(step, CONVERSATIONAL_QUESTIONS.length - 1);
+  const current = CONVERSATIONAL_QUESTIONS[currentIndex] ?? firstQuestion;
+  const currentQuestionText = uc.convQuestions[currentIndex] ?? current.question;
 
   const handleSave = () => {
     if (!draft.trim()) return;
@@ -427,25 +435,23 @@ export function ConversationalIntake({
           </span>
           <div>
             <h2 className="font-heading text-lg font-bold tracking-tight text-[#1C1917]">
-              Conversational Intake
+              {uc.convTitle}
             </h2>
-            <p className="text-xs text-[#57534E]">
-              Answer 5 quick questions - answers sync directly with Quick Manual Entry.
-            </p>
+            <p className="text-xs text-[#57534E]">{uc.convSubtitle}</p>
           </div>
         </div>
         <span className="rounded-full border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-1 text-xs font-medium text-[#57534E]">
           {completedAll
-            ? "5 of 5 answered"
-            : `Question ${step + 1} of ${CONVERSATIONAL_QUESTIONS.length}`}
+            ? uc.convAllAnswered
+            : uc.convCounter(step + 1, CONVERSATIONAL_QUESTIONS.length)}
         </span>
       </div>
 
       <div className="mt-5 space-y-3">
-        {CONVERSATIONAL_QUESTIONS.slice(0, step).map((q) => (
+        {CONVERSATIONAL_QUESTIONS.slice(0, step).map((q, idx) => (
           <div key={q.id} className="space-y-2">
             <div className="flex w-fit max-w-xl items-start gap-2 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1C1917]">
-              <span>{q.question}</span>
+              <span>{uc.convQuestions[idx] ?? q.question}</span>
               <InfoButton label="About this question" className="mt-0.5">
                 {q.info}
               </InfoButton>
@@ -464,11 +470,8 @@ export function ConversationalIntake({
           <div className="flex items-start gap-3 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm text-[#065F46]">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-semibold">All 5 intake questions captured.</p>
-              <p className="mt-0.5 text-xs">
-                Review the Step 03 Data Quality &amp; Validation Check below or switch to Option 1
-                to fine-tune any figure.
-              </p>
+              <p className="font-semibold">{uc.convDoneTitle}</p>
+              <p className="mt-0.5 text-xs">{uc.convDoneDesc}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -478,14 +481,14 @@ export function ConversationalIntake({
                 }}
                 className="mt-2 cursor-pointer text-xs font-semibold text-[#065F46] underline"
               >
-                Restart questions
+                {uc.convRestart}
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-3 rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] p-4">
             <div className="flex items-start gap-2">
-              <p className="text-sm font-medium text-[#1C1917]">{current.question}</p>
+              <p className="text-sm font-medium text-[#1C1917]">{currentQuestionText}</p>
               <InfoButton label="About this question" className="mt-0.5">
                 {current.info}
               </InfoButton>
@@ -509,7 +512,7 @@ export function ConversationalIntake({
                 className="bg-[#B45309] text-white hover:bg-[#92400E]"
               >
                 <Send className="size-4" aria-hidden="true" />
-                Save &amp; Next
+                {uc.convSaveNext}
               </Button>
             </div>
           </div>

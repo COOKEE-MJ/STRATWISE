@@ -20,12 +20,13 @@ import { toast } from "sonner";
 import { QualityBar } from "@/components/charts/quality-bar";
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader, Panel } from "@/components/page-header";
-import { Pill, SampleDataPill } from "@/components/pill";
+import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { TranslationKey } from "@/i18n/translations";
+import { UPLOAD_COPY } from "@/i18n/upload-data";
 import { useAppState, type ExtraFileKind, type ExtraUpload } from "@/lib/app-state";
 import { parseInrNumber } from "@/lib/manual-intake";
 import {
@@ -161,6 +162,8 @@ function getExtraIcon(kind: ExtraFileKind) {
 }
 
 function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: GridDensity }) {
+  const { lang } = useLanguage();
+  const uc = UPLOAD_COPY[lang];
   const { uploads, setUpload } = useAppState();
   const [dragging, setDragging] = useState(false);
   const upload = uploads[slot.id];
@@ -200,8 +203,8 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
         className={cn("flex items-center gap-2 font-semibold text-foreground", density.titleSize)}
       >
         <slot.Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="truncate">{slot.title}</span>
-        <InfoButton label={`About ${slot.title}`} title={slot.title}>
+        <span className="truncate">{uc.slotTitles[slot.id]}</span>
+        <InfoButton label={`About ${uc.slotTitles[slot.id]}`} title={uc.slotTitles[slot.id]}>
           {slot.info}
         </InfoButton>
       </h2>
@@ -230,7 +233,7 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
             <span className="shrink-0 text-muted-foreground tabular-nums">({upload.size})</span>
           </div>
           <Pill tone="positive" className="shrink-0">
-            <Check className="size-3" aria-hidden="true" /> Uploaded
+            <Check className="size-3" aria-hidden="true" /> {uc.uploaded}
           </Pill>
         </div>
       ) : (
@@ -241,11 +244,9 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
             density.pillPadding,
           )}
         >
-          <span className="truncate text-xs text-muted-foreground">
-            Drop CSV/Excel · {slot.hint}
-          </span>
+          <span className="truncate text-xs text-muted-foreground">{uc.slotHints[slot.id]}</span>
           <Pill tone="warning" className="shrink-0">
-            Pending
+            {uc.pending}
           </Pill>
         </label>
       )}
@@ -255,7 +256,7 @@ function UploadSlot({ slot, density }: { slot: (typeof SLOTS)[number]; density: 
           htmlFor={inputId}
           className="cursor-pointer font-medium text-foreground underline underline-offset-2 hover:text-copper"
         >
-          {upload ? "Replace" : "Choose File"}
+          {upload ? uc.replace : uc.chooseFile}
         </label>
         <span aria-hidden="true">·</span>
         <span className="truncate">{upload ? upload.meta : "CSV or Excel"}</span>
@@ -326,6 +327,8 @@ function ExtraFileCard({
 }
 
 function AddFileCard({ density }: { density: GridDensity }) {
+  const { lang } = useLanguage();
+  const uc = UPLOAD_COPY[lang];
   const { addExtraFile } = useAppState();
   const [dragging, setDragging] = useState(false);
   const inputId = "file-add-extra";
@@ -375,9 +378,9 @@ function AddFileCard({ density }: { density: GridDensity }) {
         <Plus className="size-4" aria-hidden="true" />
       </span>
       <span className={cn("mt-2 font-semibold text-foreground", density.titleSize)}>
-        + Add File / Upload
+        {uc.addFileTitle}
       </span>
-      <span className="mt-0.5 text-xs text-muted-foreground">Drop CSV, XLSX, PDF or browse</span>
+      <span className="mt-0.5 text-xs text-muted-foreground">{uc.addFileHint}</span>
       <input
         id={inputId}
         type="file"
@@ -394,7 +397,8 @@ function AddFileCard({ density }: { density: GridDensity }) {
 }
 
 function UploadPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const uc = UPLOAD_COPY[lang];
   const {
     uploads,
     extraFiles,
@@ -447,8 +451,8 @@ function UploadPage() {
         title={t("upload.pageTitle")}
         badge={
           <>
-            <Pill>Active Session · Retail</Pill>
-            {usingSampleIntake && <SampleDataPill />}
+            <Pill>{uc.activeSessionBadge}</Pill>
+            {usingSampleIntake && <Pill tone="warning">{uc.sampleDataBadge}</Pill>}
           </>
         }
       >
@@ -459,7 +463,7 @@ function UploadPage() {
           onClick={handleLoadSampleIntake}
           className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
         >
-          <ListChecks className="size-4" aria-hidden="true" /> Sample Data
+          <ListChecks className="size-4" aria-hidden="true" /> {uc.sampleDataBtn}
         </Button>
         <Button
           asChild
@@ -467,7 +471,7 @@ function UploadPage() {
           className="border border-[#B45309] bg-[#B45309] text-sm font-medium text-white hover:bg-[#92400E] hover:text-white focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#181512]"
         >
           <Link to="/chat">
-            Workspace <ArrowRight className="size-4" aria-hidden="true" />
+            {uc.workspaceBtn} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </Button>
       </PageHeader>
@@ -520,16 +524,13 @@ function UploadPage() {
         {/* Active Tab Content */}
         {usingSampleIntake && activeTab === "manual" && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F5D0A9] bg-[#FEF3C7]/60 px-4 py-2 text-xs text-[#92400E]">
-            <span>
-              <strong>Sample / Illustrative Data</strong> is loaded. Edit any figure directly or
-              clear the form to enter your own numbers.
-            </span>
+            <span>{uc.sampleBannerText}</span>
             <button
               type="button"
               onClick={handleClearIntake}
               className="cursor-pointer font-semibold text-[#92400E] underline underline-offset-2 hover:text-[#78350F]"
             >
-              Clear form
+              {uc.clearForm}
             </button>
           </div>
         )}
@@ -550,11 +551,9 @@ function UploadPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E2DC] bg-white px-5 py-3.5 shadow-card">
               <div>
                 <h2 className="font-heading text-base font-semibold text-[#1C1917]">
-                  Upload Business Datasets (Optional)
+                  {uc.uploadBoxTitle}
                 </h2>
-                <p className="text-xs text-[#57534E]">
-                  Drop CSV, XLSX, PDF, or ZIP exports to supplement your manual intake figures.
-                </p>
+                <p className="text-xs text-[#57534E]">{uc.uploadBoxSubtitle}</p>
               </div>
               <Button
                 variant="outline"
@@ -566,8 +565,7 @@ function UploadPage() {
                   toast.success("Sample clothing store dataset loaded");
                 }}
               >
-                <ListChecks className="size-4" aria-hidden="true" /> Load Sample Clothing Store
-                Dataset
+                <ListChecks className="size-4" aria-hidden="true" /> {uc.loadSampleDataset}
               </Button>
             </div>
 
@@ -593,9 +591,7 @@ function UploadPage() {
             <section className="rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <h2 className="font-semibold">
-                    Automated Data Quality Check · Data &amp; Validation Agent
-                  </h2>
+                  <h2 className="font-semibold">{uc.qualityTitle}</h2>
                   <InfoButton
                     label="About Automated Data Quality Check"
                     title="Automated Data Quality Check"
@@ -651,9 +647,7 @@ function UploadPage() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  {anyOwnFile
-                    ? "Your files are attached. The automated check currently runs on the sample dataset only - load it to see the report."
-                    : "Load the sample dataset or add your files to see the quality report."}
+                  {anyOwnFile ? uc.qualityOwnOnly : uc.qualityEmpty}
                 </p>
               )}
             </section>
@@ -694,9 +688,7 @@ function UploadPage() {
         >
           <div className="space-y-2">
             <div className="flex items-center gap-1.5">
-              <h2 className="font-heading text-sm font-bold text-[#1C1917]">
-                Step 03 Data Quality &amp; Validation Check
-              </h2>
+              <h2 className="font-heading text-sm font-bold text-[#1C1917]">{uc.step03Title}</h2>
               <InfoButton
                 label="About Step 03 Data Quality & Validation Check"
                 title="Step 03 Data Quality & Validation Check"
@@ -715,9 +707,7 @@ function UploadPage() {
                     aria-hidden="true"
                   />
                 )}
-                <span>
-                  Data completeness: {completenessPct}% ({filledCount}/8 essential metrics entered)
-                </span>
+                <span>{uc.completenessLine(completenessPct, filledCount, completeness.total)}</span>
               </li>
               <li className="flex items-start gap-2">
                 {hasSalesAndCosts && revenueCoversCosts ? (
@@ -730,15 +720,15 @@ function UploadPage() {
                 )}
                 <span>
                   {!hasSalesAndCosts
-                    ? "Consistency check: Enter your sales and cost figures (or click Sample Data) to validate margin."
+                    ? uc.consistencyEmpty
                     : revenueCoversCosts
-                      ? "Consistency check: Revenue exceeds operating costs; realistic retail margin detected."
-                      : "Consistency check: Operating costs exceed entered revenue; review figures before forecasting."}
+                      ? uc.consistencyOk
+                      : uc.consistencyWarn}
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
-                <span>Estimated assumptions labeled where exact figures are approximate.</span>
+                <span>{uc.assumptionsLine}</span>
               </li>
             </ul>
           </div>
