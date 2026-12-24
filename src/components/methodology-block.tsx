@@ -2,6 +2,8 @@ import { ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
 import { InfoButton } from "@/components/InfoButton";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { INTELLIGENCE_LAYERS, TRUST_PILLARS } from "@/lib/methodology";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +14,8 @@ export function MethodologyBlock({
   defaultOpen?: boolean;
   className?: string;
 }) {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -30,15 +34,11 @@ export function MethodologyBlock({
             >
               <ShieldCheck className="size-4 shrink-0 text-[#B45309]" aria-hidden="true" />
               <span className="truncate text-xs font-semibold tracking-wide text-[#1C1917]">
-                Methodology, Sources &amp; Guardrails · 5 Pillars · 4 Intelligence Layers
+                {wc.methodTitle}
               </span>
             </button>
-            <InfoButton
-              label="About Methodology, Sources & Guardrails"
-              title="Methodology, Sources & Guardrails"
-            >
-              Explains how our 6 AI agents check your numbers, apply market context, and flag risks
-              before giving advice.
+            <InfoButton label={wc.methodInfoTitle} title={wc.methodInfoTitle}>
+              {wc.methodInfo}
             </InfoButton>
           </div>
           <button
@@ -47,7 +47,7 @@ export function MethodologyBlock({
             onClick={() => setOpen((prev) => !prev)}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-1 py-1 text-xs font-medium text-[#57534E] hover:text-[#1C1917] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            {open ? "Hide" : "View"}
+            {open ? wc.hide : wc.view}
             {open ? (
               <ChevronUp className="size-4" aria-hidden="true" />
             ) : (
@@ -71,9 +71,7 @@ export function MethodologyBlock({
             </div>
 
             <div className="rounded-lg border border-[#E5E2DC] bg-white p-3">
-              <div className="mb-2 text-xs font-semibold text-[#1C1917]">
-                4-Layer Intelligence Architecture
-              </div>
+              <div className="mb-2 text-xs font-semibold text-[#1C1917]">{wc.archTitle}</div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {INTELLIGENCE_LAYERS.map((item, idx) => (
                   <div

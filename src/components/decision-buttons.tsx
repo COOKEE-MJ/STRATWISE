@@ -2,17 +2,15 @@ import { toast } from "sonner";
 
 import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState } from "@/lib/app-state";
 import type { ActionId } from "@/lib/workspace-data";
 
 /** Approve / Defer for one high-impact action; the decision is shared across chat, dashboard and simulator. */
-export function DecisionButtons({
-  id,
-  approveLabel = "Approve Action",
-}: {
-  id: ActionId;
-  approveLabel?: string;
-}) {
+export function DecisionButtons({ id, approveLabel }: { id: ActionId; approveLabel?: string }) {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   const { decisions, setDecision } = useAppState();
   const decision = decisions[id];
   if (decision !== "pending") {
@@ -22,7 +20,7 @@ export function DecisionButtons({
           tone={decision === "approved" ? "positive" : "neutral"}
           className="px-3 py-1 text-[13px] font-semibold"
         >
-          {decision === "approved" ? "Approved by you" : "Deferred"}
+          {decision === "approved" ? wc.approvedByYou : wc.deferred}
         </Pill>
         <Button
           size="sm"
@@ -30,7 +28,7 @@ export function DecisionButtons({
           className="text-sm font-medium"
           onClick={() => setDecision(id, "pending")}
         >
-          Undo
+          {wc.undo}
         </Button>
       </div>
     );
@@ -42,20 +40,20 @@ export function DecisionButtons({
         variant="cta"
         onClick={() => {
           setDecision(id, "approved");
-          toast.success("Action approved");
+          toast.success(wc.approvedByYou);
         }}
       >
-        {approveLabel}
+        {approveLabel ?? wc.approveAction}
       </Button>
       <Button
         size="sm"
         variant="outline"
         onClick={() => {
           setDecision(id, "deferred");
-          toast("Deferred - no change made");
+          toast(wc.deferred);
         }}
       >
-        Defer
+        {wc.defer}
       </Button>
     </div>
   );

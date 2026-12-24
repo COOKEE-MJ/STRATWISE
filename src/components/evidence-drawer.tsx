@@ -9,6 +9,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState } from "@/lib/app-state";
 import { buildEvidenceItems, type IntakeCardData } from "@/lib/evidence";
 import { FOLLOW_UP_ENTRY } from "@/lib/workspace-data";
@@ -30,6 +32,8 @@ export function useEvidenceCount() {
 }
 
 function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   return (
     <div
       className="rounded-xl border border-[#E5E2DC] bg-white p-4 shadow-xs"
@@ -52,7 +56,7 @@ function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
       {card.categories.length > 0 && (
         <div className="mt-3.5 border-t border-[#E5E2DC] pt-3">
           <p className="text-xs font-semibold tracking-wider text-[#78716C] uppercase">
-            SUBMITTED METRICS
+            {wc.submittedMetrics}
           </p>
           <ul className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
             {card.categories.map((cat) => (
@@ -74,9 +78,7 @@ function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
       <div className="mt-3.5 flex items-start gap-1.5 border-t border-[#E5E2DC] pt-3 text-xs font-medium text-[#15803D]">
         <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <span className="break-words">
-          {card.complete
-            ? `All ${card.total} core metrics verified & complete`
-            : `${card.count} of ${card.total} data points provided`}
+          {card.complete ? wc.allVerified(card.total) : wc.partialProvided(card.count, card.total)}
         </span>
       </div>
     </div>
@@ -84,6 +86,8 @@ function IntakeEvidenceCard({ card }: { card: IntakeCardData }) {
 }
 
 function EvidenceBody() {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   const state = useAppState();
   const { sources, assumptions } = buildEvidenceItems({
     hasIntakeData: state.hasIntakeData,
@@ -99,12 +103,12 @@ function EvidenceBody() {
   });
 
   const confidenceLabel = !state.hasIntakeData
-    ? "N/A - awaiting data"
+    ? wc.awaitingData
     : state.missingFields.length > 0
-      ? `Low (${Math.max(25, Math.round(state.completeness.pct * 0.7))}%)`
+      ? `${Math.max(25, Math.round(state.completeness.pct * 0.7))}%`
       : state.followUpApplied
-        ? "Medium (76%)"
-        : "Medium (72%)";
+        ? "76%"
+        : "72%";
 
   const intakeCards = sources.filter((s) => Boolean(s.intakeCard));
   const fileSources = sources.filter((s) => !s.intakeCard);
@@ -124,14 +128,14 @@ function EvidenceBody() {
 
       <section>
         <div className="mb-2 flex items-center gap-1.5">
-          <h3 className="text-sm font-semibold">Verified Sources / Data</h3>
-          <InfoButton label="About Verified Sources / Data" title="Verified Sources / Data">
-            The business profile and data points provided during intake.
+          <h3 className="text-sm font-semibold">{wc.verifiedSources}</h3>
+          <InfoButton label={wc.verifiedSources} title={wc.verifiedSources}>
+            {wc.verifiedSourcesInfo}
           </InfoButton>
         </div>
         {sources.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
-            No verified sources or data provided yet
+            {wc.noSources}
           </div>
         ) : (
           <div className="space-y-3">
@@ -161,15 +165,14 @@ function EvidenceBody() {
 
       <section>
         <div className="mb-2 flex items-center gap-1.5">
-          <h3 className="text-sm font-semibold">Working Assumptions</h3>
-          <InfoButton label="About Working Assumptions" title="Working Assumptions">
-            Contextual estimates used to supplement missing figures where exact data wasn&apos;t
-            provided.
+          <h3 className="text-sm font-semibold">{wc.workingAssumptions}</h3>
+          <InfoButton label={wc.workingAssumptions} title={wc.workingAssumptions}>
+            {wc.workingAssumptionsInfo}
           </InfoButton>
         </div>
         {assumptions.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
-            No assumptions generated yet.
+            {wc.noAssumptions}
           </div>
         ) : (
           <ul className="divide-y rounded-lg border">
@@ -198,11 +201,10 @@ function EvidenceBody() {
       <div className="flex items-center gap-1.5">
         <Pill className="py-1">
           <Clock className="size-3" aria-hidden="true" />
-          Forecast Confidence: {confidenceLabel}
+          {wc.forecastConfidence}: {confidenceLabel}
         </Pill>
-        <InfoButton label="About Forecast Confidence" title="Forecast Confidence">
-          Shows how reliable the AI estimates are based on how complete and consistent your uploaded
-          business numbers are.
+        <InfoButton label={wc.forecastConfidence} title={wc.forecastConfidence}>
+          {wc.forecastConfidenceInfo}
         </InfoButton>
       </div>
     </div>
@@ -210,17 +212,19 @@ function EvidenceBody() {
 }
 
 export function EvidenceDrawer({ inline }: { inline: boolean }) {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   const { evidenceOpen, setEvidenceOpen, evidenceSheetOpen, setEvidenceSheetOpen } = useAppState();
   const count = useEvidenceCount();
   return (
     <>
       {inline && evidenceOpen && (
         <aside
-          aria-label="Citations and evidence"
+          aria-label={wc.drawerTitle(count)}
           className="sticky top-0 hidden h-dvh w-[352px] shrink-0 overflow-y-auto border-l bg-card xl:block"
         >
           <div className="flex items-center justify-between border-b px-5 py-4">
-            <h2 className="font-semibold">Citations &amp; Evidence ({count})</h2>
+            <h2 className="font-semibold">{wc.drawerTitle(count)}</h2>
             <button
               type="button"
               onClick={() => setEvidenceOpen(false)}
@@ -238,10 +242,8 @@ export function EvidenceDrawer({ inline }: { inline: boolean }) {
       <Sheet open={evidenceSheetOpen} onOpenChange={setEvidenceSheetOpen}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Citations &amp; Evidence ({count})</SheetTitle>
-            <SheetDescription>
-              Sources and assumptions derived strictly from your current session.
-            </SheetDescription>
+            <SheetTitle>{wc.drawerTitle(count)}</SheetTitle>
+            <SheetDescription>{wc.drawerDesc}</SheetDescription>
           </SheetHeader>
           <div className="px-4 pb-6">
             <EvidenceBody />

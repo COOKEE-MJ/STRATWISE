@@ -25,6 +25,7 @@ import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState, type ChatAnswer, type ChatMessage } from "@/lib/app-state";
 import { IMPACT, impactVariance } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
@@ -182,20 +183,22 @@ function Avatar() {
 }
 
 function StrategyCard() {
+  const { lang } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   return (
     <article className="min-w-0 flex-1 rounded-xl border bg-card shadow-card">
       <h2 className="border-b bg-secondary/60 px-4 py-3 text-xs font-semibold tracking-wide sm:px-5">
-        STRATWISE CENTRAL ORCHESTRATOR · Strategic Consultation Response
+        {wc.orchestratorTitle}
       </h2>
       <div className="space-y-5 p-4 sm:p-5">
         <section>
           <div className="flex items-center gap-1.5">
-            <h3 className="font-semibold">Executive Diagnosis</h3>
-            <InfoButton label="About Executive Diagnosis" title="Executive Diagnosis">
-              The primary operational bottlenecks identified by our agents from your input numbers.
+            <h3 className="font-semibold">{wc.execDiagnosis}</h3>
+            <InfoButton label={wc.execDiagnosis} title={wc.execDiagnosis}>
+              {wc.execDiagnosisInfo}
             </InfoButton>
           </div>
-          <p className="text-xs text-muted-foreground">3 Root Causes Identified</p>
+          <p className="text-xs text-muted-foreground">{wc.rootCausesSub}</p>
           <ol className="mt-2 space-y-2 text-sm">
             {DIAGNOSIS.map((d, i) => (
               <li
@@ -212,10 +215,9 @@ function StrategyCard() {
         </section>
         <section className="border-t pt-4">
           <div className="flex items-center gap-1.5">
-            <h3 className="font-semibold">Actionable Recommendations</h3>
-            <InfoButton label="About Actionable Recommendations" title="Actionable Recommendations">
-              Ranked priority tactics chosen to address your primary strategic goal with minimal
-              risk.
+            <h3 className="font-semibold">{wc.actionableRecs}</h3>
+            <InfoButton label={wc.actionableRecs} title={wc.actionableRecs}>
+              {wc.actionableRecsInfo}
             </InfoButton>
           </div>
           <ol className="mt-2 space-y-2 text-sm">
@@ -249,10 +251,10 @@ function StrategyCard() {
       </div>
       <div className="flex flex-wrap gap-2 border-t px-4 py-3 sm:px-5">
         <Button asChild variant="outline" size="sm">
-          <Link to="/agents">View Input Audit</Link>
+          <Link to="/agents">{wc.viewInputAudit}</Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link to="/scenarios">Open Scenario Simulator</Link>
+          <Link to="/scenarios">{wc.openSimulator}</Link>
         </Button>
       </div>
     </article>
@@ -402,7 +404,8 @@ function Message({ m }: { m: ChatMessage }) {
 }
 
 function ChatPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const wc = WORKSPACE_COPY[lang];
   const {
     hasIntakeData,
     intakeSource,
@@ -605,18 +608,16 @@ function ChatPage() {
                     />
                     <span>
                       <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-copper">
-                        <span>HIGH-IMPACT ACTION REQUIRES OWNER SIGN-OFF</span>
+                        <span>{wc.signOffHeading}</span>
                         <InfoButton
-                          label="About owner sign-off"
-                          title="Owner Sign-Off Required"
+                          label={wc.signOffHeading}
+                          title={wc.signOffHeading}
                           className="text-copper hover:text-[#92400E]"
                         >
-                          High-priority strategic decisions that require your explicit approval
-                          before integrating into your dashboard.
+                          {wc.signOffInfo}
                         </InfoButton>
                       </span>
-                      Pause winter apparel restocking for Categories B &amp; C (Est. ₹1.45L capital
-                      preserved)
+                      {wc.signOffAction}
                     </span>
                   </p>
                   <DecisionButtons id="reorder" />
@@ -648,15 +649,11 @@ function ChatPage() {
               maxLength={500}
               disabled={!hasIntakeData}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder={
-                hasIntakeData
-                  ? "Ask Stratwise about your strategy or request specific forecasts..."
-                  : "Add business data on Data Upload to enable consultation prompts..."
-              }
+              placeholder={hasIntakeData ? wc.composerPlaceholder : wc.composerEmptyPlaceholder}
               aria-label="Message"
             />
             <Button type="submit" variant="cta" disabled={!hasIntakeData || !draft.trim()}>
-              <Send /> Send
+              <Send /> {wc.send}
             </Button>
 
             {isDockMinimized && hasIntakeData && reorderDecision !== "pending" && (
@@ -664,27 +661,15 @@ function ChatPage() {
                 tone={reorderDecision === "approved" ? "positive" : "neutral"}
                 className="hidden sm:inline-flex"
               >
-                {reorderDecision === "approved" ? "Approved" : "Deferred"}
+                {reorderDecision === "approved" ? wc.approvedByYou : wc.deferred}
               </Pill>
             )}
 
             <button
               type="button"
               aria-expanded={!isDockMinimized}
-              aria-label={
-                isDockMinimized
-                  ? reorderDecision !== "pending"
-                    ? `Show controls (action ${reorderDecision})`
-                    : "Show controls"
-                  : "Minimize bottom dock"
-              }
-              title={
-                isDockMinimized
-                  ? reorderDecision !== "pending"
-                    ? `Show controls (${reorderDecision === "approved" ? "Approved" : "Deferred"})`
-                    : "Show controls"
-                  : "Minimize dock"
-              }
+              aria-label={isDockMinimized ? wc.showControls : "Minimize bottom dock"}
+              title={isDockMinimized ? wc.showControls : "Minimize dock"}
               onClick={() => setIsDockMinimized((prev) => !prev)}
               data-testid="dock-toggle"
               className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-md border bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-copper/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"
@@ -692,7 +677,7 @@ function ChatPage() {
               {isDockMinimized ? (
                 <>
                   <ChevronUp className="size-4" aria-hidden="true" />
-                  <span className="hidden md:inline">Show controls</span>
+                  <span className="hidden md:inline">{wc.showControls}</span>
                 </>
               ) : (
                 <ChevronDown className="size-4" aria-hidden="true" />
