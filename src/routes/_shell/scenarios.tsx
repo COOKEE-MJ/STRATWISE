@@ -9,6 +9,7 @@ import { EmptyDataCard } from "@/components/empty-data-card";
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill, type Tone } from "@/components/pill";
+import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -256,12 +257,7 @@ function ScenariosPage() {
 
           <div className="grid gap-5 xl:grid-cols-2">
             <section className="rounded-xl border bg-card p-5 shadow-card">
-              <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">{sc.slidersHeading}</h2>
-                <InfoButton label={sc.slidersHeading} title={sc.slidersHeading}>
-                  {sc.slidersHeading}
-                </InfoButton>
-              </div>
+              <SectionHeading eyebrow={t("section.sliders")} title={sc.slidersHeading} />
               <div className="space-y-6">
                 <SliderRow
                   label={sc.adLabel}
@@ -343,23 +339,22 @@ function ScenariosPage() {
             </section>
 
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
-              <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">{sc.chartHeading}</h2>
-                <InfoButton label={ip.simChart.title} title={ip.simChart.title} align="end">
-                  {ip.simChart.body}
-                </InfoButton>
-              </div>
+              <SectionHeading
+                eyebrow={t("section.simulation")}
+                title={sc.chartHeading}
+                info={{
+                  label: ip.simChart.title,
+                  title: ip.simChart.title,
+                  body: ip.simChart.body,
+                  align: "end",
+                }}
+              />
               <ScenarioChart series={sim.series} />
             </section>
           </div>
 
           <section className="rounded-xl border bg-card p-5 shadow-card">
-            <div className="mb-4 flex items-center gap-1.5">
-              <h2 className="font-semibold">{sc.queueHeading}</h2>
-              <InfoButton label={sc.queueHeading} title={sc.queueHeading}>
-                {sc.queueHeading}
-              </InfoButton>
-            </div>
+            <SectionHeading eyebrow={t("section.approvals")} title={sc.queueHeading} />
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full min-w-[720px] text-left text-sm">
                 <thead className="bg-secondary text-xs text-muted-foreground">

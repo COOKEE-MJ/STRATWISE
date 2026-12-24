@@ -12,6 +12,7 @@ import { ExportDossierButton } from "@/components/ExportDossierModal";
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
+import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
 import { INFO_POPOVERS } from "@/i18n/info-popovers";
@@ -231,12 +232,15 @@ function DashboardPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
-              <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">{dc.forecastHeading}</h2>
-                <InfoButton label={dc.forecastHeading} title={dc.forecastHeading}>
-                  {ip.dashForecast.body}
-                </InfoButton>
-              </div>
+              <SectionHeading
+                eyebrow={t("section.forecast")}
+                title={dc.forecastHeading}
+                info={{
+                  label: dc.forecastHeading,
+                  title: dc.forecastHeading,
+                  body: ip.dashForecast.body,
+                }}
+              />
               <div
                 role="tablist"
                 aria-label="Scenario"
@@ -297,17 +301,16 @@ function DashboardPage() {
             </section>
 
             <section className="rounded-xl border bg-card p-5 shadow-card">
-              <div className="mb-4">
-                <div className="flex items-center gap-1.5">
-                  <h2 className="text-base font-semibold tracking-tight text-foreground">
-                    {dc.swotTitle}
-                  </h2>
-                  <InfoButton label={dc.swotTitle} title={dc.swotTitle}>
-                    {ip.dashSwot.body}
-                  </InfoButton>
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">{dc.swotSubtitle}</p>
-              </div>
+              <SectionHeading
+                eyebrow={t("section.swot")}
+                title={dc.swotTitle}
+                subtitle={dc.swotSubtitle}
+                info={{
+                  label: dc.swotTitle,
+                  title: dc.swotTitle,
+                  body: ip.dashSwot.body,
+                }}
+              />
               <div className="grid gap-3.5 sm:grid-cols-2">
                 {SWOT.map((q, qIndex) => {
                   const swotCopy = ac.swot[qIndex] ?? ac.swot[0]!;
@@ -349,12 +352,15 @@ function DashboardPage() {
             className="rounded-xl border bg-card p-5 shadow-card"
             data-tour="dashboard-recommendations"
           >
-            <div className="mb-4 flex items-center gap-1.5">
-              <h2 className="font-semibold">{t("dashboard.rankedRecs")}</h2>
-              <InfoButton label={t("dashboard.rankedRecs")} title={t("dashboard.rankedRecs")}>
-                {ip.dashRecs.body}
-              </InfoButton>
-            </div>
+            <SectionHeading
+              eyebrow={t("section.recommendations")}
+              title={t("dashboard.rankedRecs")}
+              info={{
+                label: t("dashboard.rankedRecs"),
+                title: t("dashboard.rankedRecs"),
+                body: ip.dashRecs.body,
+              }}
+            />
             <div className="grid gap-5 lg:grid-cols-3">
               {RECOMMENDATIONS.map((rec, recIndex) => {
                 const recCopy = ac.recommendations[recIndex] ?? ac.recommendations[0]!;
@@ -403,20 +409,16 @@ function DashboardPage() {
           </div>
 
           <section className="rounded-xl border bg-card p-5 shadow-card">
-            <div className="mb-3">
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-base font-semibold tracking-tight text-foreground">
-                  {t("dashboard.kpiComparison")}
-                </h2>
-                <InfoButton
-                  label={t("dashboard.kpiComparison")}
-                  title={t("dashboard.kpiComparison")}
-                >
-                  {ip.dashKpiComp.body}
-                </InfoButton>
-              </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">{dc.kpiCompSubtitle}</p>
-            </div>
+            <SectionHeading
+              eyebrow={t("section.kpiImpact")}
+              title={t("dashboard.kpiComparison")}
+              subtitle={dc.kpiCompSubtitle}
+              info={{
+                label: t("dashboard.kpiComparison"),
+                title: t("dashboard.kpiComparison"),
+                body: ip.dashKpiComp.body,
+              }}
+            />
             <BeforeAfterBars rows={IMPACT} showActual />
           </section>
         </div>

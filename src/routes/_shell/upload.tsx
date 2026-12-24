@@ -21,6 +21,7 @@ import { QualityBar } from "@/components/charts/quality-bar";
 import { InfoButton } from "@/components/InfoButton";
 import { PageHeader, Panel } from "@/components/page-header";
 import { Pill } from "@/components/pill";
+import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
@@ -543,25 +544,27 @@ function UploadPage() {
 
         {activeTab === "upload" && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E2DC] bg-white px-5 py-3.5 shadow-card">
-              <div>
-                <h2 className="font-heading text-base font-semibold text-[#1C1917]">
-                  {uc.uploadBoxTitle}
-                </h2>
-                <p className="text-xs text-[#57534E]">{uc.uploadBoxSubtitle}</p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-[#B45309] text-[#B45309] hover:bg-[#FEF3C7] hover:text-[#92400E]"
-                onClick={() => {
-                  loadSample();
-                  [0, 1, 2].forEach((i) => setAssumption(i, true));
-                  toast.success("Sample clothing store dataset loaded");
-                }}
-              >
-                <ListChecks className="size-4" aria-hidden="true" /> {uc.loadSampleDataset}
-              </Button>
+            <div className="rounded-xl border border-[#E5E2DC] bg-white px-5 py-4 shadow-card">
+              <SectionHeading
+                eyebrow={t("section.datasets")}
+                title={uc.uploadBoxTitle}
+                subtitle={uc.uploadBoxSubtitle}
+                borderless
+                action={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-[#B45309] text-[#B45309] hover:bg-[#FEF3C7] hover:text-[#92400E]"
+                    onClick={() => {
+                      loadSample();
+                      [0, 1, 2].forEach((i) => setAssumption(i, true));
+                      toast.success("Sample clothing store dataset loaded");
+                    }}
+                  >
+                    <ListChecks className="size-4" aria-hidden="true" /> {uc.loadSampleDataset}
+                  </Button>
+                }
+              />
             </div>
 
             <div
