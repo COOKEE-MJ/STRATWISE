@@ -300,7 +300,7 @@ describe("persistent registration, reload, upload, and sign out flow", () => {
       "Overview",
       "Data Upload",
       "Consultation Workspace",
-      "Agent Mesh",
+      "Input Audit",
       "Strategy Dashboard",
       "Decision & Risk Simulator",
     ]) {
@@ -320,7 +320,7 @@ describe("persistent registration, reload, upload, and sign out flow", () => {
       "Business Setup",
       "Data Upload",
       "Consultation Workspace",
-      "Agent Mesh",
+      "Input Audit",
       "Strategy Dashboard",
       "Decision & Risk Simulator",
     ]) {

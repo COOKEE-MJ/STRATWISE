@@ -2,11 +2,11 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Briefcase,
   ChartColumn,
+  ClipboardCheck,
   House,
   Lock,
   LogOut,
   MessageSquare,
-  Network,
   TrendingUp,
   Upload,
 } from "lucide-react";
@@ -35,7 +35,7 @@ export const NAV_ITEMS = [
   { title: "Business Setup", to: "/register", icon: Briefcase },
   { title: "Data Upload", to: "/upload", icon: Upload },
   { title: "Consultation Workspace", to: "/chat", icon: MessageSquare },
-  { title: "Agent Mesh", to: "/agents", icon: Network },
+  { title: "Input Audit", to: "/agents", icon: ClipboardCheck },
   { title: "Strategy Dashboard", to: "/dashboard", icon: ChartColumn },
   { title: "Decision & Risk Simulator", to: "/scenarios", icon: TrendingUp },
 ] as const;
