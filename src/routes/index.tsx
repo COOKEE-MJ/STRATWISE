@@ -14,6 +14,7 @@ import {
 import { AgentMeshSection } from "@/components/agent-mesh-section";
 import { BrandLogo } from "@/components/brand";
 import { ConsultationJourney } from "@/components/consultation-journey";
+import { LandingProfileMenu } from "@/components/LandingProfileMenu";
 import {
   Accordion,
   AccordionContent,
@@ -180,12 +181,15 @@ function Landing() {
               </Link>
             ))}
           </nav>
-          <Button
-            asChild
-            className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
-          >
-            <Link to={ctaTarget}>{headerCtaLabel}</Link>
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              asChild
+              className="rounded-lg bg-[#B45309] font-semibold text-white transition-all hover:bg-[#92400E] hover:shadow-[0_0_20px_rgba(217,119,6,0.35)]"
+            >
+              <Link to={ctaTarget}>{headerCtaLabel}</Link>
+            </Button>
+            <LandingProfileMenu />
+          </div>
         </div>
       </header>
 
