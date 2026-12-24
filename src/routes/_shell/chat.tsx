@@ -5,7 +5,6 @@ import {
   ChartColumn,
   ChevronDown,
   ChevronUp,
-  Cpu,
   FileText,
   Search,
   Send,
@@ -49,52 +48,6 @@ export const Route = createFileRoute("/_shell/chat")({
   }),
   component: ChatPage,
 });
-
-const AGENTS: {
-  label: string;
-  status: string;
-  tone: "positive" | "warning";
-  info: string;
-  active?: boolean;
-}[] = [
-  {
-    label: "Data & Validation",
-    status: "Verified",
-    tone: "positive",
-    info: "Checks input data for missing fields and inconsistencies.",
-  },
-  {
-    label: "Market Research",
-    status: "Complete",
-    tone: "positive",
-    info: "Benchmarks local demand, competitor activity, and sector trends.",
-  },
-  {
-    label: "Business Analysis",
-    status: "Complete",
-    tone: "positive",
-    info: "Examines costs, margins, and operational leakages.",
-  },
-  {
-    label: "Prediction Agent",
-    status: "Modeling",
-    tone: "warning",
-    info: "Forecasts revenue, stock depletion, and best/worst scenarios.",
-  },
-  {
-    label: "Strategy Agent",
-    status: "Generating",
-    tone: "warning",
-    info: "Formulates tailored priority action plans and bundling ideas.",
-    active: true,
-  },
-  {
-    label: "Risk Review",
-    status: "Reviewing",
-    tone: "warning",
-    info: "Evaluates downside risks, cash constraints, and trade-offs.",
-  },
-];
 
 const DIAGNOSIS = [
   {
@@ -502,16 +455,6 @@ function ChatPage() {
     ask(draft);
   };
 
-  const agentStrip = AGENTS.map((a, i) => {
-    if (!hasIntakeData) {
-      return { ...a, status: "Pending", tone: "warning" as const, active: false };
-    }
-    if (hasMissing && (i === 0 || i === 2 || i === 3)) {
-      return { ...a, status: "Partial", tone: "warning" as const, active: i === 0 };
-    }
-    return a;
-  });
-
   return (
     <div className="flex h-dvh flex-col">
       <PageHeader title="Consultation Workspace">
@@ -565,50 +508,6 @@ function ChatPage() {
           </Link>
         </Button>
       </PageHeader>
-
-      <div className="border-b bg-card px-4 py-2.5 sm:px-6">
-        <ol className="flex gap-2 overflow-x-auto pb-1" aria-label="Agent activity">
-          {agentStrip.map((a, i) => (
-            <li
-              key={a.label}
-              className={cn(
-                "flex shrink-0 items-center gap-2 rounded-lg border bg-background px-2.5 py-1.5",
-                a.active && "border-copper bg-copper-soft",
-              )}
-            >
-              <span className="flex size-5 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
-                {i + 1}
-              </span>
-              <span className="leading-tight">
-                <span className="flex items-center gap-1 text-xs font-medium">
-                  <span>{a.label}</span>
-                  <InfoButton label={`About ${a.label}`} title={a.label} className="size-3.5">
-                    {a.info}
-                  </InfoButton>
-                </span>
-                <span
-                  className={cn(
-                    "block text-xs",
-                    !hasIntakeData
-                      ? "text-muted-foreground"
-                      : a.tone === "positive"
-                        ? "text-positive"
-                        : "text-warning-foreground",
-                  )}
-                >
-                  ● {a.status}
-                </span>
-              </span>
-            </li>
-          ))}
-          <li className="flex shrink-0 items-center">
-            <Pill className="py-1" tone={hasIntakeData ? "neutral" : "warning"}>
-              <Cpu className="size-3" aria-hidden="true" />{" "}
-              {hasIntakeData ? "Central Orchestrator Active" : "Orchestrator Idle"}
-            </Pill>
-          </li>
-        </ol>
-      </div>
 
       <MethodologyBlock />
 
