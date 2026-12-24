@@ -27,6 +27,11 @@ import { AgentRobotArt } from "@/components/AgentRobotArt";
 import { AGENT_DECK_COPY, type AgentDeckId } from "@/i18n/agent-deck-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
+import {
+  cancelIndianSpeech,
+  speakWithIndianVoice,
+  subscribeToVoicesChanged,
+} from "@/utils/indian-speech";
 
 const SWIPE_THRESHOLD_PX = 64;
 const AUTO_PLAY_MS = 6500;
@@ -41,36 +46,6 @@ const HEADER_ICONS: Record<AgentDeckId, typeof Cog> = {
   agentE: Compass,
   agentF: ShieldAlert,
 };
-
-function pickVoiceForLocale(targetLang: string): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-
-  const targetLower = targetLang.toLowerCase();
-  const baseLang = targetLower.split("-")[0] ?? "en";
-
-  const isNatural = (v: SpeechSynthesisVoice) => /natural|neural|online|google/i.test(v.name);
-
-  const exactNatural = voices.find((v) => v.lang.toLowerCase() === targetLower && isNatural(v));
-  if (exactNatural) return exactNatural;
-
-  const exact = voices.find((v) => v.lang.toLowerCase() === targetLower);
-  if (exact) return exact;
-
-  const baseNatural = voices.find(
-    (v) => v.lang.toLowerCase().startsWith(`${baseLang}-`) && isNatural(v),
-  );
-  if (baseNatural) return baseNatural;
-
-  const baseMatch = voices.find((v) => v.lang.toLowerCase().startsWith(baseLang));
-  if (baseMatch) return baseMatch;
-
-  const enIn = voices.find((v) => v.lang.toLowerCase().startsWith("en-in") && isNatural(v));
-  if (enIn) return enIn;
-
-  return voices.find((v) => v.lang.toLowerCase().startsWith("en")) ?? voices[0] ?? null;
-}
 
 function countWordsUpToChar(text: string, charIndex: number): number {
   if (charIndex <= 0) return 1;
@@ -109,13 +84,7 @@ export function AgentDeck() {
   const isRevealing = revealedWords < words.length;
 
   const cancelSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore browser speech cancel errors.
-      }
-    }
+    cancelIndianSpeech();
     setIsSpeaking(false);
   }, []);
 
@@ -161,15 +130,9 @@ export function AgentDeck() {
   }, [activeIndex, goToIndex]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.getVoices();
-    const onVoicesChanged = () => {
-      window.speechSynthesis.getVoices();
-    };
-    window.speechSynthesis.addEventListener?.("voiceschanged", onVoicesChanged);
-    return () => {
-      window.speechSynthesis.removeEventListener?.("voiceschanged", onVoicesChanged);
-    };
+    return subscribeToVoicesChanged(() => {
+      // Voices are primed for immediate Indian-locale selection when unmuted.
+    });
   }, []);
 
   useEffect(() => {
@@ -213,46 +176,37 @@ export function AgentDeck() {
     const startTimer = window.setTimeout(() => {
       setRevealedWords(1);
 
-      if (voiceEnabled && typeof window !== "undefined" && "speechSynthesis" in window) {
-        try {
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = voiceLang;
-          utterance.rate = 0.94;
-          utterance.pitch = 1.0;
-
-          const matchedVoice = pickVoiceForLocale(voiceLang);
-          if (matchedVoice) {
-            utterance.voice = matchedVoice;
-          }
-
-          utterance.onstart = () => {
+      if (voiceEnabled) {
+        const started = speakWithIndianVoice({
+          text,
+          locale: voiceLang,
+          rate: 0.94,
+          pitch: 1.0,
+          onStart: () => {
             setIsSpeaking(true);
-          };
-
-          utterance.onboundary = (event) => {
+          },
+          onBoundary: (event) => {
             if (event.name === "word" || typeof event.charIndex === "number") {
               boundarySeenRef.current = true;
               clearRevealTimer();
               const nextWordCount = countWordsUpToChar(text, event.charIndex);
               setRevealedWords((prev) => Math.min(totalWords, Math.max(prev, nextWordCount)));
             }
-          };
-
-          utterance.onend = () => {
+          },
+          onEnd: () => {
             setIsSpeaking(false);
             clearRevealTimer();
             setRevealedWords(totalWords);
-          };
-
-          utterance.onerror = () => {
+          },
+          onError: () => {
             setIsSpeaking(false);
             if (!boundarySeenRef.current) {
               startFallbackReveal();
             }
-          };
+          },
+        });
 
-          window.speechSynthesis.speak(utterance);
-
+        if (started) {
           const checkBoundaryTimer = window.setTimeout(() => {
             if (!boundarySeenRef.current) {
               startFallbackReveal();
@@ -262,8 +216,6 @@ export function AgentDeck() {
           return () => {
             window.clearTimeout(checkBoundaryTimer);
           };
-        } catch {
-          startFallbackReveal();
         }
       } else {
         startFallbackReveal();

@@ -16,6 +16,12 @@ import {
   type TourStep,
 } from "@/lib/tourState";
 import { cn } from "@/lib/utils";
+import {
+  cancelIndianSpeech,
+  pickIndianVoice,
+  speakWithIndianVoice,
+  subscribeToVoicesChanged,
+} from "@/utils/indian-speech";
 
 type Rect = { top: number; left: number; width: number; height: number };
 
@@ -25,42 +31,7 @@ const VIEWPORT_MARGIN = 16;
 const SPOTLIGHT_PAD = 6;
 const CONNECTOR_GAP = 18;
 
-function pickVoiceForLocale(targetLocale: string): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  try {
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices.length) return null;
-
-    const target = targetLocale.toLowerCase();
-    const targetPrefix = target.split("-")[0] || target;
-    const matchesTarget = (v: SpeechSynthesisVoice) => {
-      const lang = v.lang.toLowerCase();
-      return lang === target || lang.startsWith(`${targetPrefix}-`) || lang === targetPrefix;
-    };
-    const isEnglish = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().startsWith("en");
-    const isNatural = (v: SpeechSynthesisVoice) => /natural|online|neural|google/i.test(v.name);
-
-    return (
-      voices.find((v) => matchesTarget(v) && isNatural(v)) ||
-      voices.find((v) => matchesTarget(v)) ||
-      voices.find((v) => isEnglish(v) && isNatural(v)) ||
-      voices.find((v) => isEnglish(v)) ||
-      voices[0] ||
-      null
-    );
-  } catch {
-    return null;
-  }
-}
-
-function cancelSpeech(): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // Ignore unsupported speech synthesis environments.
-  }
-}
+const cancelSpeech = cancelIndianSpeech;
 
 export function SpotlightTour() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -87,16 +58,9 @@ export function SpotlightTour() {
 
   // Load voices immediately and refresh asynchronously via voiceschanged or locale change.
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const synth = window.speechSynthesis;
-    const updateVoice = () => {
-      preferredVoiceRef.current = pickVoiceForLocale(voiceLang);
-    };
-    updateVoice();
-    synth.addEventListener?.("voiceschanged", updateVoice);
-    return () => {
-      synth.removeEventListener?.("voiceschanged", updateVoice);
-    };
+    return subscribeToVoicesChanged(() => {
+      preferredVoiceRef.current = pickIndianVoice(voiceLang);
+    });
   }, [voiceLang]);
 
   const collectSteps = useCallback((id: NonNullable<typeof screenId>): TourStep[] => {
@@ -120,23 +84,16 @@ export function SpotlightTour() {
 
   const speakStep = useCallback(
     (step: TourStep) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const text = getStepText(step);
-        const utterance = new SpeechSynthesisUtterance(`${text.title}. ${text.description}`);
-        utterance.lang = voiceLang;
-        utterance.rate = 0.94;
-        utterance.pitch = 1.0;
-        const voice = preferredVoiceRef.current ?? pickVoiceForLocale(voiceLang);
-        if (voice) utterance.voice = voice;
-        utterance.onstart = () => setSpeaking(true);
-        utterance.onend = () => setSpeaking(false);
-        utterance.onerror = () => setSpeaking(false);
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        setSpeaking(false);
-      }
+      const text = getStepText(step);
+      speakWithIndianVoice({
+        text: `${text.title}. ${text.description}`,
+        locale: voiceLang,
+        rate: 0.94,
+        pitch: 1.0,
+        onStart: () => setSpeaking(true),
+        onEnd: () => setSpeaking(false),
+        onError: () => setSpeaking(false),
+      });
     },
     [getStepText, voiceLang],
   );
