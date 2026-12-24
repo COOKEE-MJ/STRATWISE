@@ -3,6 +3,8 @@ import { useState } from "react";
 
 import { InfoButton } from "@/components/InfoButton";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { ROADMAP, type RoadmapPhase } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
 
@@ -13,8 +15,15 @@ export function RoadmapCard({
   roadmapDone: Record<string, boolean>;
   onToggleTask: (key: string) => void;
 }) {
+  const { lang } = useLanguage();
+  const dc = DASHBOARD_COPY[lang];
   const [activeId, setActiveId] = useState<RoadmapPhase["id"]>("d30");
   const activePhase = ROADMAP.find((phase) => phase.id === activeId) ?? ROADMAP[0]!;
+  const isEn = lang === "en";
+  const phaseCopy = dc.phases[activePhase.id];
+  const planTitle = isEn ? activePhase.planTitle : phaseCopy.planTitle;
+  const phaseSubtitle = isEn ? activePhase.subtitle : phaseCopy.subtitle;
+  const phaseNextMilestone = isEn ? activePhase.nextMilestone : phaseCopy.nextMilestone;
   const completedCount = activePhase.tasks.filter(
     (_, idx) => roadmapDone[`${activePhase.id}-${idx}`] === true,
   ).length;
@@ -30,16 +39,10 @@ export function RoadmapCard({
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {activePhase.planTitle}
-              </h2>
+              <h2 className="text-xl font-bold tracking-tight text-foreground">{planTitle}</h2>
               {activePhase.id === "d30" ? (
-                <InfoButton
-                  label="About 30-Day Stabilization Plan"
-                  title="30-Day Stabilization Plan"
-                >
-                  Immediate tactical action items focused on quick cash protection and clearing
-                  stagnant inventory.
+                <InfoButton label={planTitle} title={planTitle}>
+                  {phaseSubtitle}
                 </InfoButton>
               ) : null}
             </div>
@@ -49,20 +52,20 @@ export function RoadmapCard({
                 data-testid="ai-recommended-badge"
               >
                 <Star className="size-3 fill-current" aria-hidden="true" />
-                AI Recommended
+                {dc.aiRecommended}
               </span>
             )}
             <span className="inline-flex items-center rounded-full bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-medium text-[#065F46]">
-              Active Horizon
+              {dc.activeHorizon}
             </span>
           </div>
 
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-relaxed text-[#57534E]">
             <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span>{activePhase.subtitle}</span>
+            <span>{phaseSubtitle}</span>
             <span aria-hidden="true">·</span>
             <span className="font-medium text-foreground tabular-nums">
-              Progress: {completedCount} of {totalCount} tasks completed ({completionPct}%)
+              {dc.progressText(completedCount, totalCount, completionPct)}
             </span>
           </p>
 
@@ -73,8 +76,10 @@ export function RoadmapCard({
                 className="inline-flex items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-xs font-medium text-foreground tabular-nums"
               >
                 <span>
-                  <span className="text-muted-foreground">{tag.label}:&nbsp;</span>
-                  {tag.value}
+                  <span className="text-muted-foreground">
+                    {dc.tagLabels[tag.label] ?? tag.label}:&nbsp;
+                  </span>
+                  {phaseCopy.tagValues[tag.label] ?? tag.value}
                 </span>
                 {tag.label === "Estimated Impact" ? (
                   <InfoButton label="About Estimated Impact" title="Estimated Impact">
@@ -113,7 +118,7 @@ export function RoadmapCard({
                     aria-hidden="true"
                   />
                 )}
-                {phase.tabLabel}
+                {dc.phases[phase.id].tabLabel}
               </button>
             );
           })}
@@ -124,11 +129,12 @@ export function RoadmapCard({
         {activePhase.tasks.map((task, idx) => {
           const key = `${activePhase.id}-${idx}`;
           const checked = roadmapDone[key] === true;
+          const taskCopy = isEn ? task : (phaseCopy.tasks[idx] ?? task);
           const badge = checked
-            ? { label: "Completed", className: "bg-[#D1FAE5] text-[#065F46]" }
+            ? { label: dc.completedStatus, className: "bg-[#D1FAE5] text-[#065F46]" }
             : task.pendingStatus === "action-required"
-              ? { label: "Action Required", className: "bg-[#FFEDD5] text-[#B45309]" }
-              : { label: "Upcoming", className: "bg-[#F3F4F6] text-[#4B5563]" };
+              ? { label: dc.actionRequiredStatus, className: "bg-[#FFEDD5] text-[#B45309]" }
+              : { label: dc.upcomingStatus, className: "bg-[#F3F4F6] text-[#4B5563]" };
 
           return (
             <li
@@ -149,21 +155,20 @@ export function RoadmapCard({
                       htmlFor={key}
                       className="cursor-pointer text-sm font-semibold text-[#1C1917]"
                     >
-                      {task.title}
+                      {taskCopy.title}
                     </label>
                     {task.title.toLowerCase().includes("supplier payment terms") ? (
                       <InfoButton
                         label="About auditing supplier payment terms"
-                        title="Audit supplier payment terms"
+                        title={taskCopy.title}
                       >
-                        Negotiating longer payment terms (e.g., from 30 days to 45 or 60 days) keeps
-                        cash in your bank account longer before paying vendors.
+                        {taskCopy.instruction}
                       </InfoButton>
                     ) : null}
                   </div>
                   <p className="mt-1 text-sm text-[#57534E]">
-                    <span className="font-semibold text-[#1C1917]">What to do:</span>{" "}
-                    {task.instruction}
+                    <span className="font-semibold text-[#1C1917]">{dc.whatToDo}</span>{" "}
+                    {taskCopy.instruction}
                   </p>
                 </div>
               </div>
@@ -183,15 +188,15 @@ export function RoadmapCard({
 
       <div className="flex flex-col gap-2 border-t bg-background/60 px-5 py-3.5 text-xs text-[#57534E] sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          <span className="font-semibold text-[#1C1917]">Next Milestone:</span>{" "}
-          {activePhase.nextMilestone}
+          <span className="font-semibold text-[#1C1917]">{dc.nextMilestoneLabel}</span>{" "}
+          {phaseNextMilestone}
         </p>
         <p
           className="inline-flex shrink-0 items-center gap-1.5 font-medium text-[#1C1917]"
           data-testid="roadmap-progress"
         >
           <span className="size-2 shrink-0 rounded-full bg-[#10B981]" aria-hidden="true" />
-          {completedCount} of {totalCount} tasks completed ({completionPct}%)
+          {dc.progressText(completedCount, totalCount, completionPct)}
         </p>
       </div>
     </section>

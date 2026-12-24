@@ -1,4 +1,6 @@
 import { InfoButton } from "@/components/InfoButton";
+import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { useLanguage } from "@/i18n/LanguageContext";
 import type { ImpactRow } from "@/lib/workspace-data";
 
 const METRIC_INFO: Record<string, string> = {
@@ -28,6 +30,13 @@ export function BeforeAfterBars({
   rows: ImpactRow[];
   showActual?: boolean;
 }) {
+  const { lang } = useLanguage();
+  const dc = DASHBOARD_COPY[lang];
+  const seriesLabels: Record<(typeof SERIES)[number]["key"], string> = {
+    baseline: dc.baseline,
+    actual: dc.actual,
+    target: dc.target,
+  };
   const visibleSeries = showActual ? SERIES : SERIES.filter((s) => s.key !== "actual");
 
   return (
@@ -40,7 +49,7 @@ export function BeforeAfterBars({
               style={{ backgroundColor: s.color }}
               aria-hidden="true"
             />
-            {s.label}
+            {seriesLabels[s.key]}
           </span>
         ))}
       </div>
@@ -49,13 +58,14 @@ export function BeforeAfterBars({
         {rows.map((row) => {
           const maxVal = Math.max(row.baseline, row.actual, row.target);
           const scale = maxVal * 1.18;
+          const localizedMetric = dc.metrics[row.metric] ?? row.metric;
 
           return (
             <div key={row.metric} className="flex min-w-0 flex-col">
               <h3 className="mb-3 flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-foreground">
-                <span>{row.metric}</span>
+                <span>{localizedMetric}</span>
                 {METRIC_INFO[row.metric] ? (
-                  <InfoButton label={`About ${row.metric}`} title={row.metric}>
+                  <InfoButton label={`About ${localizedMetric}`} title={localizedMetric}>
                     {METRIC_INFO[row.metric]}
                   </InfoButton>
                 ) : null}
@@ -106,7 +116,7 @@ export function BeforeAfterBars({
                     key={s.key}
                     className="w-10 text-center text-xs text-muted-foreground sm:w-11"
                   >
-                    {s.label}
+                    {seriesLabels[s.key]}
                   </span>
                 ))}
               </div>

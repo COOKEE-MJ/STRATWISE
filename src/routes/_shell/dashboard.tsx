@@ -13,6 +13,7 @@ import { InfoButton } from "@/components/InfoButton";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
+import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { inr, SCENARIO_IDS, simulate, type RiskLabel, type ScenarioId } from "@/lib/simulator";
@@ -70,7 +71,8 @@ const KPI_INFO: Record<string, string> = {
 };
 
 function DashboardPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const dc = DASHBOARD_COPY[lang];
   const {
     business,
     hasIntakeData,
@@ -191,7 +193,7 @@ function DashboardPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
-                <h2 className="font-semibold">Forecast &amp; Outcome Scenarios (90-Day Outlook)</h2>
+                <h2 className="font-semibold">{dc.forecastHeading}</h2>
                 <InfoButton
                   label="About Forecast & Outcome Scenarios"
                   title="90-Day Outcome Scenarios"
@@ -226,21 +228,21 @@ function DashboardPage() {
                 className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-background/70 px-3.5 py-2 text-sm"
               >
                 <span className="inline-flex items-baseline gap-2">
-                  <span className="text-muted-foreground">Day 90 net cash flow</span>
+                  <span className="text-muted-foreground">{dc.day90CashLabel}</span>
                   <span className="font-semibold text-foreground tabular-nums">
                     {inr(sim.scenarios[scenario].cash)}
                   </span>
                 </span>
                 <span className="hidden h-3.5 w-px bg-border sm:inline-block" aria-hidden="true" />
                 <span className="inline-flex items-baseline gap-2">
-                  <span className="text-muted-foreground">Margin</span>
+                  <span className="text-muted-foreground">{dc.marginLabel}</span>
                   <span className="font-semibold text-foreground tabular-nums">
                     {sim.scenarios[scenario].margin.toFixed(1)}%
                   </span>
                 </span>
                 <span className="hidden h-3.5 w-px bg-border sm:inline-block" aria-hidden="true" />
                 <span className="inline-flex items-center gap-2">
-                  <span className="text-muted-foreground">Risk</span>
+                  <span className="text-muted-foreground">{dc.riskLabel}</span>
                   <Pill tone={RISK_TONE[sim.scenarios[scenario].riskLabel]}>
                     {sim.scenarios[scenario].riskLabel}
                   </Pill>
@@ -251,7 +253,7 @@ function DashboardPage() {
                 to="/scenarios"
                 className="mt-3 inline-block text-xs font-medium text-copper hover:underline"
               >
-                Adjust assumptions in the simulator →
+                {dc.adjustSimulatorLink}
               </Link>
             </section>
 
@@ -259,16 +261,13 @@ function DashboardPage() {
               <div className="mb-4">
                 <div className="flex items-center gap-1.5">
                   <h2 className="text-base font-semibold tracking-tight text-foreground">
-                    SWOT Analysis · Root Cause Diagnosis
+                    {dc.swotTitle}
                   </h2>
-                  <InfoButton label="About SWOT Analysis" title="SWOT Analysis">
-                    AI synthesis of strengths, weaknesses, opportunities, and threats based on your
-                    uploaded data.
+                  <InfoButton label={dc.swotTitle} title={dc.swotTitle}>
+                    {dc.swotSubtitle}
                   </InfoButton>
                 </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  AI-synthesized from uploaded transaction &amp; inventory data
-                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{dc.swotSubtitle}</p>
               </div>
               <div className="grid gap-3.5 sm:grid-cols-2">
                 {SWOT.map((q) => {
@@ -289,7 +288,7 @@ function DashboardPage() {
                         )}
                       >
                         <style.Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                        {q.title}
+                        {dc.swotQuadrants[q.title] ?? q.title}
                       </span>
                       <ul className="mt-3 space-y-2 text-sm text-foreground">
                         {q.items.map((item) => (
@@ -372,9 +371,7 @@ function DashboardPage() {
                   (Baseline) to now (Actual) vs your 90-day goal (Target).
                 </InfoButton>
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Baseline vs. Current Actual vs. 90-Day Target
-              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{dc.kpiCompSubtitle}</p>
             </div>
             <BeforeAfterBars rows={IMPACT} showActual />
           </section>
