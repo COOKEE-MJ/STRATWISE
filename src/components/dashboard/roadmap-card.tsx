@@ -4,6 +4,7 @@ import { useState } from "react";
 import { InfoButton } from "@/components/InfoButton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { ROADMAP, type RoadmapPhase } from "@/lib/workspace-data";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function RoadmapCard({
 }) {
   const { lang } = useLanguage();
   const dc = DASHBOARD_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
   const [activeId, setActiveId] = useState<RoadmapPhase["id"]>("d30");
   const activePhase = ROADMAP.find((phase) => phase.id === activeId) ?? ROADMAP[0]!;
   const isEn = lang === "en";
@@ -82,8 +84,8 @@ export function RoadmapCard({
                   {phaseCopy.tagValues[tag.label] ?? tag.value}
                 </span>
                 {tag.label === "Estimated Impact" ? (
-                  <InfoButton label="About Estimated Impact" title="Estimated Impact">
-                    Combined estimated savings and unlocked cash from completing the 3 tasks.
+                  <InfoButton label={ip.roadmapImpact.title} title={ip.roadmapImpact.title}>
+                    {ip.roadmapImpact.body}
                   </InfoButton>
                 ) : null}
               </span>

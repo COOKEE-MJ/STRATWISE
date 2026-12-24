@@ -1,14 +1,8 @@
 import { InfoButton } from "@/components/InfoButton";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { ImpactRow } from "@/lib/workspace-data";
-
-const METRIC_INFO: Record<string, string> = {
-  "Repeat Purchase Rate":
-    "Percentage of customers who buy from you more than once. Higher rate means lower marketing costs.",
-  "Inventory Turnover":
-    "How many times your stock is sold and replaced per year. Higher turnover means money isn't sitting dead on shelves.",
-};
 
 const SERIES = [
   { key: "baseline", label: "Baseline", color: "#B45309" },
@@ -32,6 +26,11 @@ export function BeforeAfterBars({
 }) {
   const { lang } = useLanguage();
   const dc = DASHBOARD_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
+  const metricInfoMap: Record<string, { title: string; body: string }> = {
+    "Repeat Purchase Rate": ip.metricRepeat,
+    "Inventory Turnover": ip.metricTurnover,
+  };
   const seriesLabels: Record<(typeof SERIES)[number]["key"], string> = {
     baseline: dc.baseline,
     actual: dc.actual,
@@ -64,9 +63,12 @@ export function BeforeAfterBars({
             <div key={row.metric} className="flex min-w-0 flex-col">
               <h3 className="mb-3 flex items-center justify-center gap-1.5 text-center text-sm font-semibold text-foreground">
                 <span>{localizedMetric}</span>
-                {METRIC_INFO[row.metric] ? (
-                  <InfoButton label={`About ${localizedMetric}`} title={localizedMetric}>
-                    {METRIC_INFO[row.metric]}
+                {metricInfoMap[row.metric] ? (
+                  <InfoButton
+                    label={metricInfoMap[row.metric]!.title}
+                    title={metricInfoMap[row.metric]!.title}
+                  >
+                    {metricInfoMap[row.metric]!.body}
                   </InfoButton>
                 ) : null}
               </h3>

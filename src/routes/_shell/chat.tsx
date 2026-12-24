@@ -24,6 +24,7 @@ import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { WORKSPACE_COPY } from "@/i18n/workspace-data";
 import { useAppState, type ChatAnswer, type ChatMessage } from "@/lib/app-state";
@@ -406,6 +407,7 @@ function Message({ m }: { m: ChatMessage }) {
 function ChatPage() {
   const { lang, t } = useLanguage();
   const wc = WORKSPACE_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
   const {
     hasIntakeData,
     intakeSource,
@@ -483,25 +485,23 @@ function ChatPage() {
                 <FileText /> {t("chat.evidenceSources")} ({evidenceCount})
               </Button>
               <InfoButton
-                label="About Evidence & Sources"
-                title="Evidence & Sources"
+                label={ip.chatEvidence.title}
+                title={ip.chatEvidence.title}
                 align="end"
                 className="text-[#C7C1B8] hover:text-[#F59E0B]"
               >
-                View the verified business numbers and assumptions currently used for this
-                consultation.
+                {ip.chatEvidence.body}
               </InfoButton>
             </div>
             <div className="inline-flex items-center gap-1">
               <ExportDossierButton />
               <InfoButton
-                label="About Export Advisory Dossier"
-                title="Export Advisory Dossier"
+                label={ip.chatExport.title}
+                title={ip.chatExport.title}
                 align="end"
                 className="text-[#C7C1B8] hover:text-[#F59E0B]"
               >
-                Download a comprehensive PDF report containing your diagnosis, recommendations, and
-                action plan.
+                {ip.chatExport.body}
               </InfoButton>
             </div>
           </>

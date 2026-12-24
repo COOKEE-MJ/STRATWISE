@@ -12,6 +12,7 @@ import { Pill, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { SIMULATOR_COPY } from "@/i18n/simulator-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
@@ -138,6 +139,7 @@ function SliderRow({
 function ScenariosPage() {
   const { lang, t } = useLanguage();
   const sc = SIMULATOR_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
   const { hasIntakeData, intakeSource, completeness, simInputs, setSimInputs } = useAppState();
   const [draft, setDraft] = useState<SimInputs>(simInputs);
   const sim = simulate(simInputs);
@@ -343,12 +345,8 @@ function ScenariosPage() {
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
                 <h2 className="font-semibold">{sc.chartHeading}</h2>
-                <InfoButton
-                  label="About 90-Day Cash Flow & Revenue Simulation"
-                  title="90-Day Simulation"
-                  align="end"
-                >
-                  Compares projected cash paths across upside, base, and downside assumptions.
+                <InfoButton label={ip.simChart.title} title={ip.simChart.title} align="end">
+                  {ip.simChart.body}
                 </InfoButton>
               </div>
               <ScenarioChart series={sim.series} />

@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { SETUP_COPY } from "@/i18n/setup-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState, type Priority } from "@/lib/app-state";
@@ -75,6 +76,7 @@ const STEPS = ["Registration", "Data Upload", "Agent Consultation", "Strategy Da
 function RegisterPage() {
   const { lang, t } = useLanguage();
   const sc = SETUP_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
   const { business, isRegistered, updateBusiness, registerBusiness } = useAppState();
   const navigate = useNavigate();
   const [nameError, setNameError] = useState("");
@@ -187,21 +189,8 @@ function RegisterPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <Label htmlFor="biz-stage">{t("setup.stage")}</Label>
-                  <InfoButton label="About Business Stage" title="Business Stage">
-                    <ul className="list-disc space-y-1 pl-4">
-                      <li>
-                        <strong className="text-[#1C1917]">Early (0-1 yr):</strong> Setting
-                        foundations &amp; testing market
-                      </li>
-                      <li>
-                        <strong className="text-[#1C1917]">Growing (1-3 yrs):</strong> Scaling sales
-                        &amp; hiring staff
-                      </li>
-                      <li>
-                        <strong className="text-[#1C1917]">Established (3+ yrs):</strong> Optimizing
-                        margins &amp; expanding
-                      </li>
-                    </ul>
+                  <InfoButton label={ip.stage.title} title={ip.stage.title}>
+                    {ip.stage.body}
                   </InfoButton>
                 </div>
                 <Select value={business.stage} onValueChange={(v) => updateBusiness({ stage: v })}>
@@ -232,11 +221,8 @@ function RegisterPage() {
             <fieldset data-tour="setup-priority">
               <legend className="flex items-center gap-1.5 text-sm font-medium">
                 <span>{t("setup.priorityLegend")}</span>
-                <InfoButton
-                  label="About Primary Strategic Priority"
-                  title="Primary Strategic Priority"
-                >
-                  {t("setup.priorityInfo")}
+                <InfoButton label={ip.priority.title} title={ip.priority.title}>
+                  {ip.priority.body}
                 </InfoButton>
               </legend>
               <div className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -276,11 +262,8 @@ function RegisterPage() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <Label htmlFor="biz-challenge">{t("setup.challengeLabel")}</Label>
-                <InfoButton
-                  label="About Biggest Business Challenge or Goal"
-                  title="What to write here"
-                >
-                  {t("setup.challengeInfo")}
+                <InfoButton label={ip.challenge.title} title={ip.challenge.title}>
+                  {ip.challenge.body}
                 </InfoButton>
               </div>
               <Textarea

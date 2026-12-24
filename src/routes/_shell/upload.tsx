@@ -24,6 +24,7 @@ import { Pill } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConversationalIntake, QuickManualEntry } from "@/components/upload/manual-intake";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { TranslationKey } from "@/i18n/translations";
 import { UPLOAD_COPY } from "@/i18n/upload-data";
@@ -399,6 +400,7 @@ function AddFileCard({ density }: { density: GridDensity }) {
 function UploadPage() {
   const { lang, t } = useLanguage();
   const uc = UPLOAD_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
   const {
     uploads,
     extraFiles,
@@ -592,12 +594,8 @@ function UploadPage() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <h2 className="font-semibold">{uc.qualityTitle}</h2>
-                  <InfoButton
-                    label="About Automated Data Quality Check"
-                    title="Automated Data Quality Check"
-                  >
-                    Our AI checks file format, rows, and figures for inconsistencies before sending
-                    to strategy agents.
+                  <InfoButton label={ip.uploadQuality.title} title={ip.uploadQuality.title}>
+                    {ip.uploadQuality.body}
                   </InfoButton>
                 </div>
                 {sampleLoaded ? <Pill tone="warning">Sample / Illustrative Data</Pill> : null}
@@ -689,12 +687,8 @@ function UploadPage() {
           <div className="space-y-2">
             <div className="flex items-center gap-1.5">
               <h2 className="font-heading text-sm font-bold text-[#1C1917]">{uc.step03Title}</h2>
-              <InfoButton
-                label="About Step 03 Data Quality & Validation Check"
-                title="Step 03 Data Quality & Validation Check"
-              >
-                Checks if entered figures are complete and mathematically consistent before
-                generating recommendations.
+              <InfoButton label={ip.step03.title} title={ip.step03.title}>
+                {ip.step03.body}
               </InfoButton>
             </div>
             <ul className="space-y-1.5 text-sm text-[#44403C]">

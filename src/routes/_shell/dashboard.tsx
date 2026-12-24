@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, TrustTag, type Tone } from "@/components/pill";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_COPY } from "@/i18n/dashboard-data";
+import { INFO_POPOVERS } from "@/i18n/info-popovers";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState } from "@/lib/app-state";
 import { inr, SCENARIO_IDS, simulate, type RiskLabel, type ScenarioId } from "@/lib/simulator";
@@ -61,18 +62,15 @@ const SWOT_BADGE: Record<string, { className: string; Icon: typeof ShieldCheck }
   Threats: { className: "bg-[#FEF3C7] text-[#B45309]", Icon: TriangleAlert },
 };
 
-const KPI_INFO: Record<string, string> = {
-  "Gross Margin":
-    "Profit after product cost. E.g., if you sell an item for ₹100 and it costs you ₹60 to buy, your margin is 40%.",
-  "Slow-Moving Stock":
-    "Inventory sitting on shelves for >60/90 days without selling. High slow-moving stock ties up cash that could be used elsewhere.",
-  "Forecast Confidence":
-    "How reliable the AI predictions are, based on how complete and accurate your entered business numbers are.",
-};
-
 function DashboardPage() {
   const { lang, t } = useLanguage();
   const dc = DASHBOARD_COPY[lang];
+  const ip = INFO_POPOVERS[lang];
+  const kpiInfoMap: Record<string, { title: string; body: string }> = {
+    "Gross Margin": ip.dashGrossMargin,
+    "Slow-Moving Stock": ip.dashSlowStock,
+    "Forecast Confidence": ip.dashConfidence,
+  };
   const {
     business,
     hasIntakeData,
@@ -158,9 +156,12 @@ function DashboardPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium">
                       <span>{kpi.label}</span>
-                      {KPI_INFO[kpi.label] ? (
-                        <InfoButton label={`About ${kpi.label}`} title={kpi.label}>
-                          {KPI_INFO[kpi.label]}
+                      {kpiInfoMap[kpi.label] ? (
+                        <InfoButton
+                          label={kpiInfoMap[kpi.label]!.title}
+                          title={kpiInfoMap[kpi.label]!.title}
+                        >
+                          {kpiInfoMap[kpi.label]!.body}
                         </InfoButton>
                       ) : null}
                     </span>
@@ -194,12 +195,8 @@ function DashboardPage() {
             <section className="min-w-0 rounded-xl border bg-card p-5 shadow-card">
               <div className="mb-4 flex items-center gap-1.5">
                 <h2 className="font-semibold">{dc.forecastHeading}</h2>
-                <InfoButton
-                  label="About Forecast & Outcome Scenarios"
-                  title="90-Day Outcome Scenarios"
-                >
-                  Simulates cash flow path based on implementing recommended strategies (Expected)
-                  vs doing nothing (Downside).
+                <InfoButton label={ip.dashForecast.title} title={ip.dashForecast.title}>
+                  {ip.dashForecast.body}
                 </InfoButton>
               </div>
               <div
@@ -311,12 +308,8 @@ function DashboardPage() {
           >
             <div className="mb-4 flex items-center gap-1.5">
               <h2 className="font-semibold">{t("dashboard.rankedRecs")}</h2>
-              <InfoButton
-                label="About Ranked Strategy Recommendations"
-                title="Ranked Strategy Recommendations"
-              >
-                Strategies are ordered by priority. Rank #1 offers the fastest cash flow relief with
-                the lowest risk and upfront cost.
+              <InfoButton label={ip.dashRecs.title} title={ip.dashRecs.title}>
+                {ip.dashRecs.body}
               </InfoButton>
             </div>
             <div className="grid gap-5 lg:grid-cols-3">
@@ -340,8 +333,11 @@ function DashboardPage() {
                           {b.label}: {b.level}
                         </span>
                         {b.label === "Impact" ? (
-                          <InfoButton label="About Impact rating" title="Impact Rating">
-                            Estimated financial lift vs operational difficulty.
+                          <InfoButton
+                            label={ip.dashImpactRating.title}
+                            title={ip.dashImpactRating.title}
+                          >
+                            {ip.dashImpactRating.body}
                           </InfoButton>
                         ) : null}
                       </Pill>
@@ -366,9 +362,8 @@ function DashboardPage() {
                 <h2 className="text-base font-semibold tracking-tight text-foreground">
                   {t("dashboard.kpiComparison")}
                 </h2>
-                <InfoButton label="About KPI Impact Comparison" title="KPI Impact Comparison">
-                  Tracks how much your key business metrics improve from your starting point
-                  (Baseline) to now (Actual) vs your 90-day goal (Target).
+                <InfoButton label={ip.dashKpiComp.title} title={ip.dashKpiComp.title}>
+                  {ip.dashKpiComp.body}
                 </InfoButton>
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">{dc.kpiCompSubtitle}</p>
