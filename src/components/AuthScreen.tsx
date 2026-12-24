@@ -154,9 +154,6 @@ export function AuthScreen() {
             <h2 className="font-heading text-2xl font-semibold tracking-tight text-[#1C1917]">
               {isSignIn ? t("auth.signInTitle") : t("auth.createProfileTitle")}
             </h2>
-            {!isSignIn && (
-              <p className="mt-1.5 text-sm text-[#57534E]">{t("auth.createProfileSubtitle")}</p>
-            )}
 
             {showForgotNotice ? (
               <div
