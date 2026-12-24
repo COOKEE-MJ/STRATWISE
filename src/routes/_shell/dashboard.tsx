@@ -5,7 +5,7 @@ import { useState } from "react";
 import { BeforeAfterBars } from "@/components/charts/before-after-bars";
 import { SCENARIO_META, ScenarioChart } from "@/components/charts/scenario-chart";
 import { Sparkline } from "@/components/charts/sparkline";
-import { RoadmapCard } from "@/components/dashboard/roadmap-card";
+import { ActivePlanSnapshot } from "@/components/active-plan-snapshot";
 import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { ExportDossierButton } from "@/components/ExportDossierModal";
@@ -79,8 +79,6 @@ function DashboardPage() {
     intakeSource,
     completeness,
     toggleEvidence,
-    roadmapDone,
-    toggleRoadmap,
     simInputs,
     followUpApplied,
   } = useAppState();
@@ -366,7 +364,7 @@ function DashboardPage() {
           </section>
 
           <div data-tour="dashboard-roadmap">
-            <RoadmapCard roadmapDone={roadmapDone} onToggleTask={toggleRoadmap} />
+            <ActivePlanSnapshot />
           </div>
 
           <section className="rounded-xl border bg-card p-5 shadow-card">

@@ -213,7 +213,7 @@ const RULES: IntentRule[] = [
       "dashboard",
     ],
     reply:
-      "Go to Strategy Dashboard to view Ranked Strategy Recommendations (Rank #1, #2, #3 with Approve/Defer controls), the 30/60/90-Day Stabilization Plan checklist, and KPI Impact Comparison charts.",
+      "Open the Consultation Workspace to review the 30/60/90-day plans and mark steps complete. The Strategy Dashboard shows progress for the active plan, ranked recommendations, and KPI comparisons.",
   },
   {
     keywords: ["export", "pdf", "dossier", "report", "download", "print"],

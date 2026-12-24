@@ -216,11 +216,15 @@ export type RoadmapTask = {
   pendingStatus: RoadmapTaskStatus;
 };
 
+export type RoadmapPhaseId = "d30" | "d60" | "d90";
+
 export type RoadmapPhase = {
-  id: "d30" | "d60" | "d90";
+  id: RoadmapPhaseId;
   tabLabel: string;
   planTitle: string;
   subtitle: string;
+  summaryFocus: string;
+  summaryKeyMetric: string;
   recommended?: boolean;
   tags: { label: string; value: string }[];
   nextMilestone: string;
@@ -234,11 +238,13 @@ export const ROADMAP: RoadmapPhase[] = [
     planTitle: "30-Day Stabilization Plan",
     subtitle:
       "Suggested by Strategy Agent · Focus: Immediate cash protection & inventory clearance",
+    summaryFocus: "Slow Stock Clearance",
+    summaryKeyMetric: "Inventory Turnover +15%",
     recommended: true,
     tags: [
       { label: "Priority", value: "Urgent" },
       { label: "Horizon", value: "Days 1-30" },
-      { label: "Estimated Impact", value: "+₹1.45L Saved" },
+      { label: "Estimated Impact", value: "+₹1.45L Cash Unlocked" },
     ],
     nextMilestone: "Review Day 30 milestones before transitioning to the 60-Day Optimization Plan.",
     tasks: [
@@ -260,6 +266,18 @@ export const ROADMAP: RoadmapPhase[] = [
           "Review active vendor contracts and request extending net terms from 30 days to 45 or 60 days.",
         pendingStatus: "upcoming",
       },
+      {
+        title: "Bundle slow stock with popular basics",
+        instruction:
+          "Pair remaining winter items with best-selling basics to move stock without discounting every product.",
+        pendingStatus: "upcoming",
+      },
+      {
+        title: "Review clearance results weekly",
+        instruction:
+          "Check units sold, margin, and cash recovered, then adjust the offer before Day 30.",
+        pendingStatus: "upcoming",
+      },
     ],
   },
   {
@@ -268,6 +286,8 @@ export const ROADMAP: RoadmapPhase[] = [
     planTitle: "60-Day Optimization Plan",
     subtitle:
       "Suggested by Optimization Agent · Focus: Mid-week promotions & supplier term auditing",
+    summaryFocus: "Weekday Promotions",
+    summaryKeyMetric: "Gross Margin +3.2 pts",
     tags: [
       { label: "Priority", value: "High" },
       { label: "Horizon", value: "Days 31-60" },
@@ -300,6 +320,8 @@ export const ROADMAP: RoadmapPhase[] = [
     tabLabel: "90-Day Plan",
     planTitle: "90-Day Scale Plan",
     subtitle: "Suggested by Prediction & Scale Agent · Focus: Reorder automation & ROI analysis",
+    summaryFocus: "Reorder Planning",
+    summaryKeyMetric: "Inventory Turnover 2.6x",
     tags: [
       { label: "Priority", value: "Strategic" },
       { label: "Horizon", value: "Days 61-90" },

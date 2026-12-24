@@ -38,7 +38,7 @@ describe("exportAdvisoryDossier", () => {
     expect(fullHtml).toContain("90-Day Forecast &amp; KPI Impact Comparison");
     expect(fullHtml).toContain("Ranked Strategy Recommendations");
     expect(fullHtml).toContain("30-Day Stabilization Plan");
-    expect(fullHtml).toContain("2 of 3 done (66%)");
+    expect(fullHtml).toContain("2 of 5 done (40%)");
     expect(fullHtml).toContain("60-Day Optimization Plan");
     expect(fullHtml).toContain("90-Day Scale Plan");
     expect(fullHtml).toContain("Agent Consultations Log (6-Agent Roster)");

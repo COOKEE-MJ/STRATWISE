@@ -22,6 +22,7 @@ import { InfoButton } from "@/components/InfoButton";
 import { MethodologyBlock } from "@/components/methodology-block";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
+import { WorkspacePlanCard } from "@/components/workspace-plan-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { INFO_POPOVERS } from "@/i18n/info-popovers";
@@ -537,6 +538,7 @@ function ChatPage() {
         <div className="mx-auto max-w-4xl space-y-4">
           {hasIntakeData ? (
             <>
+              <WorkspacePlanCard />
               {messages.map((m) => (
                 <Message key={m.id} m={m} />
               ))}

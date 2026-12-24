@@ -1,6 +1,6 @@
 import type { ManualIntakeValues } from "@/lib/manual-intake";
 import type { SimInputs } from "@/lib/simulator";
-import type { ActionId, SlotId } from "@/lib/workspace-data";
+import type { ActionId, RoadmapPhaseId, SlotId } from "@/lib/workspace-data";
 
 export type Priority = "Growth" | "Profit" | "Sales" | "Expansion";
 
@@ -45,6 +45,7 @@ export type PersistedWorkflowState = {
   assumptions: boolean[];
   decisions: Record<ActionId, Decision>;
   roadmapDone: Record<string, boolean>;
+  activeRoadmapId?: RoadmapPhaseId;
   simInputs: SimInputs;
   followUpApplied: boolean;
 };

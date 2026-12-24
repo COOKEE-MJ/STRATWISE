@@ -38,7 +38,12 @@ import {
   type Priority,
   type Upload,
 } from "@/lib/workflow-gates";
-import { SAMPLE_FILES, type ActionId, type SlotId } from "@/lib/workspace-data";
+import {
+  SAMPLE_FILES,
+  type ActionId,
+  type RoadmapPhaseId,
+  type SlotId,
+} from "@/lib/workspace-data";
 
 export type { Business, BusinessProfile, Decision, ExtraFileKind, ExtraUpload, Priority, Upload };
 
@@ -181,6 +186,8 @@ type AppState = {
   setDecision: (id: ActionId, d: Decision) => void;
   roadmapDone: Record<string, boolean>;
   toggleRoadmap: (key: string) => void;
+  activeRoadmapId: RoadmapPhaseId;
+  setActiveRoadmapId: (id: RoadmapPhaseId) => void;
   simInputs: SimInputs;
   setSimInputs: (inputs: SimInputs) => void;
   followUpApplied: boolean;
@@ -205,6 +212,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [decisions, setDecisions] = useState<Record<ActionId, Decision>>(DEFAULT_DECISIONS);
   const [roadmapDone, setRoadmapDone] = useState<Record<string, boolean>>(DEFAULT_ROADMAP_DONE);
+  const [activeRoadmapId, setActiveRoadmapId] = useState<RoadmapPhaseId>("d30");
   const [simInputs, setSimInputs] = useState<SimInputs>(BASELINE_INPUTS);
   const [followUpApplied, setFollowUpApplied] = useState(false);
 
@@ -259,6 +267,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       if (saved.roadmapDone) {
         setRoadmapDone(saved.roadmapDone);
       }
+      if (
+        saved.activeRoadmapId === "d30" ||
+        saved.activeRoadmapId === "d60" ||
+        saved.activeRoadmapId === "d90"
+      ) {
+        setActiveRoadmapId(saved.activeRoadmapId);
+      }
       if (saved.simInputs) {
         setSimInputs(saved.simInputs);
       }
@@ -291,6 +306,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       assumptions,
       decisions,
       roadmapDone,
+      activeRoadmapId,
       simInputs,
       followUpApplied,
     });
@@ -305,6 +321,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     assumptions,
     decisions,
     roadmapDone,
+    activeRoadmapId,
     simInputs,
     followUpApplied,
   ]);
@@ -343,6 +360,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         assumptions,
         decisions,
         roadmapDone,
+        activeRoadmapId,
         simInputs,
         followUpApplied,
       });
@@ -359,6 +377,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       assumptions,
       decisions,
       roadmapDone,
+      activeRoadmapId,
       simInputs,
       followUpApplied,
     ],
@@ -397,6 +416,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setAssumptions(DEFAULT_ASSUMPTIONS);
     setDecisions(DEFAULT_DECISIONS);
     setRoadmapDone(DEFAULT_ROADMAP_DONE);
+    setActiveRoadmapId("d30");
     setSimInputs(BASELINE_INPUTS);
     setFollowUpApplied(false);
     setMessages(INITIAL_MESSAGES);
@@ -541,6 +561,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setDecision,
       roadmapDone,
       toggleRoadmap,
+      activeRoadmapId,
+      setActiveRoadmapId,
       simInputs,
       setSimInputs,
       followUpApplied,
@@ -581,6 +603,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setDecision,
     roadmapDone,
     toggleRoadmap,
+    activeRoadmapId,
+    setActiveRoadmapId,
     simInputs,
     followUpApplied,
     applyFollowUp,
