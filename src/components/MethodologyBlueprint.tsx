@@ -173,7 +173,7 @@ export function MethodologyBlueprint() {
           </span>
         </div>
 
-        <h2 className="mt-3 font-serif text-3xl leading-[1.15] font-bold tracking-[-0.02em] text-[#1C1917] md:text-4xl">
+        <h2 className="font-heading mt-3 text-3xl leading-[1.15] font-bold tracking-[-0.02em] text-[#1C1917] md:text-4xl">
           {copy.heading}
         </h2>
         <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#57534E]">{copy.subtitle}</p>
