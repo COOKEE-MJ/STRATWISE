@@ -3,9 +3,9 @@ import {
   ArrowRight,
   Bot,
   ChartColumn,
-  ChevronDown,
   ChevronUp,
   FileText,
+  Plus,
   Search,
   Send,
   TrendingUp,
@@ -556,12 +556,18 @@ function ChatPage() {
       </div>
 
       <div
-        className={cn("border-t bg-card px-4 sm:px-6", isDockMinimized ? "py-2" : "py-3")}
+        className={cn(
+          "border-t border-[#E5E2DC] bg-[#F6F5F2] px-4 pb-5 sm:px-6 sm:pb-7",
+          isDockMinimized ? "pt-2" : "pt-3",
+        )}
         data-testid="chat-bottom-dock"
         data-tour="chat-composer"
         data-minimized={isDockMinimized}
       >
-        <div className={cn("mx-auto max-w-4xl", !isDockMinimized && "space-y-3")}>
+        <div
+          className={cn("mx-auto max-w-4xl", !isDockMinimized && "space-y-3")}
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        >
           {!isDockMinimized && (
             <>
               {hasMissing && (
@@ -635,7 +641,7 @@ function ChatPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap gap-2" data-testid="prompt-chips">
+              <div className="flex flex-wrap justify-center gap-2" data-testid="prompt-chips">
                 {cc.prompts.map((p) => (
                   <button
                     key={p}
@@ -654,7 +660,25 @@ function ChatPage() {
             </>
           )}
 
-          <form onSubmit={onSubmit} className="flex items-center gap-2">
+          <form
+            onSubmit={onSubmit}
+            className="flex items-center gap-2 rounded-2xl border border-[#E5E2DC] bg-white p-2 shadow-[0_8px_24px_rgba(28,25,23,0.08)]"
+          >
+            <button
+              type="button"
+              aria-expanded={!isDockMinimized}
+              aria-label={isDockMinimized ? wc.showControls : "Minimize bottom dock"}
+              title={isDockMinimized ? wc.showControls : "Minimize dock"}
+              onClick={() => setIsDockMinimized((prev) => !prev)}
+              data-testid="dock-toggle"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[#E5E2DC] bg-[#FAF9F6] text-[#57534E] transition-colors hover:border-[#B45309]/50 hover:text-[#B45309] focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:outline-none"
+            >
+              {isDockMinimized ? (
+                <ChevronUp className="size-4" aria-hidden="true" />
+              ) : (
+                <Plus className="size-4" aria-hidden="true" />
+              )}
+            </button>
             <Input
               value={draft}
               maxLength={500}
@@ -662,9 +686,15 @@ function ChatPage() {
               onChange={(e) => setDraft(e.target.value)}
               placeholder={hasIntakeData ? wc.composerPlaceholder : wc.composerEmptyPlaceholder}
               aria-label="Message"
+              className="h-10 flex-1 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0"
             />
-            <Button type="submit" variant="cta" disabled={!hasIntakeData || !draft.trim()}>
-              <Send /> {wc.send}
+            <Button
+              type="submit"
+              variant="cta"
+              className="h-10 shrink-0 rounded-lg"
+              disabled={!hasIntakeData || !draft.trim()}
+            >
+              <Send className="size-4" /> {wc.send}
             </Button>
 
             {isDockMinimized && hasIntakeData && reorderDecision !== "pending" && (
@@ -675,25 +705,6 @@ function ChatPage() {
                 {reorderDecision === "approved" ? wc.approvedByYou : wc.deferred}
               </Pill>
             )}
-
-            <button
-              type="button"
-              aria-expanded={!isDockMinimized}
-              aria-label={isDockMinimized ? wc.showControls : "Minimize bottom dock"}
-              title={isDockMinimized ? wc.showControls : "Minimize dock"}
-              onClick={() => setIsDockMinimized((prev) => !prev)}
-              data-testid="dock-toggle"
-              className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-md border bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-copper/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none"
-            >
-              {isDockMinimized ? (
-                <>
-                  <ChevronUp className="size-4" aria-hidden="true" />
-                  <span className="hidden md:inline">{wc.showControls}</span>
-                </>
-              ) : (
-                <ChevronDown className="size-4" aria-hidden="true" />
-              )}
-            </button>
           </form>
         </div>
       </div>
