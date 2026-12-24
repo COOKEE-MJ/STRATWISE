@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { LANDING_COPY } from "@/i18n/landing-data";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
 
 type JourneyStep = {
@@ -107,10 +109,16 @@ const JOURNEY_STEPS: JourneyStep[] = [
 ];
 
 export function ConsultationJourney() {
+  const { lang, t } = useLanguage();
+  const jc = LANDING_COPY[lang].journey;
   const [activeStep, setActiveStep] = useState(1);
-  const current = JOURNEY_STEPS[activeStep - 1] ?? JOURNEY_STEPS[0]!;
-  const prevStep = activeStep > 1 ? JOURNEY_STEPS[activeStep - 2] : undefined;
-  const nextStep = activeStep < JOURNEY_STEPS.length ? JOURNEY_STEPS[activeStep] : undefined;
+  const localizedSteps = JOURNEY_STEPS.map((s, idx) => ({
+    ...s,
+    ...jc.steps[idx]!,
+  }));
+  const current = localizedSteps[activeStep - 1] ?? localizedSteps[0]!;
+  const prevStep = activeStep > 1 ? localizedSteps[activeStep - 2] : undefined;
+  const nextStep = activeStep < localizedSteps.length ? localizedSteps[activeStep] : undefined;
   const ActionIcon = current.Icon;
 
   return (
@@ -118,11 +126,9 @@ export function ConsultationJourney() {
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
         <div className="text-center">
           <h2 className="font-heading text-2xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] uppercase sm:text-3xl">
-            THE 8-STEP CONSULTATION JOURNEY
+            {jc.heading}
           </h2>
-          <p className="mt-2 text-base text-[#57534E]">
-            An orchestrated guided step-by-step business strategy process
-          </p>
+          <p className="mt-2 text-base text-[#57534E]">{jc.subtitle}</p>
         </div>
 
         {/* Compact horizontal progress tracker */}
@@ -130,7 +136,7 @@ export function ConsultationJourney() {
           aria-label="Consultation journey steps"
           className="mt-8 flex flex-wrap items-center justify-center gap-y-2"
         >
-          {JOURNEY_STEPS.map((step, idx) => {
+          {localizedSteps.map((step, idx) => {
             const isCompleted = step.id < activeStep;
             const isActive = step.id === activeStep;
             return (
@@ -180,7 +186,7 @@ export function ConsultationJourney() {
           {/* Card top bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DC] px-6 py-4">
             <span className="inline-flex items-center rounded bg-[#FEF3C7] px-2.5 py-1 text-xs font-semibold tracking-wide text-[#B45309]">
-              STEP {activeStep} OF {JOURNEY_STEPS.length} · ACTIVE
+              {jc.stepBadge(activeStep, localizedSteps.length)}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -190,7 +196,7 @@ export function ConsultationJourney() {
                 className="inline-flex items-center gap-1 rounded-md border border-[#E5E2DC] bg-white px-3 py-1.5 text-sm font-medium text-[#57534E] transition-colors hover:bg-[#FAF9F6] hover:text-[#1C1917] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
-                Previous
+                {jc.previous}
               </button>
               <button
                 type="button"
@@ -198,7 +204,7 @@ export function ConsultationJourney() {
                 onClick={() => nextStep && setActiveStep(nextStep.id)}
                 className="inline-flex items-center gap-1 rounded-md border border-[#E5E2DC] bg-white px-3 py-1.5 text-sm font-medium text-[#57534E] transition-colors hover:bg-[#FAF9F6] hover:text-[#1C1917] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                Next
+                {jc.next}
                 <ChevronRight className="size-4" aria-hidden="true" />
               </button>
             </div>
@@ -249,15 +255,15 @@ export function ConsultationJourney() {
             <p className="text-sm leading-relaxed text-[#57534E]">
               {nextStep ? (
                 <>
-                  Next: {nextStep.number}. {nextStep.title}
+                  {jc.nextLabel}: {nextStep.number}. {nextStep.title}
                 </>
               ) : (
-                <>Final step · Ready to launch</>
+                <>{jc.finalStep}</>
               )}
               {prevStep && (
                 <>
                   {" "}
-                  · Previous: {prevStep.number}. {prevStep.title}
+                  · {jc.previousLabel}: {prevStep.number}. {prevStep.title}
                 </>
               )}
             </p>
@@ -268,7 +274,7 @@ export function ConsultationJourney() {
                 onClick={() => setActiveStep(nextStep.id)}
                 className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg bg-[#B45309] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#92400E]"
               >
-                Next Step: {nextStep.title}
+                {jc.nextStepPrefix} {nextStep.title}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             ) : (
@@ -276,7 +282,7 @@ export function ConsultationJourney() {
                 to="/register"
                 className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg bg-[#B45309] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#92400E]"
               >
-                Register Your Business
+                {t("landing.registerBusiness")}
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             )}

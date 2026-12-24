@@ -16,6 +16,7 @@ import { BrandLogo } from "@/components/brand";
 import { ConsultationJourney } from "@/components/consultation-journey";
 import { LandingProfileMenu } from "@/components/LandingProfileMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { LANDING_COPY } from "@/i18n/landing-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import {
   Accordion,
@@ -87,26 +88,6 @@ const AGENTS = [
     Icon: TriangleAlert,
   },
 ];
-const READINESS = ["Sales", "Revenue", "Expenses", "Inventory", "Customer"];
-
-const FEATURES = [
-  {
-    title: "Contextual SME Strategy",
-    text: "Processes localized operational data across online and offline environments for deep nuance.",
-  },
-  {
-    title: "Live Market Synthesis",
-    text: "Feeds real-time competitor indicators and industry trends directly into playbooks.",
-  },
-  {
-    title: "No-Code Actionable Dashboards",
-    text: "Translates complex operations into clear 30/60/90-day roadmaps & checklists.",
-  },
-  {
-    title: "Continuous KPI Impact Tracking",
-    text: "Monitors performance vectors before and after implementing recommendations.",
-  },
-];
 
 const FAQ = [
   {
@@ -148,7 +129,8 @@ const FAQ = [
 ];
 
 function Landing() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const copy = LANDING_COPY[lang];
   const { hydrated, isAuthenticated, isRegistered } = useAppState();
   const isSignedIn = hydrated && isAuthenticated;
   const ctaTarget: "/auth" | "/register" | "/dashboard" = isSignedIn
@@ -250,30 +232,37 @@ function Landing() {
                 </span>
               </div>
               <ul className="divide-y divide-[#E5E2DC]">
-                {AGENTS.map((a) => (
-                  <li
-                    key={a.name}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
-                  >
-                    <span className="flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#1C1917]">
-                      <a.Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[15px] font-semibold text-[#1C1917]">{a.name}</div>
-                      <div className="mt-0.5 text-sm leading-relaxed text-[#44403C]">{a.desc}</div>
-                    </div>
-                    <span className="rounded-full border border-[#DCFCE7] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#166534]">
-                      ● Ready
-                    </span>
-                  </li>
-                ))}
+                {AGENTS.map((a, idx) => {
+                  const agentCopy = copy.previewAgents[idx]!;
+                  return (
+                    <li
+                      key={a.name}
+                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4"
+                    >
+                      <span className="flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#1C1917]">
+                        <a.Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[15px] font-semibold text-[#1C1917]">
+                          {agentCopy.name}
+                        </div>
+                        <div className="mt-0.5 text-sm leading-relaxed text-[#44403C]">
+                          {agentCopy.desc}
+                        </div>
+                      </div>
+                      <span className="rounded-full border border-[#DCFCE7] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#166534]">
+                        ● {copy.readyBadge}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
               <div className="border-t border-[#E5E2DC] pt-4">
                 <h3 className="font-heading text-sm leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
                   {t("landing.kpiReadiness")}
                 </h3>
                 <ul className="mt-2.5 flex flex-wrap gap-2">
-                  {READINESS.map((r) => (
+                  {copy.readinessChips.map((r) => (
                     <li
                       key={r}
                       className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-1.5 text-[13px] font-medium text-[#44403C]"
@@ -296,7 +285,7 @@ function Landing() {
               {t("landing.featuresTitle")}
             </h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES.map((f) => (
+              {copy.features.map((f) => (
                 <div key={f.title} className="rounded-xl border bg-card p-4 shadow-card">
                   <h3 className="font-heading text-[15px] leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
                     {f.title}

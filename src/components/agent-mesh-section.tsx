@@ -80,27 +80,26 @@ const SPECIALIST_AGENTS: SpecialistAgent[] = [
   },
 ];
 
-const SAFEGUARD_PILLS = [
-  "Evidence & Calculations",
-  "Source Dates & Assumptions",
-  "Overconfidence Check",
-] as const;
+import { LANDING_COPY } from "@/i18n/landing-data";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export function AgentMeshSection() {
+  const { lang } = useLanguage();
+  const mesh = LANDING_COPY[lang].mesh;
+
   return (
     <section id="agents" className="scroll-mt-16 border-t border-[#E5E2DC] bg-[#F6F5F2]">
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-12">
         {/* Section header row */}
         <div>
           <p className="text-xs font-semibold tracking-wider text-[#B45309] uppercase">
-            THE STRATWISE SPECIALIST TEAM
+            {mesh.eyebrow}
           </p>
           <h2 className="font-heading mt-2 text-3xl leading-[1.15] font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-4xl">
-            Six specialist agents, one orchestrator
+            {mesh.heading}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
-            The Central AI Orchestrator coordinates your request, assigns tasks across all 6
-            specialist agents (A-F), combines findings, and asks for missing info before delivery.
+            {mesh.subtitle}
           </p>
         </div>
 
@@ -109,56 +108,59 @@ export function AgentMeshSection() {
           className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
           data-testid="landing-agent-grid"
         >
-          {SPECIALIST_AGENTS.map((agent) => (
-            <article
-              key={agent.code}
-              className="flex flex-col justify-between rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm"
-            >
-              <div>
-                <span className="inline-flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#B45309]">
-                  <agent.Icon className="size-5" aria-hidden="true" />
-                </span>
+          {SPECIALIST_AGENTS.map((base, idx) => {
+            const agent = mesh.agents[idx]!;
+            return (
+              <article
+                key={base.code}
+                className="flex flex-col justify-between rounded-2xl border border-[#E5E2DC] bg-white p-6 shadow-sm"
+              >
+                <div>
+                  <span className="inline-flex size-10 items-center justify-center rounded-lg border border-[#E5E2DC] bg-[#FAF9F6] text-[#B45309]">
+                    <base.Icon className="size-5" aria-hidden="true" />
+                  </span>
 
-                <div className="mt-4">
-                  <span className="block text-xs font-semibold text-[#B45309]">{agent.code}</span>
-                  <h3 className="font-heading mt-1 text-lg leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-                    {agent.name}
-                  </h3>
+                  <div className="mt-4">
+                    <span className="block text-xs font-semibold text-[#B45309]">{base.code}</span>
+                    <h3 className="font-heading mt-1 text-lg leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
+                      {agent.name}
+                    </h3>
+                  </div>
+
+                  <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-2.5 py-1 text-xs font-medium text-[#44403C]">
+                    <span
+                      className="size-1.5 shrink-0 rounded-full bg-[#B45309]"
+                      aria-hidden="true"
+                    />
+                    {agent.pill}
+                  </span>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[#44403C]">{agent.summary}</p>
+
+                  <div className="mt-4">
+                    <h4 className="font-heading text-xs leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
+                      {mesh.keyCapability}
+                    </h4>
+                    <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-relaxed text-[#57534E]">
+                      {agent.capabilities.map((cap) => (
+                        <li key={cap} className="inline-flex items-center gap-1.5">
+                          <span className="size-1 shrink-0 rounded-full bg-[#57534E]" />
+                          {cap}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
-                <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-[#F5F5F4] px-2.5 py-1 text-xs font-medium text-[#44403C]">
-                  <span
-                    className="size-1.5 shrink-0 rounded-full bg-[#B45309]"
-                    aria-hidden="true"
-                  />
-                  {agent.pill}
-                </span>
-
-                <p className="mt-4 text-sm leading-relaxed text-[#44403C]">{agent.summary}</p>
-
-                <div className="mt-4">
+                <div className="mt-5 border-t border-[#E5E2DC] pt-3.5">
                   <h4 className="font-heading text-xs leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-                    Key Capability:
+                    {mesh.output}
                   </h4>
-                  <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[13px] leading-relaxed text-[#57534E]">
-                    {agent.capabilities.map((cap) => (
-                      <li key={cap} className="inline-flex items-center gap-1.5">
-                        <span className="size-1 shrink-0 rounded-full bg-[#57534E]" />
-                        {cap}
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-1 text-[13px] leading-relaxed text-[#44403C]">{agent.output}</p>
                 </div>
-              </div>
-
-              <div className="mt-5 border-t border-[#E5E2DC] pt-3.5">
-                <h4 className="font-heading text-xs leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-                  Output:
-                </h4>
-                <p className="mt-1 text-[13px] leading-relaxed text-[#44403C]">{agent.output}</p>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         {/* Bottom orchestrator & critic banner */}
@@ -168,17 +170,15 @@ export function AgentMeshSection() {
         >
           <div className="min-w-0">
             <h3 className="font-heading text-base leading-[1.25] font-semibold tracking-[-0.01em] text-[#1C1917]">
-              Central AI Orchestrator · Quality Check Before Advice
+              {mesh.bannerTitle}
             </h3>
             <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#57534E]">
-              The Orchestrator coordinates the request, assigns tasks, combines findings, and asks
-              for missing info. Before delivery, the Quality Check layer verifies evidence,
-              calculations, source dates, assumptions, and overconfidence.
+              {mesh.bannerDesc}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
-            {SAFEGUARD_PILLS.map((label) => (
+            {mesh.safeguards.map((label) => (
               <span
                 key={label}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#44403C]"
