@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { SETUP_COPY } from "@/i18n/setup-data";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAppState, type Priority } from "@/lib/app-state";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,8 @@ const PRIORITIES: { id: Priority; desc: string; Icon: typeof TrendingUp }[] = [
 const STEPS = ["Registration", "Data Upload", "Agent Consultation", "Strategy Dashboard"];
 
 function RegisterPage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const sc = SETUP_COPY[lang];
   const { business, isRegistered, updateBusiness, registerBusiness } = useAppState();
   const navigate = useNavigate();
   const [nameError, setNameError] = useState("");
@@ -96,9 +98,9 @@ function RegisterPage() {
         title={t("setup.pageTitle")}
         badge={
           isRegistered ? (
-            <Pill tone="positive">Registered Profile · All Tabs Unlocked</Pill>
+            <Pill tone="positive">{sc.registeredBadge}</Pill>
           ) : (
-            <Pill>New Strategy Profile</Pill>
+            <Pill>{sc.newBadge}</Pill>
           )
         }
       />
@@ -118,7 +120,7 @@ function RegisterPage() {
                   i === 0 && "border-copper bg-copper text-copper-foreground",
                 )}
               >
-                Step {i + 1}
+                {sc.stepPrefix} {i + 1}
               </span>
               <span
                 className={cn(
@@ -126,8 +128,8 @@ function RegisterPage() {
                   i === 0 && "font-medium text-copper",
                 )}
               >
-                {label}
-                {i === 0 && " · Active"}
+                {sc.steps[i] ?? label}
+                {i === 0 && sc.activeSuffix}
               </span>
             </li>
           ))}
@@ -176,7 +178,7 @@ function RegisterPage() {
                   <SelectContent>
                     {INDUSTRIES.map((i) => (
                       <SelectItem key={i} value={i}>
-                        {i}
+                        {sc.industries[i] ?? i}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -209,7 +211,7 @@ function RegisterPage() {
                   <SelectContent>
                     {STAGES.map((s) => (
                       <SelectItem key={s} value={s}>
-                        {s}
+                        {sc.stages[s] ?? s}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -261,8 +263,10 @@ function RegisterPage() {
                           aria-hidden="true"
                         />
                       )}
-                      <div className="mt-2 text-sm font-semibold">{p.id}</div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">{p.desc}</div>
+                      <div className="mt-2 text-sm font-semibold">{sc.priorities[p.id].title}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">
+                        {sc.priorities[p.id].desc}
+                      </div>
                     </button>
                   );
                 })}
@@ -305,9 +309,7 @@ function RegisterPage() {
             </Button>
           </div>
         </form>
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          Data encrypted · 100% private · Human-in-the-loop strategy
-        </p>
+        <p className="mt-5 text-center text-xs text-muted-foreground">{sc.privacyLine}</p>
       </div>
     </>
   );
