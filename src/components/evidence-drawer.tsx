@@ -1,5 +1,6 @@
 import { Check, CircleAlert, CircleCheck, ClipboardCheck, Clock, FileText, X } from "lucide-react";
 
+import { InfoButton } from "@/components/InfoButton";
 import { Pill, TrustTag } from "@/components/pill";
 import {
   Sheet,
@@ -122,7 +123,12 @@ function EvidenceBody() {
       )}
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Verified Sources / Data</h3>
+        <div className="mb-2 flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">Verified Sources / Data</h3>
+          <InfoButton label="About Verified Sources / Data" title="Verified Sources / Data">
+            The business profile and data points provided during intake.
+          </InfoButton>
+        </div>
         {sources.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
             No verified sources or data provided yet
@@ -154,7 +160,13 @@ function EvidenceBody() {
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Working Assumptions</h3>
+        <div className="mb-2 flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">Working Assumptions</h3>
+          <InfoButton label="About Working Assumptions" title="Working Assumptions">
+            Contextual estimates used to supplement missing figures where exact data wasn&apos;t
+            provided.
+          </InfoButton>
+        </div>
         {assumptions.length === 0 ? (
           <div className="rounded-lg border border-dashed bg-background p-4 text-center text-sm text-muted-foreground">
             No assumptions generated yet.
@@ -183,10 +195,16 @@ function EvidenceBody() {
         )}
       </section>
 
-      <Pill className="py-1">
-        <Clock className="size-3" aria-hidden="true" />
-        Forecast Confidence: {confidenceLabel}
-      </Pill>
+      <div className="flex items-center gap-1.5">
+        <Pill className="py-1">
+          <Clock className="size-3" aria-hidden="true" />
+          Forecast Confidence: {confidenceLabel}
+        </Pill>
+        <InfoButton label="About Forecast Confidence" title="Forecast Confidence">
+          Shows how reliable the AI estimates are based on how complete and consistent your uploaded
+          business numbers are.
+        </InfoButton>
+      </div>
     </div>
   );
 }

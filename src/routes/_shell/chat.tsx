@@ -19,6 +19,7 @@ import { DecisionButtons } from "@/components/decision-buttons";
 import { EmptyDataCard } from "@/components/empty-data-card";
 import { useEvidenceCount } from "@/components/evidence-drawer";
 import { ExportDossierButton } from "@/components/ExportDossierModal";
+import { InfoButton } from "@/components/InfoButton";
 import { MethodologyBlock } from "@/components/methodology-block";
 import { PageHeader } from "@/components/page-header";
 import { Pill, SampleDataPill, type Tone } from "@/components/pill";
@@ -49,15 +50,51 @@ export const Route = createFileRoute("/_shell/chat")({
   component: ChatPage,
 });
 
-const AGENTS: { label: string; status: string; tone: "positive" | "warning"; active?: boolean }[] =
-  [
-    { label: "Data & Validation", status: "Verified", tone: "positive" },
-    { label: "Market Research", status: "Complete", tone: "positive" },
-    { label: "Business Analysis", status: "Complete", tone: "positive" },
-    { label: "Prediction Agent", status: "Modeling", tone: "warning" },
-    { label: "Strategy Agent", status: "Generating", tone: "warning", active: true },
-    { label: "Risk Review", status: "Reviewing", tone: "warning" },
-  ];
+const AGENTS: {
+  label: string;
+  status: string;
+  tone: "positive" | "warning";
+  info: string;
+  active?: boolean;
+}[] = [
+  {
+    label: "Data & Validation",
+    status: "Verified",
+    tone: "positive",
+    info: "Checks input data for missing fields and inconsistencies.",
+  },
+  {
+    label: "Market Research",
+    status: "Complete",
+    tone: "positive",
+    info: "Benchmarks local demand, competitor activity, and sector trends.",
+  },
+  {
+    label: "Business Analysis",
+    status: "Complete",
+    tone: "positive",
+    info: "Examines costs, margins, and operational leakages.",
+  },
+  {
+    label: "Prediction Agent",
+    status: "Modeling",
+    tone: "warning",
+    info: "Forecasts revenue, stock depletion, and best/worst scenarios.",
+  },
+  {
+    label: "Strategy Agent",
+    status: "Generating",
+    tone: "warning",
+    info: "Formulates tailored priority action plans and bundling ideas.",
+    active: true,
+  },
+  {
+    label: "Risk Review",
+    status: "Reviewing",
+    tone: "warning",
+    info: "Evaluates downside risks, cash constraints, and trade-offs.",
+  },
+];
 
 const DIAGNOSIS = [
   {
@@ -198,7 +235,12 @@ function StrategyCard() {
       </h2>
       <div className="space-y-5 p-4 sm:p-5">
         <section>
-          <h3 className="font-semibold">Executive Diagnosis</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-semibold">Executive Diagnosis</h3>
+            <InfoButton label="About Executive Diagnosis" title="Executive Diagnosis">
+              The primary operational bottlenecks identified by our agents from your input numbers.
+            </InfoButton>
+          </div>
           <p className="text-xs text-muted-foreground">3 Root Causes Identified</p>
           <ol className="mt-2 space-y-2 text-sm">
             {DIAGNOSIS.map((d, i) => (
@@ -215,7 +257,13 @@ function StrategyCard() {
           </ol>
         </section>
         <section className="border-t pt-4">
-          <h3 className="font-semibold">Actionable Recommendations</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-semibold">Actionable Recommendations</h3>
+            <InfoButton label="About Actionable Recommendations" title="Actionable Recommendations">
+              Ranked priority tactics chosen to address your primary strategic goal with minimal
+              risk.
+            </InfoButton>
+          </div>
           <ol className="mt-2 space-y-2 text-sm">
             {ACTIONS_LIST.map((a, i) => (
               <li
@@ -476,15 +524,37 @@ function ChatPage() {
             ) : (
               <Pill tone="positive">Ready for Consultation</Pill>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleEvidence}
-              className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
-            >
-              <FileText /> Evidence &amp; Sources ({evidenceCount})
-            </Button>
-            <ExportDossierButton />
+            <div className="inline-flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={toggleEvidence}
+                className="border-[#3D3630] bg-[#241F1B] text-[#F6F5F2] hover:bg-[#2F2924] hover:text-[#F6F5F2] focus-visible:ring-[#B45309] focus-visible:ring-offset-[#181512]"
+              >
+                <FileText /> Evidence &amp; Sources ({evidenceCount})
+              </Button>
+              <InfoButton
+                label="About Evidence & Sources"
+                title="Evidence & Sources"
+                align="end"
+                className="text-[#C7C1B8] hover:text-[#F59E0B]"
+              >
+                View the verified business numbers and assumptions currently used for this
+                consultation.
+              </InfoButton>
+            </div>
+            <div className="inline-flex items-center gap-1">
+              <ExportDossierButton />
+              <InfoButton
+                label="About Export Advisory Dossier"
+                title="Export Advisory Dossier"
+                align="end"
+                className="text-[#C7C1B8] hover:text-[#F59E0B]"
+              >
+                Download a comprehensive PDF report containing your diagnosis, recommendations, and
+                action plan.
+              </InfoButton>
+            </div>
           </>
         ) : (
           <Pill tone="warning">Awaiting Business Data</Pill>
@@ -510,7 +580,12 @@ function ChatPage() {
                 {i + 1}
               </span>
               <span className="leading-tight">
-                <span className="block text-xs font-medium">{a.label}</span>
+                <span className="flex items-center gap-1 text-xs font-medium">
+                  <span>{a.label}</span>
+                  <InfoButton label={`About ${a.label}`} title={a.label} className="size-3.5">
+                    {a.info}
+                  </InfoButton>
+                </span>
                 <span
                   className={cn(
                     "block text-xs",
@@ -626,8 +701,16 @@ function ChatPage() {
                       aria-hidden="true"
                     />
                     <span>
-                      <span className="block text-xs font-semibold tracking-wide text-copper">
-                        HIGH-IMPACT ACTION REQUIRES OWNER SIGN-OFF
+                      <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-copper">
+                        <span>HIGH-IMPACT ACTION REQUIRES OWNER SIGN-OFF</span>
+                        <InfoButton
+                          label="About owner sign-off"
+                          title="Owner Sign-Off Required"
+                          className="text-copper hover:text-[#92400E]"
+                        >
+                          High-priority strategic decisions that require your explicit approval
+                          before integrating into your dashboard.
+                        </InfoButton>
                       </span>
                       Pause winter apparel restocking for Categories B &amp; C (Est. ₹1.45L capital
                       preserved)
